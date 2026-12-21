@@ -1,0 +1,90 @@
+%%%%%%%%
+%% File: macroNguyen.sty                                                   
+%% Description : some macros definition 
+%% Author : Nguyen HUYNH TUONG      
+%% General informations 
+%\NeedsTeXFormat{LaTeX2e}[1999/01/01]
+%\ProvidesPackage{mon_package}[2012/02/12]
+
+\usepackage[english,vietnam]{babel}
+\usepackage[utf8]{inputenc}
+
+%\usepackage[utf8]{inputenc}
+%\usepackage[francais]{babel}
+\usepackage{a4wide,amssymb,epsfig,latexsym,multicol,array,hhline,fancyhdr}
+\usepackage{lastpage}
+
+
+\usepackage{enumerate}
+\usepackage{color}
+\usepackage{graphicx}							% Standard graphics package
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{rotating}
+\usepackage{graphics}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{epsfig}
+\usepackage{tikz}
+\usetikzlibrary{arrows,snakes,backgrounds}
+
+%\usepackage{pstcol} 								% PSTricks with the standard color package
+
+
+\newcounter{numproblem}
+\newenvironment{problem}{\addtocounter{numproblem}{1}
+\noindent{\large \bf Problem \thenumproblem. }}{}
+
+\newcounter{numexercise}
+\newenvironment{exercise}{\addtocounter{numexercise}{1}
+\noindent{\large \bf Câu \thenumexercise. \\}}{}
+
+%\newcounter{numsolution}
+\newenvironment{solution}{
+\noindent{\large \bf L?i gi?i.}\color{blue}}{~~\hfill$\Box$\\}
+
+\newif\ifshortversion
+\shortversiontrue 	% hide this line when shortversion==false
+\newcommand\version[2]{\ifshortversion #1 \else #2 \fi}
+
+%%ensembles de nombres
+\def\NP{$\mathcal{NP}$}
+\def\N{\mathbb{N}}
+\def\Z{\mathbb{Z}}
+\def\R{\mathbb{R}}
+\def\Q{\mathbb{Q}}
+
+
+%\usepackage{fancyhdr}
+\setlength{\headheight}{40pt}
+\pagestyle{fancy}
+\fancyhead{} % clear all header fields
+\fancyhead[L]{
+ \begin{tabular}{rl}
+    \begin{picture}(25,15)(0,0)
+    \put(0,-8){\includegraphics[width=8mm, height=8mm]{hcmut.png}}
+    %\put(0,-8){\epsfig{width=10mm,figure=hcmut.eps}}
+   \end{picture}&
+	%\includegraphics[width=8mm, height=8mm]{hcmut.png} & %
+	\begin{tabular}{l}
+		\textbf{\bf \ttfamily Tr??ng ??i H?c Bách Khoa Tp.H? Chí Minh}\\
+		\textbf{\bf \ttfamily Khoa Khoa H?c và K? Thu?t Máy Tính}
+	\end{tabular} 	
+ \end{tabular}
+}
+\fancyhead[R]{
+	\begin{tabular}{l}
+		\tiny \bf \\
+		\tiny \bf 
+	\end{tabular}  }
+\fancyfoot{} % clear all footer fields
+\fancyfoot[L]{\scriptsize \ttfamily Giáo trình Toán R?i R?c 1}
+\fancyfoot[R]{\scriptsize \ttfamily Trang {\thepage}/\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0.3pt}
+
+%%%%%%%%
+%% Fin du package
+\endinput

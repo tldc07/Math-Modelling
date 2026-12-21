@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Math Modelling Visual Studio — Mô Hình Hóa Toán Học (HCMUT CO2011 • HK261)</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Be+Vietnam+Pro:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Merriweather:wght@400;700&family=Patrick+Hand&display=swap">
+</head>
+<body data-default-tab="theory" data-default-subtab="ode-2d" data-style="modern" data-palette="midnight" data-font="sans" data-fontsize="md">
+
+  <!-- ==================== TOP NAVIGATION HEADER ==================== -->
+  <header class="app-header">
+    <a class="brand" href="index.html">
+      <div class="brand-icon">MM</div>
+      <div>
+        <div class="brand-title">Math Modelling Visual Studio</div>
+        <div class="brand-sub">Ôn thi Cuối kỳ CO2011 • HK261 (Automata &amp; Hệ Động lực)</div>
+      </div>
+    </a>
+
+    <nav class="main-tabs" aria-label="Main Tabs">
+      <button class="main-tab-btn active" data-main-tab="theory">🧠 Lý thuyết &amp; Mô phỏng (9 Labs)</button>
+      <button class="main-tab-btn" data-main-tab="exam">📝 Đề thi &amp; Slide + Trực quan</button>
+      <button class="main-tab-btn" data-main-tab="gemini">✨ Gia sư Gemini AI</button>
+    </nav>
+
+    <div class="header-actions">
+      <button class="btn btn-primary btn-sm" id="lecture-open-header-btn" title="Mở Chế độ Giảng dạy Toàn màn hình — Hệ thống hóa kiến thức từ gốc tới ngọn kèm mô phỏng trực quan từng bước">🎓 Bài giảng</button>
+      <button class="btn btn-amber btn-sm" id="ref-sheet-open-btn" title="Mở Bảng tra cứu nhanh Công thức, Quy tắc &amp; Bẫy thi (mở được từ mọi tab)">📐 Công thức &amp; Bẫy</button>
+      <div class="theme-studio-wrap">
+        <button class="btn btn-sm" id="theme-studio-btn" title="Tùy biến Phong cách (Hoạt hình, Tranh vẽ, Minimalism, Technical), Bảng màu &amp; Font chữ">🎨 Giao diện</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HEADER APPEARANCE & THEME STUDIO PANEL ==================== -->
+  <div class="theme-studio-panel" id="theme-studio-panel" role="dialog" aria-label="Tùy biến Giao diện, Màu sắc &amp; Font chữ">
+    <div class="ts-header">
+      <strong style="font-size:13.5px;color:var(--cyan)">🎨 Studio Tùy biến Giao diện</strong>
+      <div class="flex items-center gap-2">
+        <button class="btn btn-sm" id="ts-reset-btn" title="Khôi phục giao diện mặc định">↺ Mặc định</button>
+        <button class="btn btn-sm btn-rose" id="ts-close-btn" title="Đóng (Esc)">✕</button>
+      </div>
+    </div>
+
+    <div class="ts-group">
+      <div class="ts-label"><span>✨ Combo nhanh (1 chạm đổi trọn bộ)</span></div>
+      <div class="ts-presets-row" id="ts-presets-row"></div>
+    </div>
+
+    <div class="ts-group">
+      <div class="ts-label"><span>🖼 Phong cách Hiển thị</span><span id="ts-style-cur" style="color:var(--cyan)"></span></div>
+      <div class="ts-grid-styles" id="ts-styles-grid"></div>
+    </div>
+
+    <div class="ts-group">
+      <div class="ts-label"><span>🎨 Bảng Màu (4 Tối • 4 Sáng)</span><span id="ts-palette-cur" style="color:var(--cyan)"></span></div>
+      <div class="ts-grid-palettes" id="ts-palettes-grid"></div>
+    </div>
+
+    <div class="ts-group">
+      <div class="ts-label"><span>🔤 Bộ Font chữ (Hỗ trợ Tiếng Việt)</span></div>
+      <div class="ts-grid-fonts" id="ts-fonts-grid"></div>
+    </div>
+
+    <div class="ts-group">
+      <div class="ts-label"><span>🔎 Cỡ chữ Hiển thị</span></div>
+      <div class="ts-size-row" id="ts-size-row">
+        <button class="ts-size-btn" data-ts-size="sm">A- Nhỏ</button>
+        <button class="ts-size-btn active" data-ts-size="md">A Chuẩn</button>
+        <button class="ts-size-btn" data-ts-size="lg">A+ Lớn</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="app-main">
+
+    <!-- ====================================================================
+         TAB 1: LÝ THUYẾT & 9 PHÒNG THÍ NGHIỆM MÔ PHỎNG TRỰC QUAN
+         ==================================================================== -->
+    <section id="tab-theory" class="tab-panel active">
+      <div class="sub-nav">
+        <span class="sub-nav-divider">I. Automata:</span>
+        <button class="sub-tab-btn active" data-sub-tab="regex-lang">🔤 1. Ngôn ngữ &amp; Regex</button>
+        <button class="sub-tab-btn" data-sub-tab="fa-sim">⚙ 2. Thực thi DFA / ε-NFA</button>
+        <button class="sub-tab-btn" data-sub-tab="nfa-dfa">🔀 3. NFA → DFA</button>
+        <button class="sub-tab-btn" data-sub-tab="min-dfa">🧩 4. Tối tiểu hóa &amp; Tích</button>
+        <button class="sub-tab-btn" data-sub-tab="fa-regex">🔄 5. GTG, Pumping &amp; ILP</button>
+        <span class="sub-nav-divider">II. Hệ Động lực:</span>
+        <button class="sub-tab-btn" data-sub-tab="discrete-1d">📊 6. Sai phân 1D &amp; Cobweb</button>
+        <button class="sub-tab-btn" data-sub-tab="discrete-2d">🔁 7. Markov 2D &amp; SIR</button>
+        <button class="sub-tab-btn" data-sub-tab="ode-1d">📈 8. ODE 1D &amp; Euler/RK4</button>
+        <button class="sub-tab-btn" data-sub-tab="ode-2d">🌀 9. ODE 2D &amp; Jacobian</button>
+      </div>
+
+      <!-- Collapsible Theory Handbook Banner (Opens Left Slide-Over Drawer for active sub-tab) -->
+      <div class="theory-handbook-bar" id="theory-handbook-bar">
+        <div class="theory-handbook-info">
+          <span class="badge badge-emerald">📖 Sổ tay Lý thuyết</span>
+          <strong id="theory-bar-title">Ngôn ngữ &amp; Regex</strong>
+          <span class="text-muted text-sm" id="theory-bar-stats">• 4 dạng bài tập &amp; ví dụ • câu thực chiến</span>
+        </div>
+        <div class="theory-handbook-actions">
+          <button class="btn btn-primary btn-sm" id="lecture-open-bar-btn" title="Chiếu toàn màn hình bài giảng hệ thống từ gốc tới ngọn kèm mô phỏng trực quan từng bước cho đúng chương này">🎓 Giảng bài chi tiết (Toàn màn hình)</button>
+          <button class="btn btn-emerald btn-sm" data-open-theory-drawer="theory">📚 Sổ tay trọng tâm</button>
+          <button class="btn btn-sm" data-open-theory-drawer="formulas">📐 Công thức</button>
+          <button class="btn btn-sm" data-open-theory-drawer="exercises">📝 Dạng bài</button>
+        </div>
+      </div>
+
+      <!-- -------- LAB 1: NGÔN NGỮ HÌNH THỨC, REGEX & TƯƠNG ĐƯƠNG -------- -->
+      <div id="sub-regex-lang" class="sub-panel active">
+        <div class="grid-sidebar-left">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">⚙ Công cụ Ngôn ngữ &amp; Biểu thức Chính quy</div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-3">
+              <button class="btn btn-sm btn-primary" data-rl-mode="equiv">⚖ So sánh Regex (E₁ ≡ E₂)</button>
+              <button class="btn btn-sm" data-rl-mode="lang">🔤 Phép toán Ngôn ngữ (L*, Lᵏ)</button>
+            </div>
+
+            <!-- Mode A: Regex Equivalence -->
+            <div id="rl-panel-equiv">
+              <label class="text-sm text-muted">Chọn bài mẫu từ Slide Ch4 &amp; Đề thi HCMUT:</label>
+              <select id="rl-equiv-preset" class="w-full mt-2 mb-3"></select>
+
+              <label class="text-sm text-muted">Biểu thức chính quy E₁ (hỗ trợ +, |, *, ^+, e/ε, ∅):</label>
+              <input type="text" id="rl-re1-input" class="w-full mt-2 mb-2 mono" value="((c+a)*(b+c))*" placeholder="VD: (a+b*)*">
+
+              <label class="text-sm text-muted">Biểu thức chính quy E₂:</label>
+              <input type="text" id="rl-re2-input" class="w-full mt-2 mb-3 mono" value="(ab+cb+ac+c)*" placeholder="VD: (a+b)*">
+
+              <div class="flex flex-wrap gap-2 mb-3">
+                <button class="btn btn-primary" id="rl-equiv-run" style="flex:1 0 auto">⚖ Kiểm tra Tương đương</button>
+                <button class="btn btn-sm" id="rl-swap-btn">⇅ Đổi chỗ</button>
+              </div>
+              <div class="callout">
+                <strong>💡 Quy ước nhập Regex:</strong> Dùng <code>+</code> hoặc <code>|</code> cho phép hợp, <code>*</code> cho Kleene star, <code>^</code> hoặc <code>^+</code> cho lặp dương, <code>e</code> / <code>ε</code> cho chuỗi rỗng, <code>∅</code> cho ngôn ngữ rỗng.
+              </div>
+            </div>
+
+            <!-- Mode B: Language Operations L1, L2, L*, L^k -->
+            <div id="rl-panel-lang" style="display:none">
+              <label class="text-sm text-muted">Bài mẫu Ngôn ngữ &amp; Kiểm tra w ∈ L* / Lᵏ:</label>
+              <select id="rl-lang-preset" class="w-full mt-2 mb-3"></select>
+
+              <label class="text-sm text-muted">Ngôn ngữ L₁ (cách nhau dấu phẩy, dùng e/ε cho rỗng):</label>
+              <input type="text" id="rl-l1-input" class="w-full mt-2 mb-2 mono" value="a, aab, bbc, ba">
+
+              <label class="text-sm text-muted">Ngôn ngữ L₂ (tùy chọn, dùng cho L₁L₂, L₁∪L₂, L₁∩L₂):</label>
+              <input type="text" id="rl-l2-input" class="w-full mt-2 mb-2 mono" value="e, a, ba">
+
+              <div class="mm-form-grid mb-3">
+                <div>
+                  <label class="text-sm text-muted">Chuỗi w cần kiểm tra</label>
+                  <input type="text" id="rl-word-input" class="w-full mt-1 mono" value="abbcaab">
+                </div>
+                <div>
+                  <label class="text-sm text-muted">Lũy thừa k (L₁ᵏ)</label>
+                  <input type="number" id="rl-k-input" class="w-full mt-1 mono" value="4" min="0" max="8">
+                </div>
+              </div>
+              <button class="btn btn-primary w-full" id="rl-lang-run">▶ Phân tích Ngôn ngữ &amp; Kiểm tra Chuỗi</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" id="rl-result-title">⚖ Kết quả So sánh Tương đương, Phản ví dụ &amp; minDFA</div>
+            </div>
+            <div class="wt-split wt-split-svg">
+              <div id="rl-visual-output"></div>
+              <div id="rl-walkthrough" class="wt-pane"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- -------- LAB 2: THỰC THI DFA / ε-NFA & TRUY VẾT CHUỖI -------- -->
+      <div id="sub-fa-sim" class="sub-panel">
+        <div class="grid-sidebar-left">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">⚙ Khai báo Automaton &amp; Chuỗi đầu vào</div>
+            </div>
+            <label class="text-sm text-muted">Chọn Automaton mẫu từ Slide &amp; Đề thi HCMUT:</label>
+            <select id="fa-preset-select" class="w-full mt-2 mb-3"></select>
+
+            <label class="text-sm text-muted">Định nghĩa FA (DSL dễ sửa: <code>start:</code>, <code>accept:</code>, <code>from,sym->to</code>):</label>
+            <textarea id="fa-dsl-input" class="code-editor mt-2 mb-2" style="min-height:138px" spellcheck="false"></textarea>
+
+            <label class="text-sm text-muted">Chuỗi truy vết từng bước (hỗ trợ <code>e/ε</code> hoặc rút gọn <code>a^3 b^2</code>):</label>
+            <div class="flex flex-wrap gap-2 mt-1 mb-3">
+              <input type="text" id="fa-word-input" class="mono" style="flex:1 1 130px;min-width:0" value="aaaabaaaa" placeholder="VD: aabb">
+              <button class="btn btn-primary btn-sm" id="fa-run-btn">▶ Chạy</button>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-3">
+              <button class="btn btn-sm" id="fa-prev-btn">◀ Bước trước</button>
+              <span class="badge badge-cyan" id="fa-step-badge" style="padding:5px 10px">Bước 0 / 0</span>
+              <button class="btn btn-sm" id="fa-next-btn">Bước sau ▶</button>
+              <button class="btn btn-emerald btn-sm" id="fa-play-btn">▶ Tự động</button>
+            </div>
+
+            <label class="text-sm text-muted">Kiểm tra hàng loạt chuỗi (cách nhau dấu phẩy):</label>
+            <div class="flex flex-wrap gap-2 mt-1 mb-3">
+              <input type="text" id="fa-batch-input" class="mono" style="flex:1 1 140px;min-width:0" value="e, b, ab, ba, aabb, aabba, aaaabaaaa">
+              <button class="btn btn-sm" id="fa-batch-btn">✓ Test loạt</button>
+            </div>
+
+            <div class="callout" id="fa-state-inspector">
+              <strong>💡 Mẹo tương tác:</strong> Click trực tiếp vào <em>bất kỳ trạng thái nào</em> trên sơ đồ Automaton bên phải để soi tất cả cung ra, cung vào và ε-closure của nó!
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">⚙ Đồ thị Trạng thái (DFA / NFA / ε-NFA) &amp; Băng truy vết Chuỗi</div>
+              <span class="badge badge-violet" id="fa-kind-badge">DFA</span>
+            </div>
+
+            <div id="fa-banner" class="mb-2"></div>
+            <div id="fa-tape" class="trace-tape"></div>
+
+            <div class="wt-split wt-split-svg">
+              <div>
+                <div class="mm-svg-wrap" id="fa-svg-container"></div>
+                <div class="mt-3" id="fa-batch-output"></div>
+              </div>
+              <div id="fa-walkthrough" class="wt-pane"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- -------- LAB 3: CHUYỂN ĐỔI NFA / ε-NFA → DFA (SUBSET CONSTRUCTION) -------- -->
+      <div id="sub-nfa-dfa" class="sub-panel">
+        <div class="grid-sidebar-left">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🔀 Cấu hình Subset Construction</div>
+            </div>
+            <label class="text-sm text-muted">Chọn NFA / ε-NFA từ Slide Ch4 &amp; Đề thi:</label>
+            <select id="nd-preset-select" class="w-full mt-2 mb-3"></select>
+
+            <label class="text-sm text-muted">Định nghĩa NFA / ε-NFA (dùng <code>eps</code> hoặc <code>ε</code> cho dịch chuyển rỗng):</label>
+            <textarea id="nd-dsl-input" class="code-editor mt-2 mb-3" style="min-height:142px" spellcheck="false"></textarea>
+
+            <label class="flex items-center gap-2 text-sm mb-3" style="cursor:pointer;padding:8px 10px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px">
+              <input type="checkbox" id="nd-dead-toggle" checked>
+              <span><strong>Bao gồm trạng thái chết ∅ (Complete DFA)</strong> — bắt buộc nếu lấy phần bù!</span>
+            </label>
+
+            <div class="flex flex-wrap gap-2 mb-3">
+              <button class="btn btn-primary" id="nd-run-btn" style="flex:1 0 auto">▶ Chuyển đổi NFA → DFA</button>
+              <button class="btn btn-sm" id="nd-prev-btn">◀</button>
+              <span class="badge badge-emerald" id="nd-step-badge" style="padding:5px 9px">Bước 1/1</span>
+              <button class="btn btn-sm" id="nd-next-btn">▶</button>
+            </div>
+
+            <div class="callout callout-amber">
+              <strong>🚨 Mẹo đếm đề thi HCMUT:</strong> Nhiều đề hỏi số trạng thái DFA tương đương theo <strong>cả 2 quy ước</strong> (có hoặc không tính nút chết <code>∅</code>). Thanh KPI bên phải luôn hiển thị rõ cả hai con số!
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🔀 Quá trình Tập con (ε-closure &amp; move) → DFA Tương đương</div>
+            </div>
+            <div class="mm-kpi-grid" id="nd-kpis"></div>
+
+            <div class="wt-split wt-split-svg">
+              <div>
+                <div class="mm-dual-grid mb-3">
+                  <div>
+                    <div class="text-sm fw-700 mb-1">1. NFA / ε-NFA ban đầu</div>
+                    <div class="mm-svg-wrap" id="nd-nfa-svg"></div>
+                  </div>
+                  <div>
+                    <div class="text-sm fw-700 mb-1">2. DFA kết quả (Subset Construction)</div>
+                    <div class="mm-svg-wrap" id="nd-dfa-svg"></div>
+                  </div>
+                </div>
+                <div class="fw-700 text-sm mb-2">Bảng Chuyển trạng thái Tập con (Click dòng để soi bước đó)</div>
+                <div class="md-table-wrap" id="nd-table-wrap"></div>
+              </div>
+              <div id="nd-walkthrough" class="wt-pane"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- -------- LAB 4: TỐI TIỂU HÓA DFA (BẢNG cl_k) & PHÉP TOÁN TÍCH -------- -->
+      <div id="sub-min-dfa" class="sub-panel">
+        <div class="grid-sidebar-left">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🧩 Tối tiểu hóa DFA &amp; Phép toán Đóng</div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-3">
+              <button class="btn btn-sm btn-primary" data-md-mode="min">📉 Tối tiểu hóa (Bảng clₖ)</button>
+              <button class="btn btn-sm" data-md-mode="prod">✖ Phép toán Tích (∪, ∩, \, ∘, Bù)</button>
+            </div>
+
+            <!-- Mode A: Minimize DFA -->
+            <div id="md-panel-min">
+              <label class="text-sm text-muted">Chọn DFA mẫu từ Slide 4.55 &amp; Đề thi HCMUT:</label>
+              <select id="md-preset-select" class="w-full mt-2 mb-2"></select>
+
+              <label class="text-sm text-muted">Hoặc sinh trực tiếp minDFA từ Regex (VD <code>(111+11111)*</code>):</label>
+              <div class="flex flex-wrap gap-2 mt-1 mb-2">
+                <input type="text" id="md-from-regex-input" class="mono" style="flex:1 1 130px;min-width:0" placeholder="VD: (111+11111)*">
+                <button class="btn btn-emerald btn-sm" id="md-from-regex-btn">Nạp Regex</button>
+              </div>
+
+              <label class="text-sm text-muted">Định nghĩa DFA đầu vào (DSL):</label>
+              <textarea id="md-dsl-input" class="code-editor mt-1 mb-3" style="min-height:140px" spellcheck="false"></textarea>
+
+              <div class="flex flex-wrap gap-2 mb-2">
+                <button class="btn btn-primary" id="md-run-btn" style="flex:1 0 auto">▶ Tối tiểu hóa Bảng clₖ</button>
+              </div>
+              <div class="callout callout-emerald">
+                <strong>Chuẩn <code>mhh-exam-notes.docx</code>:</strong> (1) Bổ sung trap state nếu thiếu cung; (2) Xóa trạng thái không đến được từ <code>q0</code>; (3) Chia lớp <code>cl_0</code> (Non-Accept=1, Accept=2) rồi lặp tới khi bất biến.
+              </div>
+            </div>
+
+            <!-- Mode B: Product Automaton & Closure -->
+            <div id="md-panel-prod" style="display:none">
+              <label class="text-sm text-muted">Bài mẫu Phép toán Tích (Slide 4.62, HK201, HK241):</label>
+              <select id="md-prod-preset" class="w-full mt-2 mb-3"></select>
+
+              <label class="text-sm text-muted">Ngôn ngữ / Regex L₁:</label>
+              <input type="text" id="md-prod-r1" class="w-full mt-1 mb-2 mono" value="(a+b)*a">
+
+              <label class="text-sm text-muted">Ngôn ngữ / Regex L₂ (không cần cho Phép Bù):</label>
+              <input type="text" id="md-prod-r2" class="w-full mt-1 mb-2 mono" value="(a+b)*b">
+
+              <label class="text-sm text-muted">Phép toán Đóng:</label>
+              <select id="md-prod-op" class="w-full mt-1 mb-3">
+                <option value="union">Hợp: L₁ ∪ L₂ (F = p∈F₁ hoặc q∈F₂)</option>
+                <option value="intersect" selected>Giao: L₁ ∩ L₂ (F = p∈F₁ và q∈F₂)</option>
+                <option value="diff">Hiệu: L₁ \ L₂ (F = p∈F₁ và q∉F₂)</option>
+                <option value="symdiff">Hiệu đối xứng: L₁ △ L₂ (Kiểm tra tương đương)</option>
+                <option value="concat">Nối: L₁ ∘ L₂</option>
+                <option value="complement">Phần bù: L̄₁ = Σ* \ L₁ (Đảo F trên Complete DFA)</option>
+              </select>
+
+              <button class="btn btn-primary w-full" id="md-prod-run">▶ Xây dựng Automaton Tích &amp; Rút gọn</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" id="md-result-title">📉 Kết quả Tối tiểu hóa DFA (Bảng phân lớp cl₀ → clₙ)</div>
+            </div>
+            <div class="mm-kpi-grid" id="md-kpis"></div>
+
+            <div class="wt-split wt-split-svg">
+              <div id="md-visual-output"></div>
+              <div id="md-walkthrough" class="wt-pane"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- -------- LAB 5: FA → REGEX (GTG + ARDEN), PUMPING LEMMA & REGULAR → ILP -------- -->
+      <div id="sub-fa-regex" class="sub-panel">
+        <div class="grid-sidebar-left">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🔄 Chuyển đổi FA → Regex, Pumping &amp; ILP</div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-3">
+              <button class="btn btn-sm btn-primary" data-fr-mode="gtg">🔄 FA → Regex (GTG)</button>
+              <button class="btn btn-sm" data-fr-mode="pumping">🎈 Bổ đề Bơm</button>
+              <button class="btn btn-sm" data-fr-mode="ilp">📐 Regular → ILP</button>
+            </div>
+
+            <!-- Mode A: GTG & Arden -->
+            <div id="fr-panel-gtg">
+              <label class="text-sm text-muted">Chọn Automaton mẫu (Slide 4.23, HK241 Q5, Rev 1712...):</label>
+              <select id="fr-gtg-preset" class="w-full mt-2 mb-2"></select>
+              <textarea id="fr-gtg-dsl" class="code-editor mt-1 mb-3" style="min-height:130px" spellcheck="false"></textarea>
+              <div class="flex flex-wrap gap-2 mb-3">
+                <button class="btn btn-primary btn-sm" id="fr-gtg-run">▶ Khử GTG</button>
+                <button class="btn btn-sm" id="fr-gtg-prev">◀ Bước trước</button>
+                <span class="badge badge-cyan" id="fr-gtg-badge" style="padding:5px 9px">Bước 0/0</span>
+                <button class="btn btn-sm" id="fr-gtg-next">Bước sau ▶</button>
+              </div>
+              <div class="callout">
+                <strong>Công thức khử nút <code>k</code>:</strong> <code>R'_ij = R_ij + R_ik (R_kk)* R_kj</code>. Sau khi chuẩn hóa nguồn <code>qs</code> và đích <code>qf</code>, khử lần lượt từng nút trung gian đến khi chỉ còn 1 cung duy nhất!
+              </div>
+            </div>
+
+            <!-- Mode B: Pumping Lemma Adversary Game -->
+            <div id="fr-panel-pumping" style="display:none">
+              <label class="text-sm text-muted">Chọn Ngôn ngữ Không chính quy cần phản chứng:</label>
+              <select id="fr-pump-preset" class="w-full mt-2 mb-3"></select>
+
+              <div class="mm-form-grid mb-3">
+                <div>
+                  <label class="text-sm text-muted">Độ dài bơm p: <strong id="fr-pump-p-val">4</strong></label>
+                  <input type="range" id="fr-pump-p" min="2" max="8" value="4" class="w-full">
+                </div>
+                <div>
+                  <label class="text-sm text-muted">Độ dài |x|: <strong id="fr-pump-x-val">1</strong></label>
+                  <input type="range" id="fr-pump-x" min="0" max="7" value="1" class="w-full">
+                </div>
+                <div>
+                  <label class="text-sm text-muted">Độ dài |y| (≥1): <strong id="fr-pump-y-val">1</strong></label>
+                  <input type="range" id="fr-pump-y" min="1" max="8" value="1" class="w-full">
+                </div>
+                <div>
+                  <label class="text-sm text-muted">Số lần bơm i: <strong id="fr-pump-i-val">0</strong></label>
+                  <input type="range" id="fr-pump-i" min="0" max="5" value="0" class="w-full">
+                </div>
+              </div>
+              <div class="callout callout-amber">
+                <strong>🎯 Luật chơi Phản chứng:</strong> Đối thủ chọn <code>p</code> và cách tách <code>w = xyz</code> thỏa <code>|xy| ≤ p</code>, <code>|y| ≥ 1</code>. Bạn chọn <code>i</code> (thử <code>i = 0</code> hoặc <code>i = 2</code>) sao cho <code>xyⁱz ∉ L</code>!
+              </div>
+            </div>
+
+            <!-- Mode C: Regular Constraint -> ILP -->
+            <div id="fr-panel-ilp" style="display:none">
+              <label class="text-sm text-muted">Bài toán Lập lịch / Ràng buộc Chính quy:</label>
+              <select id="fr-ilp-preset" class="w-full mt-2 mb-2"></select>
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <label class="text-sm text-muted">Số bước thời gian T (Horizon):</label>
+                <input type="number" id="fr-ilp-horizon" value="4" min="2" max="7" style="width:76px" class="mono">
+                <button class="btn btn-primary btn-sm" id="fr-ilp-run">▶ Sinh Đồ thị &amp; Ràng buộc ILP</button>
+              </div>
+              <textarea id="fr-ilp-dsl" class="code-editor mt-1 mb-2" style="min-height:110px" spellcheck="false"></textarea>
+              <div class="callout callout-emerald">
+                <strong>Slide 4.65–4.72:</strong> Trải DFA qua <code>T + 1</code> tầng <code>t = 0..T</code>, cắt bỏ các cung không đi được tới trạng thái chấp nhận ở tầng <code>T</code>, rồi viết ràng buộc bảo toàn luồng và liên kết biến <code>x_{t,a}</code>.
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" id="fr-result-title">🔄 Khử Trạng thái GTG &amp; Hệ Phương trình Arden</div>
+            </div>
+            <div class="wt-split wt-split-svg">
+              <div id="fr-visual-output"></div>
+              <div id="fr-walkthrough" class="wt-pane"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- -------- LAB 6: HỆ SAI PHÂN 1D, CÂN BẰNG, COBWEB & CHAOS -------- -->
+      <div id="sub-discrete-1d" class="sub-panel">
+        <div class="grid-sidebar-left">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📊 Hệ Động lực Rời rạc 1D (Lecture 1)</div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-3">
+              <button class="btn btn-sm btn-primary" data-d1-mode="linear">📈 Tuyến tính (aₙ₊₁ = r·aₙ + b)</button>
+              <button class="btn btn-sm" data-d1-mode="nonlinear">🕸 Phi tuyến, Cobweb &amp; Chaos</button>
+            </div>
+
+            <!-- Linear 1D -->
+            <div id="d1-panel-linear">
+              <label class="text-sm text-muted">Chọn bài toán mẫu (Tiết kiệm, Vay trả góp, Digoxin, Khấu hao...):</label>
+              <select id="d1-lin-preset" class="w-full mt-2 mb-3"></select>
+              <div class="mm-form-grid mb-3">
+                <div><label class="text-sm text-muted">Hệ số nhân r</label><input type="number" step="0.005" id="d1-r" value="0.7" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">Hằng số b</label><input type="number" step="0.05" id="d1-b" value="2.25" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">Giá trị đầu a₀</label><input type="number" step="0.5" id="d1-a0" value="0" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">Số bước n</label><input type="number" id="d1-steps" value="15" min="3" max="80" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">Mục tiêu tìm n (tùy chọn)</label><input type="number" step="0.5" id="d1-target" value="" placeholder="VD: 500" class="w-full mono"></div>
+              </div>
+              <button class="btn btn-primary w-full" id="d1-lin-run">▶ Giải Nghiệm đóng &amp; Vẽ Quỹ đạo</button>
+            </div>
+
+            <!-- Nonlinear 1D + Cobweb + Bifurcation -->
+            <div id="d1-panel-nonlinear" style="display:none">
+              <label class="text-sm text-muted">Chọn mô hình Phi tuyến (Logistic rời rạc r = 0.8 / 1.5 / 2.2 / 2.8...):</label>
+              <select id="d1-nl-preset" class="w-full mt-2 mb-3"></select>
+
+              <label class="text-sm text-muted">Hàm lặp f(x) với tham số r (VD <code>x + r*x*(1-x)</code>):</label>
+              <input type="text" id="d1-nl-expr" class="w-full mt-1 mb-2 mono" value="x + r*x*(1-x)">
+
+              <div class="mb-2">
+                <label class="text-sm text-muted">Thanh trượt tham số r: <strong id="d1-nl-r-label" style="color:var(--cyan)">1.50</strong> <span class="text-muted">(0&lt;r&lt;2: Ổn định | 2–2.45: Chu kỳ 2 | &gt;2.57: Chaos)</span></label>
+                <input type="range" id="d1-nl-r-slider" min="0.2" max="2.95" step="0.02" value="1.5" class="w-full">
+              </div>
+
+              <div class="mm-form-grid mb-3">
+                <div><label class="text-sm text-muted">Tham số r</label><input type="number" step="0.05" id="d1-nl-r" value="1.5" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">Giá trị đầu x₀</label><input type="number" step="0.05" id="d1-nl-a0" value="0.2" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">Số bước n</label><input type="number" id="d1-nl-steps" value="20" min="4" max="60" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">x_min / x_max</label>
+                  <div class="flex gap-1">
+                    <input type="number" step="0.2" id="d1-nl-xmin" value="0" style="width:50%;min-width:0" class="mono">
+                    <input type="number" step="0.2" id="d1-nl-xmax" value="1.4" style="width:50%;min-width:0" class="mono">
+                  </div>
+                </div>
+              </div>
+              <button class="btn btn-primary w-full" id="d1-nl-run">▶ Vẽ Cobweb, Quỹ đạo &amp; Phân nhánh</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" id="d1-result-title">📈 Quỹ đạo Sai phân 1D, Đồ thị Cobweb &amp; Nghiệm đóng</div>
+            </div>
+            <div class="mm-kpi-grid" id="d1-kpis"></div>
+
+            <div class="wt-split wt-split-svg">
+              <div id="d1-visual-output"></div>
+              <div id="d1-walkthrough" class="wt-pane"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- -------- LAB 7: HỆ SAI PHÂN 2D (MARKOV, SIR RỜI RẠC, CẠNH TRANH) -------- -->
+      <div id="sub-discrete-2d" class="sub-panel">
+        <div class="grid-sidebar-left">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🔁 Hệ Động lực Rời rạc 2D</div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-3">
+              <button class="btn btn-sm btn-primary" data-d2-mode="markov">🚗 Ma trận Markov 2×2</button>
+              <button class="btn btn-sm" data-d2-mode="sir">🦠 Dịch bệnh SIR</button>
+              <button class="btn btn-sm" data-d2-mode="compete">🦉 Cú &amp; Diều hâu</button>
+            </div>
+
+            <!-- Markov 2D -->
+            <div id="d2-panel-markov">
+              <label class="text-sm text-muted">Chọn mô hình Markov (Thuê xe HN–SG, Canteen A4–C6, HK241 SIS...):</label>
+              <select id="d2-mk-preset" class="w-full mt-2 mb-3"></select>
+              <div class="mm-form-grid mb-2">
+                <div><label class="text-sm text-muted">a₁₁ (giữ X)</label><input type="number" step="0.02" id="d2-a11" value="0.7" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">a₁₂ (Y → X)</label><input type="number" step="0.02" id="d2-a12" value="0.4" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">a₂₁ (X → Y)</label><input type="number" step="0.02" id="d2-a21" value="0.3" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">a₂₂ (giữ Y)</label><input type="number" step="0.02" id="d2-a22" value="0.6" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">Ban đầu x₀</label><input type="number" id="d2-x0" value="1400" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">Ban đầu y₀</label><input type="number" id="d2-y0" value="0" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">Nhãn X</label><input type="text" id="d2-lx" value="Hà Nội" class="w-full"></div>
+                <div><label class="text-sm text-muted">Nhãn Y</label><input type="text" id="d2-ly" value="Sài Gòn" class="w-full"></div>
+              </div>
+              <div class="flex items-center gap-2 mb-3">
+                <label class="text-sm text-muted">Số bước n:</label>
+                <input type="number" id="d2-steps" value="20" min="3" max="80" style="width:76px" class="mono">
+                <button class="btn btn-primary btn-sm" id="d2-mk-run" style="flex:1 0 auto">▶ Mô phỏng Markov</button>
+              </div>
+            </div>
+
+            <!-- Discrete SIR -->
+            <div id="d2-panel-sir" style="display:none">
+              <label class="text-sm text-muted">Chọn kịch bản Dịch bệnh SIR (HK192 N=500, Bùng phát, Không bùng phát):</label>
+              <select id="d2-sir-preset" class="w-full mt-2 mb-3"></select>
+              <div class="mm-form-grid mb-3">
+                <div><label class="text-sm text-muted">S₀ (Khỏe)</label><input type="number" id="d2-sir-s0" value="499" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">I₀ (Nhiễm)</label><input type="number" id="d2-sir-i0" value="1" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">R₀ (Khỏi)</label><input type="number" id="d2-sir-r0" value="0" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">Hệ số lây a</label><input type="number" step="0.0005" id="d2-sir-a" value="0.004" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">Hồi phục r</label><input type="number" step="0.02" id="d2-sir-r" value="0.2" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">Số bước n</label><input type="number" id="d2-sir-steps" value="20" min="3" max="100" class="w-full mono"></div>
+              </div>
+              <button class="btn btn-primary w-full" id="d2-sir-run">▶ Mô phỏng Dịch bệnh SIR</button>
+            </div>
+
+            <!-- Discrete Competing Species (Owls & Hawks) -->
+            <div id="d2-panel-compete" style="display:none">
+              <div class="callout mb-3">
+                <strong>Mô hình Cú (O) &amp; Diều hâu (H) — Bài giảng 1:</strong><br>
+                <code>Oₙ₊₁ = (1 + r_O)Oₙ − c_O·OₙHₙ</code><br>
+                <code>Hₙ₊₁ = (1 + r_H)Hₙ − c_H·OₙHₙ</code>
+              </div>
+              <div class="mm-form-grid mb-3">
+                <div><label class="text-sm text-muted">O₀ (Cú đầu)</label><input type="number" id="d2-cmp-x0" value="155" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">H₀ (Diều hâu)</label><input type="number" id="d2-cmp-y0" value="195" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">Tăng trưởng r_O</label><input type="number" step="0.05" id="d2-cmp-rx" value="0.2" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">Cạnh tranh c_O</label><input type="number" step="0.0005" id="d2-cmp-cx" value="0.001" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">Tăng trưởng r_H</label><input type="number" step="0.05" id="d2-cmp-ry" value="0.3" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">Cạnh tranh c_H</label><input type="number" step="0.0005" id="d2-cmp-cy" value="0.002" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">Số bước n</label><input type="number" id="d2-cmp-steps" value="15" min="3" max="50" class="w-full mono"></div>
+              </div>
+              <button class="btn btn-primary w-full" id="d2-cmp-run">▶ Mô phỏng Cạnh tranh</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" id="d2-result-title">🔁 Diễn biến Theo Thời gian, Trạng thái Dừng &amp; Trị riêng</div>
+            </div>
+            <div class="mm-kpi-grid" id="d2-kpis"></div>
+
+            <div class="wt-split wt-split-svg">
+              <div id="d2-visual-output"></div>
+              <div id="d2-walkthrough" class="wt-pane"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- -------- LAB 8: ODE 1D, PHASE LINE, HARVESTING & EULER / HEUN / RK4 -------- -->
+      <div id="sub-ode-1d" class="sub-panel">
+        <div class="grid-sidebar-left">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📈 Phương trình Vi phân 1D (Lectures 2–3)</div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-3">
+              <button class="btn btn-sm btn-primary" data-o1-mode="phaseline">🧭 Đường pha (Phase Line)</button>
+              <button class="btn btn-sm" data-o1-mode="numerical">🧮 Giải số Euler / Heun / RK4</button>
+            </div>
+
+            <!-- Mode A: Phase Line & Stability -->
+            <div id="o1-panel-phaseline">
+              <label class="text-sm text-muted">Chọn phương trình ODE mẫu (Allee Ex 3.1, Harvesting, Deer, Newton...):</label>
+              <select id="o1-pl-preset" class="w-full mt-2 mb-2"></select>
+
+              <label class="text-sm text-muted">Phương trình tự trị <code>dx/dt = f(x)</code> (tham số r, K, h):</label>
+              <input type="text" id="o1-pl-expr" class="w-full mt-1 mb-2 mono" value="x*(4-x)*(x-1)">
+
+              <div class="mb-2" id="o1-harvest-wrap">
+                <label class="text-sm text-muted">Tham số đánh bắt h (cho bài Logistic Harvesting): <strong id="o1-h-label" style="color:var(--amber)">0</strong></label>
+                <input type="range" id="o1-h-slider" min="0" max="150" step="2" value="0" class="w-full">
+              </div>
+
+              <div class="mm-form-grid mb-3">
+                <div><label class="text-sm text-muted">r</label><input type="number" step="0.1" id="o1-pl-r" value="0.4" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">K</label><input type="number" step="10" id="o1-pl-K" value="1000" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">h</label><input type="number" step="5" id="o1-pl-h" value="0" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">Miền x_min</label><input type="number" step="0.5" id="o1-pl-xmin" value="-0.5" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">Miền x_max</label><input type="number" step="0.5" id="o1-pl-xmax" value="5" class="w-full mono"></div>
+              </div>
+              <button class="btn btn-primary w-full" id="o1-pl-run">▶ Phân tích Cân bằng &amp; Vẽ Đường pha</button>
+            </div>
+
+            <!-- Mode B: Numerical ODE (Euler / Heun / RK4) -->
+            <div id="o1-panel-numerical" style="display:none">
+              <label class="text-sm text-muted">Chọn bài giải số (Ex 3.3 Logistic, HK201 Greenhouse, HK182 Fish...):</label>
+              <select id="o1-num-preset" class="w-full mt-2 mb-2"></select>
+
+              <label class="text-sm text-muted">Vế phải <code>f(t, x)</code>:</label>
+              <input type="text" id="o1-num-expr" class="w-full mt-1 mb-2 mono" value="0.5*x*(1-x/100)">
+
+              <div class="mm-form-grid mb-3">
+                <div><label class="text-sm text-muted">x₀ ban đầu</label><input type="number" step="0.5" id="o1-num-x0" value="10" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">t₀</label><input type="number" step="0.5" id="o1-num-t0" value="0" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">t_end</label><input type="number" step="0.5" id="o1-num-tend" value="2" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">Bước nhảy h</label><input type="number" step="0.1" id="o1-num-h" value="1" min="0.02" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">Nghiệm chính xác</label>
+                  <select id="o1-num-exact" class="w-full">
+                    <option value="logistic">Logistic (r, K)</option>
+                    <option value="exp">Mũ x₀ e^(rt)</option>
+                    <option value="cooling">Newton Cooling</option>
+                    <option value="none">Chỉ giải số</option>
+                  </select>
+                </div>
+                <div><label class="text-sm text-muted">r / k</label><input type="number" step="0.05" id="o1-num-r" value="0.5" class="w-full mono"></div>
+                <div><label class="text-sm text-muted">K / T_env</label><input type="number" step="5" id="o1-num-K" value="100" class="w-full mono"></div>
+              </div>
+              <button class="btn btn-primary w-full" id="o1-num-run">▶ So sánh Euler, Heun &amp; RK4</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" id="o1-result-title">🧭 Đồ thị f(x), Đường pha (Phase Line) &amp; Phân tích Ổn định</div>
+            </div>
+            <div class="mm-kpi-grid" id="o1-kpis"></div>
+
+            <div class="wt-split wt-split-svg">
+              <div id="o1-visual-output"></div>
+              <div id="o1-walkthrough" class="wt-pane"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- -------- LAB 9: HỆ ODE 2D, PHASE PLANE, NULLCLINES & JACOBIAN -------- -->
+      <div id="sub-ode-2d" class="sub-panel">
+        <div class="grid-sidebar-left">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🌀 Hệ Phương trình Vi phân 2D (Lecture 4)</div>
+            </div>
+            <label class="text-sm text-muted">Chọn hệ ODE 2D chuẩn Slide &amp; Đề thi HCMUT:</label>
+            <select id="o2-preset-select" class="w-full mt-2 mb-3"></select>
+
+            <label class="text-sm text-muted">Phương trình <code>dx/dt = f(x, y)</code>:</label>
+            <input type="text" id="o2-f-input" class="w-full mt-1 mb-2 mono" value="x*(2 - y)">
+
+            <label class="text-sm text-muted">Phương trình <code>dy/dt = g(x, y)</code>:</label>
+            <input type="text" id="o2-g-input" class="w-full mt-1 mb-2 mono" value="y*(-1 + x)">
+
+            <div class="mm-form-grid mb-3">
+              <div><label class="text-sm text-muted">x_min</label><input type="number" step="0.5" id="o2-xmin" value="0" class="w-full mono"></div>
+              <div><label class="text-sm text-muted">x_max</label><input type="number" step="0.5" id="o2-xmax" value="4" class="w-full mono"></div>
+              <div><label class="text-sm text-muted">y_min</label><input type="number" step="0.5" id="o2-ymin" value="0" class="w-full mono"></div>
+              <div><label class="text-sm text-muted">y_max</label><input type="number" step="0.5" id="o2-ymax" value="5" class="w-full mono"></div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-3">
+              <button class="btn btn-primary" id="o2-run-btn" style="flex:1 0 auto">▶ Vẽ Mặt phẳng pha &amp; Jacobian</button>
+              <button class="btn btn-sm" id="o2-clear-seeds-btn" title="Đặt lại các quỹ đạo mặc định">↺ Quỹ đạo gốc</button>
+            </div>
+
+            <div class="callout callout-emerald mb-3">
+              <strong>👆 Tương tác trực tiếp:</strong> Click vào <em>bất kỳ điểm <code>(x₀, y₀)</code> nào</em> trên Mặt phẳng pha bên phải để thả thêm quỹ đạo RK4 ngay lập tức!
+            </div>
+
+            <div class="fw-700 text-sm mb-2">Chọn điểm cân bằng để soi Ma trận Jacobian J(x*, y*):</div>
+            <div class="flex flex-wrap gap-2" id="o2-eq-buttons"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🌀 Mặt phẳng Pha (Vector Field, Nullclines, RK4) &amp; Biểu đồ Poincaré (τ, Δ)</div>
+            </div>
+            <div class="mm-kpi-grid" id="o2-kpis"></div>
+
+            <div class="wt-split wt-split-svg">
+              <div>
+                <div class="mm-svg-wrap mb-3" id="o2-phase-svg"></div>
+                <div class="mm-dual-grid">
+                  <div>
+                    <div class="text-sm fw-700 mb-1">Biểu đồ Vết–Định thức Poincaré (τ, Δ)</div>
+                    <div class="mm-svg-wrap" id="o2-poincare-svg"></div>
+                  </div>
+                  <div id="o2-jacobian-card"></div>
+                </div>
+              </div>
+              <div id="o2-walkthrough" class="wt-pane"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 2: NGÂN HÀNG 110 CÂU ĐỀ THI & SLIDE + CỬA SỔ TRỰC QUAN SONG SONG
+         ==================================================================== -->
+    <section id="tab-exam" class="tab-panel">
+      <div class="card mb-3" style="padding:10px 14px">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="flex flex-wrap items-center gap-2" style="flex:1">
+            <strong class="text-sm">📂 Chọn Bộ Đề:</strong>
+            <select id="exam-set-select" style="flex:1 1 220px;min-width:0;max-width:440px"></select>
+            <input type="text" id="exam-search-input" placeholder="🔍 Tìm câu hỏi (VD: Slide 4.55, Digoxin, Jacobian, HK241, Euler, Pumping...)" style="flex:1 1 180px;min-width:0">
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="badge badge-emerald" id="exam-score-badge" style="padding:6px 12px;font-size:12px">Điểm: 0/0</span>
+            <button class="btn btn-sm btn-rose" id="exam-reset-btn" title="Xóa toàn bộ đáp án đã chọn để thi lại">↺ Làm lại</button>
+          </div>
+        </div>
+        <div class="sub-nav" style="margin-bottom:0;padding-bottom:0;border-bottom:none">
+          <button class="sub-tab-btn active" data-exam-filter="all">Tất cả (110 câu)</button>
+          <button class="sub-tab-btn" data-exam-filter="regex-lang">🔤 Regex &amp; Ngôn ngữ</button>
+          <button class="sub-tab-btn" data-exam-filter="fa-sim">⚙ DFA / NFA</button>
+          <button class="sub-tab-btn" data-exam-filter="nfa-dfa">🔀 NFA→DFA</button>
+          <button class="sub-tab-btn" data-exam-filter="min-dfa">🧩 MinDFA &amp; Tích</button>
+          <button class="sub-tab-btn" data-exam-filter="fa-regex">🔄 GTG &amp; Pumping</button>
+          <button class="sub-tab-btn" data-exam-filter="discrete-1d">📊 Sai phân 1D</button>
+          <button class="sub-tab-btn" data-exam-filter="discrete-2d">🔁 Markov &amp; SIR</button>
+          <button class="sub-tab-btn" data-exam-filter="ode-1d">📈 ODE 1D &amp; Số</button>
+          <button class="sub-tab-btn" data-exam-filter="ode-2d">🌀 ODE 2D &amp; Jacobian</button>
+        </div>
+      </div>
+
+      <div class="split-workspace">
+        <!-- Left: Exam Selector & Question Card -->
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📚 Danh sách Câu hỏi Đề thi, Quiz &amp; Slide CO2011 HCMUT</div>
+            </div>
+            <div class="exam-list" id="exam-list"></div>
+          </div>
+
+          <div class="card" id="exam-question-card"></div>
+        </div>
+
+        <!-- Right: Synchronized Live Visualizer Window -->
+        <div class="card" id="exam-viz-root" style="position:sticky;top:72px">
+          <div class="card-header">
+            <div class="card-title">🔬 <span id="exam-viz-title">Cửa sổ Trực quan hóa Câu hỏi</span></div>
+            <div class="flex gap-1 flex-wrap">
+              <button class="btn btn-sm viz-mode-btn" data-mode="regex-lang">Regex</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="fa-sim">FA</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="nfa-dfa">NFA→DFA</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="min-dfa">MinDFA</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="fa-regex">GTG</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="discrete-1d">1D</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="discrete-2d">Markov</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="ode-1d">ODE 1D</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="ode-2d">ODE 2D</button>
+            </div>
+          </div>
+          <div id="exam-viz-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 3: GIA SƯ GEMINI AI + CỬA SỔ MÔ PHỎNG TRỰC QUAN SONG SONG
+         ==================================================================== -->
+    <section id="tab-gemini" class="tab-panel">
+      <!-- API Key Configuration Bar -->
+      <div class="card mb-3" style="padding:12px 16px">
+        <div class="flex flex-wrap items-center gap-2">
+          <strong style="white-space:nowrap">🔑 Gemini API Key:</strong>
+          <input type="password" id="gemini-api-key" placeholder="Dán API Key từ aistudio.google.com (lưu cục bộ trên trình duyệt)..." style="flex:1 1 200px;min-width:0;font-family:var(--font-mono)">
+          <select id="gemini-model-select" title="Chọn model Gemini">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Khuyên dùng)</option>
+            <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+          </select>
+          <button class="btn btn-sm" id="gemini-fetch-models-btn" title="Tải danh sách model khả dụng từ API Key của bạn">🔄 DS Model</button>
+          <button class="btn btn-primary btn-sm" id="gemini-save-key-btn">💾 Lưu Key</button>
+          <button class="btn btn-emerald btn-sm" id="gemini-test-btn">🔌 Kiểm tra kết nối</button>
+          <button class="btn btn-rose btn-sm" id="gemini-clear-key-btn">Xóa</button>
+        </div>
+        <div class="flex items-center justify-between flex-wrap gap-2 mt-2">
+          <span class="text-sm" id="gemini-status-msg" style="color:var(--text-secondary)">API Key chỉ lưu trong <code>localStorage</code> máy bạn và gọi trực tiếp tới Google Gemini API. Không có Key vẫn có thể bấm gợi ý để dùng Chế độ Demo!</span>
+          <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="text-sm" style="color:var(--cyan)">Lấy Gemini API Key miễn phí ↗</a>
+        </div>
+      </div>
+
+      <div class="split-workspace">
+        <!-- Left: Gemini Chat & Interactive Quizzer -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">✨ Gia sư Gemini AI — Hỏi đáp &amp; Luyện thi CO2011</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button class="btn btn-emerald btn-sm" id="ai-open-theory-drawer-btn" title="Mở Sổ tay Lý thuyết, Công thức &amp; Dạng bài bên phải để vừa dò vừa hỏi Gemini">📖 Sổ tay Lý thuyết</button>
+              <button class="btn btn-sm" id="ai-clear-chat-btn">🗑 Làm mới</button>
+            </div>
+          </div>
+
+          <div class="prompt-chips">
+            <button class="prompt-chip" data-ai-chip="Hãy giải thích chi tiết mô hình đang hiển thị ở cửa sổ mô phỏng bên phải!">🔍 Giải thích màn hình bên phải</button>
+            <button class="prompt-chip" data-ai-chip="Hãy ra 1 câu hỏi kiểm tra trắc nghiệm về tối tiểu hóa DFA (bảng cl_k) hoặc chuyển NFA sang DFA chuẩn đề HCMUT và nạp lên cửa sổ bên phải!">🧩 Quiz MinDFA / NFA→DFA</button>
+            <button class="prompt-chip" data-ai-chip="Hãy ra 1 câu hỏi về Pumping Lemma (như a^n b^m với n>m) hoặc rút gọn Regex kèm mô phỏng trực quan bên phải!">🎈 Quiz Pumping / Regex</button>
+            <button class="prompt-chip" data-ai-chip="Hãy ra 1 câu hỏi về Hệ sai phân 1D/2D (Digoxin, Markov thuê xe hoặc Logistic Cobweb) kèm mô phỏng bên phải!">📊 Quiz Sai phân &amp; Markov</button>
+            <button class="prompt-chip" data-ai-chip="Hãy ra 1 câu hỏi về Euler/RK4 hoặc phân loại điểm cân bằng 2D qua ma trận Jacobian (τ, Δ) kèm đồ thị bên phải!">🌀 Quiz ODE &amp; Jacobian</button>
+          </div>
+
+          <div class="ai-live-ctx-bar" id="ai-tab3-ctx-bar" title="Gemini tự động đọc toàn bộ thông số đang hiển thị trên màn hình này">
+            <span class="ai-live-ctx-text mono" id="ai-tab3-ctx-label">📍 Đang đồng bộ màn hình...</span>
+            <span class="badge badge-emerald" style="flex-shrink:0">Live Sync</span>
+          </div>
+
+          <div class="chat-messages" id="ai-chat-messages"></div>
+
+          <div class="flex gap-2">
+            <textarea id="ai-user-input" rows="2" style="flex:1;resize:none" placeholder="Đặt câu hỏi về Automata / Hệ Động lực, nhập đáp án (A/B/C/D) cho bài quiz, hoặc nhờ mô phỏng mô hình bất kỳ... (Enter để gửi)"></textarea>
+            <button class="btn btn-primary" id="ai-send-btn" style="padding:0 18px">Gửi ➤</button>
+          </div>
+        </div>
+
+        <!-- Right: Live Synchronized Visualizer Controlled by User & Gemini -->
+        <div class="card" id="ai-viz-root" style="position:sticky;top:72px">
+          <div class="card-header">
+            <div class="card-title">🎛 <span id="ai-viz-title">Cửa sổ Mô phỏng Trực quan (Đồng bộ AI)</span></div>
+            <div class="flex gap-1 flex-wrap">
+              <button class="btn btn-sm viz-mode-btn" data-mode="regex-lang">Regex</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="fa-sim">FA</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="nfa-dfa">NFA→DFA</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="min-dfa">MinDFA</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="fa-regex">GTG</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="discrete-1d">1D</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="discrete-2d">Markov</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="ode-1d">ODE 1D</button>
+              <button class="btn btn-sm viz-mode-btn" data-mode="ode-2d">ODE 2D</button>
+            </div>
+          </div>
+          <div class="text-sm text-muted mb-2">Mỗi khi Gemini đưa ra ví dụ hoặc câu hỏi kiểm tra, cửa sổ này sẽ <strong>tự động cập nhật</strong>. Bạn cũng có thể tự đổi chế độ rồi hỏi Gemini: <em>"Giải thích trạng thái bên phải giúp mình!"</em></div>
+          <div id="ai-viz-body"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== LEFT / RIGHT COLLAPSIBLE THEORY HANDBOOK DRAWER ==================== -->
+  <button class="theory-fab" id="theory-drawer-fab" title="Mở Sổ tay Lý thuyết, Công thức và Dạng bài của phần đang xem">
+    <span>📖 Sổ tay Lý thuyết &amp; Bài tập</span>
+  </button>
+
+  <aside class="theory-drawer" id="theory-drawer" aria-label="Sổ tay Lý thuyết, Công thức và Bài tập">
+    <div class="theory-drawer-header">
+      <div class="theory-drawer-title-wrap">
+        <div class="theory-drawer-title" id="td-header-title">📖 Sổ tay Lý thuyết</div>
+        <select class="theory-drawer-select" id="td-section-select" title="Chuyển nhanh sang phần lý thuyết khác"></select>
+      </div>
+      <button class="btn btn-sm btn-rose" id="td-close-btn" title="Đóng ngăn kéo (Esc)">✕ Đóng</button>
+    </div>
+
+    <div class="theory-drawer-tabs" role="tablist">
+      <button class="td-tab-btn active" data-td-tab="theory" role="tab">📚 Hệ thống Lý thuyết</button>
+      <button class="td-tab-btn" data-td-tab="formulas" role="tab">📐 Công thức</button>
+      <button class="td-tab-btn" data-td-tab="exercises" role="tab">📝 Dạng bài (<span id="td-ex-count">0</span>)</button>
+    </div>
+
+    <div class="td-gemini-askbar" id="td-gemini-askbar">
+      <span class="text-muted">💡 Vừa dò bên này vừa hỏi Gemini bên trái!</span>
+      <button class="btn btn-primary btn-sm" id="td-ask-gemini-section-btn">✨ Hỏi Gemini phần này</button>
+    </div>
+
+    <div class="theory-drawer-body" id="theory-drawer-body"></div>
+
+    <div class="theory-drawer-footer">
+      <span id="td-footer-info">Đồng bộ tự động với tab đang mô phỏng</span>
+      <button class="btn btn-sm" id="td-goto-exam-btn">📝 Mở Ngân hàng Đề thi →</button>
+    </div>
+  </aside>
+
+  <!-- ==================== GLOBAL NON-BLOCKING REFERENCE SHEET DRAWER ==================== -->
+  <div class="ref-sheet-backdrop" id="ref-sheet-backdrop"></div>
+  <aside class="ref-sheet-drawer" id="ref-sheet-drawer" aria-label="Bảng tra cứu nhanh Công thức &amp; Bẫy thi CO2011">
+    <div class="mr-header">
+      <div class="flex items-center gap-2" style="min-width:0;flex:1">
+        <strong style="font-size:14.5px;color:var(--amber);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📐 Bảng Tra cứu Công thức &amp; Bẫy CO2011</strong>
+        <span class="badge badge-amber" id="mr-total-badge" style="flex-shrink:0">29 mục</span>
+      </div>
+      <button class="btn btn-sm btn-rose" id="mr-close-btn" title="Đóng bảng tra cứu (Esc)">✕ Đóng</button>
+    </div>
+
+    <div class="mr-tabs" role="tablist">
+      <button class="mr-tab-btn active" data-mr-tab="automata" role="tab">🔤 Automata (16)</button>
+      <button class="mr-tab-btn" data-mr-tab="dynamics" role="tab">📈 Hệ Động lực (13)</button>
+      <button class="mr-tab-btn" data-mr-tab="tables" role="tab">🚨 Bảng Phân loại &amp; Bẫy</button>
+    </div>
+
+    <div class="mr-controls" id="mr-controls">
+      <div class="mr-search-row">
+        <input type="text" id="mr-search-input" class="w-full" placeholder="🔍 Tìm nhanh công thức, từ khóa (VD: Jacobian, cl_k, Pumping, Markov, RK4, ∅*, Allee)...">
+        <span class="badge badge-cyan" id="mr-match-count" style="flex-shrink:0">0/0</span>
+        <button class="btn btn-sm" id="mr-clear-search-btn" title="Xóa tìm kiếm">✕</button>
+      </div>
+      <div class="mr-chips" id="mr-category-chips"></div>
+    </div>
+
+    <div class="mr-body" id="mr-body"></div>
+  </aside>
+
+  <!-- ==================== FLOATING GEMINI AI SLIDE-OVER DRAWER ==================== -->
+  <button class="ai-fab" id="ai-drawer-fab" title="Mở nhanh trợ lý Gemini theo đúng bài mô phỏng / đề thi bạn đang xem">
+    <span class="ai-fab-dot"></span>
+    <span>✨ Hỏi Gemini về màn hình này</span>
+  </button>
+
+  <aside class="ai-drawer" id="ai-drawer" aria-label="Trợ lý Gemini nổi">
+    <div class="ai-drawer-header">
+      <div style="display:flex;align-items:center;gap:8px">
+        <strong>✨ Trợ lý Gemini AI</strong>
+        <span class="badge badge-emerald" id="drawer-model-badge">gemini-3.5-flash-lite</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="btn btn-sm" id="drawer-clear-btn" title="Xóa lịch sử chat ngắn">🗑</button>
+        <button class="btn btn-sm" id="drawer-goto-tab3-btn" title="Mở chế độ Toàn màn hình (Tab 3)">⤢ Tab 3</button>
+        <button class="btn btn-sm btn-rose" id="drawer-close-btn" title="Đóng ngăn kéo">✕</button>
+      </div>
+    </div>
+
+    <div class="ai-drawer-context">
+      <span id="drawer-context-label" class="mono" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📍 Đang đồng bộ màn hình...</span>
+      <span class="badge badge-cyan" style="flex-shrink:0">Live</span>
+    </div>
+
+    <div class="ai-drawer-keybar" id="drawer-keybar">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span id="drawer-key-status" class="text-muted">Chưa có API Key (đang ở chế độ Demo)</span>
+        <button class="btn btn-sm" id="drawer-toggle-key-btn">🔑 Cài Key</button>
+      </div>
+      <div id="drawer-key-form" style="display:none;margin-top:8px" class="flex flex-wrap gap-2">
+        <input type="password" id="drawer-api-key-input" placeholder="Dán AIzaSy..." style="flex:1 1 160px;min-width:0;font-family:var(--font-mono);font-size:12px">
+        <button class="btn btn-primary btn-sm" id="drawer-save-key-btn">Lưu</button>
+      </div>
+    </div>
+
+    <div class="ai-drawer-chips">
+      <button class="prompt-chip" data-drawer-chip="Hãy giải thích ngắn gọn, dễ hiểu trạng thái mô hình / câu hỏi mình đang xem trên màn hình hiện tại!">🔍 Giải thích bước này</button>
+      <button class="prompt-chip" data-drawer-chip="Giải thích bản chất toán học của kết quả ổn định / phân lớp trạng thái đang hiển thị!">📐 Bản chất toán học</button>
+      <button class="prompt-chip" data-drawer-chip="Cho mình 1 gợi ý tư duy ngắn (chưa lộ đáp án) để tự giải tiếp từ màn hình hiện tại.">💡 Gợi ý không lộ đáp án</button>
+      <button class="prompt-chip" data-drawer-chip="Hãy đặt 1 câu hỏi nhanh kiểm tra xem mình đã hiểu đúng mô hình hiện tại chưa!">❓ Hỏi nhanh kiểm tra</button>
+    </div>
+
+    <div class="ai-drawer-messages" id="drawer-chat-messages"></div>
+
+    <div class="ai-drawer-footer">
+      <textarea id="drawer-user-input" rows="2" style="flex:1;resize:none;font-size:12.5px" placeholder="Hỏi nhanh về mô hình bên trái... (Enter để gửi)"></textarea>
+      <button class="btn btn-primary btn-sm" id="drawer-send-btn" style="padding:0 14px">Gửi ➤</button>
+    </div>
+  </aside>
+
+  <!-- ==================== FULL-SCREEN INTERACTIVE LECTURE THEATRE ==================== -->
+  <section class="lt-overlay" id="lecture-overlay" role="dialog" aria-modal="true" aria-label="Phòng Giảng dạy Tương tác Toàn màn hình">
+    <div class="lt-topbar">
+      <div class="lt-topbar-left">
+        <span class="lt-brand-badge">🎓 Giảng dạy Từ Gốc đến Ngọn</span>
+        <select id="lt-lesson-select" class="lt-lesson-select" title="Chọn bài giảng trong 9 chương CO2011"></select>
+      </div>
+      <div class="lt-topbar-actions">
+        <button type="button" class="btn btn-sm btn-emerald" id="lt-roadmap-btn" title="Xem Bản đồ Kiến thức liên kết toàn khóa">🗺 Bản đồ Kiến thức</button>
+        <button type="button" class="btn btn-sm" id="lt-open-lab-btn" title="Mở phòng Lab tự do của chương đang học">🧪 Mở Lab</button>
+        <button type="button" class="btn btn-sm" id="lt-fullscreen-btn" title="Bật/tắt toàn màn hình trình duyệt (F11)">⛶ Toàn màn hình</button>
+        <button type="button" class="btn btn-sm" id="lt-theme-btn" title="Đổi giao diện / cỡ chữ">🎨</button>
+        <button type="button" class="btn btn-sm btn-rose" id="lt-close-btn" title="Thoát chế độ giảng bài (Esc)">✕ Thoát</button>
+      </div>
+    </div>
+
+    <div class="lt-progress-rail" id="lt-progress-rail" aria-label="Tiến trình bài giảng"></div>
+
+    <!-- Dropdown Concept Knowledge Graph Roadmap -->
+    <div class="lt-roadmap-panel" id="lt-roadmap-panel"></div>
+
+    <!-- Split Full-Screen Stage: Left Narrative & Proofs | Right Live Interactive Simulation -->
+    <div class="lt-body">
+      <article class="lt-narrative-pane" id="lt-narrative-pane"></article>
+      <aside class="lt-sim-pane" id="lt-sim-pane"></aside>
+    </div>
+
+    <footer class="lt-footer">
+      <button type="button" class="btn btn-sm" id="lt-prev-btn">◀ Chặng trước</button>
+      <div class="lt-beat-pills" id="lt-beat-pills"></div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="btn btn-sm btn-amber" id="lt-goto-exam-btn" title="Luyện ngay các câu đề thi thật của chương này ở Tab 2">📝 Luyện đề chương này</button>
+        <button type="button" class="btn btn-primary btn-sm" id="lt-next-btn">Chặng tiếp theo ▶</button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- Scripts (classic tags in strict 4-layer dependency order — 100% file:// safe!) -->
+  <script src="js/automata-engine.js"></script>
+  <script src="js/automata-renderer.js"></script>
+  <script src="js/dynamics-engine.js"></script>
+  <script src="js/dynamics-renderer.js"></script>
+  <script src="js/exam-bank.js"></script>
+  <script src="js/full-exams-data.js"></script>
+  <script src="js/theory-notes-data.js"></script>
+  <script src="js/mm-reference-data.js"></script>
+  <script src="js/gemini-tutor.js"></script>
+  <script src="js/dynamics-labs-ui.js"></script>
+  <script src="js/lecture-curriculum-part1.js"></script>
+  <script src="js/lecture-curriculum-part2.js"></script>
+  <script src="js/lecture-mode-ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

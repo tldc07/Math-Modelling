@@ -1,0 +1,1123 @@
+/* ==========================================================================
+   Math Modelling Visual Studio — Full-Screen Interactive Lecture Theatre UI
+   Provides immersive, step-by-step guided teaching ("Từ Gốc đến Ngọn")
+   paired with 16 live interactive simulation stages + Concept Roadmap +
+   Micro-Check quizzes + persistent learning progress.
+   ========================================================================== */
+
+(function (global) {
+  'use strict';
+
+  const AE = global.AutomataEngine;
+  const AR = global.AutomataRenderer;
+  const DE = global.DynamicsEngine;
+  const DR = global.DynamicsRenderer;
+  const GT = global.GeminiTutor;
+  const EB = global.ExamBank;
+
+  const STORAGE_PROGRESS = 'hcmut_mm_lecture_progress_v1';
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  const EXTRA_FA = {
+    slide444_enfa: {
+      name: 'Slide 4.44 (ε-NFA 5 trạng thái)',
+      states: ['0', '1', '2', '3', '4'], alphabet: ['a', 'b'], start: '0', accept: ['4'],
+      transitions: [
+        { from: '0', symbol: 'ε', to: '1' }, { from: '0', symbol: 'ε', to: '3' },
+        { from: '1', symbol: 'a', to: '2' }, { from: '2', symbol: 'b', to: '1' },
+        { from: '2', symbol: 'ε', to: '4' }, { from: '3', symbol: 'b', to: '4' }
+      ]
+    },
+    no_111_dfa: {
+      name: 'Không gác 3 ca liên tiếp (tránh 111)',
+      states: ['q0', 'q1', 'q2'], alphabet: ['0', '1'], start: 'q0', accept: ['q0', 'q1', 'q2'],
+      transitions: [
+        { from: 'q0', symbol: '0', to: 'q0' }, { from: 'q0', symbol: '1', to: 'q1' },
+        { from: 'q1', symbol: '0', to: 'q0' }, { from: 'q1', symbol: '1', to: 'q2' },
+        { from: 'q2', symbol: '0', to: 'q0' }
+      ]
+    }
+  };
+
+  function resolveFA(keyOrObj) {
+    const shared = (EB && EB.SHARED_FA) || {};
+    if (!keyOrObj) return shared.slide423 || EXTRA_FA.slide444_enfa;
+    if (typeof keyOrObj === 'string') return shared[keyOrObj] || EXTRA_FA[keyOrObj] || shared.slide423;
+    return keyOrObj;
+  }
+
+  let cachedBif = null;
+  function getBif() {
+    if (!cachedBif) cachedBif = DE.computeLogisticBifurcation({ rMin: 0.2, rMax: 2.95, rSteps: 185 });
+    return cachedBif;
+  }
+
+  function loadProgress() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_PROGRESS) || 'null');
+      if (raw && typeof raw === 'object') {
+        return {
+          completed: new Set(Array.isArray(raw.completed) ? raw.completed : []),
+          lastLesson: raw.lastLesson || 'regex-lang',
+          lastBeat: Number.isFinite(raw.lastBeat) ? raw.lastBeat : 0
+        };
+      }
+    } catch {}
+    return { completed: new Set(), lastLesson: 'regex-lang', lastBeat: 0 };
+  }
+
+  function saveProgress(prog) {
+    try {
+      localStorage.setItem(STORAGE_PROGRESS, JSON.stringify({
+        completed: [...prog.completed],
+        lastLesson: prog.lastLesson,
+        lastBeat: prog.lastBeat
+      }));
+    } catch {}
+  }
+
+  function initLectureMode() {
+    const overlay = $('lecture-overlay');
+    const LC = global.LectureCurriculum;
+    if (!overlay || !LC || !Array.isArray(LC.LESSONS) || LC.LESSONS.length === 0) return;
+
+    const lessons = LC.LESSONS;
+    const progress = loadProgress();
+    const checkAnswers = {}; // beatId -> selected index
+
+    let isOpen = false;
+    let curLessonIdx = 0;
+    let curBeatIdx = 0;
+    let stageState = {};
+    let autoPlayTimer = null;
+
+    const lessonSel = $('lt-lesson-select');
+    const roadmapPanel = $('lt-roadmap-panel');
+    const progressRail = $('lt-progress-rail');
+    const narrativePane = $('lt-narrative-pane');
+    const simPane = $('lt-sim-pane');
+    const beatPillsEl = $('lt-beat-pills');
+
+    function stopAutoPlay() {
+      if (autoPlayTimer) { clearInterval(autoPlayTimer); autoPlayTimer = null; }
+    }
+
+    // Populate lesson dropdown grouped by Part I & Part II
+    if (lessonSel) {
+      const p1 = lessons.filter(l => l.part === 'I');
+      const p2 = lessons.filter(l => l.part === 'II');
+      lessonSel.innerHTML = `
+        <optgroup label="Phần I — Automata & Ngôn ngữ Hình thức">
+          ${p1.map(l => `<option value="${l.id}">${esc(l.title)}</option>`).join('')}
+        </optgroup>
+        <optgroup label="Phần II — Hệ Động lực (Rời rạc & Liên tục)">
+          ${p2.map(l => `<option value="${l.id}">${esc(l.title)}</option>`).join('')}
+        </optgroup>`;
+      lessonSel.addEventListener('change', () => {
+        const idx = lessons.findIndex(l => l.id === lessonSel.value);
+        if (idx >= 0) goTo(idx, 0);
+      });
+    }
+
+    function getCurLesson() { return lessons[curLessonIdx]; }
+    function getCurBeat() { return getCurLesson().beats[curBeatIdx]; }
+
+    function initBeatStageState(beat) {
+      stopAutoPlay();
+      const s = beat.sim || {};
+      stageState = {
+        ...s,
+        stepIdx: 0,
+        minRound: 0,
+        gtgStep: 0,
+        includeDeadState: s.includeDeadState !== false,
+        selectedEqIdx: 0,
+        seeds: Array.isArray(s.seeds) ? s.seeds.map(pt => [...pt]) : [[2, 1], [1.5, 2.5]],
+        inspectedState: null
+      };
+    }
+
+    function renderRoadmap() {
+      if (!roadmapPanel) return;
+      const totalBeats = lessons.reduce((acc, l) => acc + l.beats.length, 0);
+      const doneBeats = progress.completed.size;
+      const renderPart = (part, heading) => {
+        const list = lessons.filter(l => l.part === part);
+        return `
+          <div class="fw-700 text-sm mt-2 mb-1" style="color:var(--cyan)">${heading}</div>
+          <div class="lt-roadmap-grid">
+            ${list.map(l => {
+              const lIdx = lessons.indexOf(l);
+              const doneCnt = l.beats.filter(b => progress.completed.has(b.id)).length;
+              const isDone = doneCnt === l.beats.length;
+              const isCur = lIdx === curLessonIdx;
+              return `
+                <button type="button" class="lt-roadmap-card ${isCur ? 'active' : ''} ${isDone ? 'completed' : ''}" data-rm-lesson="${lIdx}">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="badge ${isDone ? 'badge-emerald' : (isCur ? 'badge-cyan' : 'badge-violet')}">Bài ${l.number} · ${doneCnt}/${l.beats.length}</span>
+                    ${isDone ? '<span style="color:var(--emerald);font-weight:800">✓ Đã học</span>' : ''}
+                  </div>
+                  <div class="fw-700" style="font-size:13.5px">${esc(l.shortTitle)}</div>
+                  <div class="lt-roadmap-chain">${esc(l.conceptChain)}</div>
+                </button>`;
+            }).join('')}
+          </div>`;
+      };
+
+      roadmapPanel.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div>
+            <strong style="font-size:15px">🗺 Bản đồ Kiến thức Liên kết Toàn khóa CO2011 (Từ Gốc đến Ngọn)</strong>
+            <span class="badge badge-emerald" style="margin-left:8px">Tiến độ: ${doneBeats}/${totalBeats} chặng</span>
+          </div>
+          <button type="button" class="btn btn-sm btn-rose" id="lt-roadmap-close-btn">✕ Đóng bản đồ</button>
+        </div>
+        <div class="text-sm text-muted mb-2">Mỗi bài giảng đi theo mạch <strong>Khởi nguồn → Nền tảng → Cơ chế mô phỏng → Định lý &amp; Chứng minh → Kết nối</strong> và nối liền sang bài kế tiếp. Click vào bất kỳ bài nào để nhảy thẳng tới đó!</div>
+        ${renderPart('I', 'PHẦN I — AUTOMATA & NGÔN NGỮ HÌNH THỨC (Bài 1 → Bài 5)')}
+        ${renderPart('II', 'PHẦN II — HỆ ĐỘNG LỰC RỜI RẠC & LIÊN TỤC (Bài 6 → Bài 9)')}`;
+
+      $('lt-roadmap-close-btn')?.addEventListener('click', () => roadmapPanel.classList.remove('open'));
+      roadmapPanel.querySelectorAll('[data-rm-lesson]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          roadmapPanel.classList.remove('open');
+          goTo(Number(btn.dataset.rmLesson), 0);
+        });
+      });
+    }
+
+    function renderNarrative(lesson, beat) {
+      const toneMap = { emerald: 'badge-emerald', cyan: 'badge-cyan', violet: 'badge-violet', amber: 'badge-amber', rose: 'badge-rose' };
+      const phaseCls = toneMap[beat.phaseTone] || 'badge-cyan';
+      const chosen = checkAnswers[beat.id];
+
+      const theoremHtml = beat.theorem ? `
+        <div class="lt-theorem-box">
+          <div class="lt-theorem-label">${esc(beat.theorem.title)}</div>
+          <div>${GT.formatMarkdown(beat.theorem.body)}</div>
+        </div>` : '';
+
+      const lookHtml = beat.lookFor ? `
+        <div class="lt-look-callout">
+          <strong>👀 Quan sát &amp; Thao tác trên Mô phỏng bên phải:</strong><br>
+          ${GT.formatMarkdown(beat.lookFor)}
+        </div>` : '';
+
+      const checkHtml = beat.check ? `
+        <div class="lt-check-card">
+          <div class="lt-check-title">🧠 Tự kiểm chứng Hiểu bản chất (Micro-Check)</div>
+          <div>${GT.formatMarkdown(beat.check.question)}</div>
+          <div class="lt-check-opts">
+            ${beat.check.options.map((opt, idx) => {
+              let cls = '';
+              if (chosen !== undefined) {
+                if (idx === beat.check.answer) cls = 'correct';
+                else if (idx === chosen) cls = 'wrong';
+              }
+              const letter = ['A', 'B', 'C', 'D'][idx] || String(idx + 1);
+              return `<button type="button" class="lt-check-btn ${cls}" data-lt-check="${idx}">
+                <span class="badge ${cls === 'correct' ? 'badge-emerald' : (cls === 'wrong' ? 'badge-rose' : 'badge-cyan')}" style="flex-shrink:0">${letter}</span>
+                <span>${GT.formatInlineMarkdown(opt)}</span>
+              </button>`;
+            }).join('')}
+          </div>
+          ${chosen !== undefined ? `
+            <div class="lt-check-feedback">
+              <strong>${chosen === beat.check.answer ? '✅ Chính xác tuyệt đối!' : '💡 Cùng xem lại bản chất nhé:'}</strong>
+              <div class="mt-1">${GT.formatMarkdown(beat.check.explanation)}</div>
+            </div>` : ''}
+        </div>` : '';
+
+      const bridgeHtml = beat.bridge ? `
+        <div class="lt-bridge-card">${GT.formatMarkdown(beat.bridge)}</div>` : '';
+
+      narrativePane.innerHTML = `
+        <div class="lt-phase-row">
+          <span class="badge ${phaseCls}">${esc(beat.phase)}</span>
+          <span class="badge badge-cyan">Bài ${lesson.number} · Chặng ${curBeatIdx + 1}/${lesson.beats.length}</span>
+          <span class="text-sm text-muted">${esc(lesson.shortTitle)}</span>
+        </div>
+        <h2 class="lt-beat-title">${esc(beat.title)}</h2>
+        ${curBeatIdx === 0 ? `<div class="text-sm text-muted mb-3" style="padding:7px 10px;background:var(--bg-input);border-radius:8px;border:1px solid var(--border)"><strong>🧭 Mạch kiến thức bài này:</strong> ${esc(lesson.conceptChain)}</div>` : ''}
+        <div class="lt-narrative-content">${GT.formatMarkdown(beat.narrative)}</div>
+        ${theoremHtml}
+        ${lookHtml}
+        ${checkHtml}
+        ${bridgeHtml}`;
+
+      narrativePane.querySelectorAll('[data-lt-check]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          checkAnswers[beat.id] = Number(btn.dataset.ltCheck);
+          renderNarrative(lesson, beat);
+        });
+      });
+    }
+
+    /* ----------------------------------------------------------------------
+       LIVE INTERACTIVE SIMULATION STAGE RENDERER (16 TAILORED STAGE KINDS)
+       ---------------------------------------------------------------------- */
+    function renderSimStage() {
+      const s = stageState;
+      const title = s.title || 'Mô phỏng Trực quan Từng bước';
+      notifyLectureCtx();
+
+      // 1. LANGUAGE OPS & WORD SPLITTER
+      if (s.kind === 'lang-ops') {
+        const L1 = AE.parseWordList(s.l1 || 'a, aab, bbc, ba');
+        const L2 = AE.parseWordList(s.l2 || 'e, a, ba');
+        const inStar = AE.checkWordInStar(L1, s.word || '');
+        const inPow = AE.checkWordInPower(L1, s.k || 3, s.word || '');
+        const u = AE.langUnion(L1, L2), inter = AE.langIntersect(L1, L2), cat = AE.langConcat(L1, L2, 24);
+        const fmtSet = (arr) => `{ ${arr.map(AE.formatWord).join(', ')} }`;
+
+        simPane.innerHTML = `
+          <div class="lt-sim-card">
+            <div class="lt-sim-head"><div class="lt-sim-title">🔬 ${esc(title)}</div><span class="badge badge-cyan">Tương tác trực tiếp</span></div>
+            <div class="lt-sim-toolbar">
+              <span class="text-sm text-muted">Bấm chọn chuỗi thử w:</span>
+              ${(s.sampleWords || ['e', 'a', 'abbcaab']).map(w => `<button type="button" class="btn btn-sm ${s.word === w ? 'btn-primary' : ''}" data-lt-word="${esc(w)}">${esc(w === 'e' ? 'ε (rỗng)' : w)}</button>`).join('')}
+              <input type="text" id="lt-lang-word-in" value="${esc(s.word || '')}" style="flex:1 1 95px;min-width:0" class="mono" placeholder="Gõ w...">
+              <button type="button" class="btn btn-emerald btn-sm" id="lt-lang-go">Kiểm tra</button>
+            </div>
+            <div class="mm-kpi-grid">
+              <div class="mm-kpi"><div class="mm-kpi-label">|∅| (Tập rỗng)</div><div class="mm-kpi-val" style="color:var(--rose)">0 chuỗi</div></div>
+              <div class="mm-kpi"><div class="mm-kpi-label">|{ε}| (Chuỗi rỗng)</div><div class="mm-kpi-val" style="color:var(--emerald)">1 chuỗi</div></div>
+              <div class="mm-kpi"><div class="mm-kpi-label">w ∈ L₁* ?</div><div class="mm-kpi-val" style="color:${inStar.inLanguage ? 'var(--emerald)' : 'var(--rose)'}">${inStar.inLanguage ? '✓ CÓ' : '✕ KHÔNG'}</div></div>
+              <div class="mm-kpi"><div class="mm-kpi-label">w ∈ L₁^${s.k} ?</div><div class="mm-kpi-val" style="color:${inPow.inLanguage ? 'var(--emerald)' : 'var(--rose)'}">${inPow.inLanguage ? '✓ CÓ' : '✕ KHÔNG'}</div></div>
+            </div>
+            <div class="callout ${inPow.inLanguage ? 'callout-emerald' : (inStar.inLanguage ? 'callout-amber' : 'callout-rose')} mb-3">
+              <strong>Phân tích chuỗi <code>${esc(AE.formatWord(inStar.word))}</code> trên L₁ = <code>${esc(fmtSet(L1))}</code>:</strong><br>
+              • Trong <strong>L₁*</strong>: ${inStar.inLanguage ? `✅ Tách được thành <strong>${inStar.decomposition.length} mảnh</strong>: <code class="mono">${esc(inStar.decomposition.map(AE.formatWord).join(' · '))}</code>` : '❌ Không thể ghép từ các từ của L₁!'}<br>
+              • Trong <strong>L₁<sup>${s.k}</sup></strong>: ${inPow.inLanguage ? `✅ Ghép đúng <strong>${s.k} từ</strong>: <code class="mono">${esc(inPow.decomposition.map(AE.formatWord).join(' · '))}</code>` : `❌ Không tồn tại cách tách dùng đúng ${s.k} từ!`}
+            </div>
+            <div class="md-table-wrap">
+              <table class="mm-table" style="text-align:left">
+                <thead><tr><th style="width:125px">Phép toán</th><th>Kết quả</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono fw-700">L₁ ∪ L₂</td><td class="mono text-sm" style="text-align:left">${esc(fmtSet(u))}</td></tr>
+                  <tr><td class="mono fw-700">L₁ ∩ L₂</td><td class="mono text-sm" style="text-align:left">${esc(fmtSet(inter))}</td></tr>
+                  <tr><td class="mono fw-700">L₁ · L₂</td><td class="mono text-sm" style="text-align:left">${esc(fmtSet(cat.slice(0, 18)))}${cat.length > 18 ? ' ...' : ''}</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+        simPane.querySelectorAll('[data-lt-word]').forEach(b => b.addEventListener('click', () => { s.word = b.dataset.ltWord; renderSimStage(); }));
+        $('lt-lang-go')?.addEventListener('click', () => { s.word = $('lt-lang-word-in').value.trim(); renderSimStage(); });
+        return;
+      }
+
+      // 2. REGEX EQUIVALENCE & COUNTER-EXAMPLE
+      if (s.kind === 'regex-equiv') {
+        let content = '';
+        try {
+          const eq = AE.checkEquivalence(s.regex1 || '(a+b)*', s.regex2 || '(a+b*)*');
+          const rel = eq.equivalent ? '✅ TƯƠNG ĐƯƠNG HOÀN TOÀN (L(E₁) = L(E₂))'
+            : (eq.subset1In2 ? '❌ KHÔNG TƯƠNG ĐƯƠNG (L(E₁) ⊂ L(E₂))'
+              : (eq.subset2In1 ? '❌ KHÔNG TƯƠNG ĐƯƠNG (L(E₂) ⊂ L(E₁))' : '❌ KHÔNG TƯƠNG ĐƯƠNG (Không bao hàm nhau)'));
+          content = `
+            <div class="callout ${eq.equivalent ? 'callout-emerald' : 'callout-rose'} mb-3">
+              <strong>${esc(rel)}</strong>
+              ${!eq.equivalent ? `<div class="mt-1">Phản ví dụ ngắn nhất: <code class="mono" style="font-size:14.5px;font-weight:800">${esc(AE.formatWord(eq.counterExample))}</code> (${eq.counterExampleIn1 ? '∈ E₁ nhưng ∉ E₂' : '∉ E₁ nhưng ∈ E₂'})</div>` : '<div class="mt-1 text-sm">Mọi chuỗi trên Σ đều cho cùng kết quả trên hai minDFA đẳng cấu bên dưới!</div>'}
+            </div>
+            <div class="mm-dual-grid">
+              <div>
+                <div class="text-sm fw-700 mb-1">minDFA(E₁) — ${eq.minDFA1.states.length} trạng thái</div>
+                <div class="mm-svg-wrap">${AR.renderFA(eq.minDFA1, { height: 205 })}</div>
+                <div class="text-sm text-muted mt-1">Mẫu: <code class="mono">${esc(AE.sampleAcceptedWords(eq.minDFA1, 6).map(AE.formatWord).join(', ') || '∅')}</code></div>
+              </div>
+              <div>
+                <div class="text-sm fw-700 mb-1">minDFA(E₂) — ${eq.minDFA2.states.length} trạng thái</div>
+                <div class="mm-svg-wrap">${AR.renderFA(eq.minDFA2, { height: 205 })}</div>
+                <div class="text-sm text-muted mt-1">Mẫu: <code class="mono">${esc(AE.sampleAcceptedWords(eq.minDFA2, 6).map(AE.formatWord).join(', ') || '∅')}</code></div>
+              </div>
+            </div>`;
+        } catch (err) {
+          content = `<div class="callout callout-rose">Lỗi cú pháp Regex: ${esc(err.message)}</div>`;
+        }
+
+        simPane.innerHTML = `
+          <div class="lt-sim-card">
+            <div class="lt-sim-head"><div class="lt-sim-title">⚖ ${esc(title)}</div></div>
+            ${Array.isArray(s.presets) ? `<div class="flex flex-wrap gap-2 mb-2">${s.presets.map((p, i) => `<button type="button" class="btn btn-sm ${s.regex1 === p.r1 && s.regex2 === p.r2 ? 'btn-primary' : ''}" data-lt-rxp="${i}">${esc(p.label)}</button>`).join('')}</div>` : ''}
+            <div class="lt-sim-toolbar">
+              <input type="text" id="lt-rx1" value="${esc(s.regex1 || '')}" style="flex:1 1 120px;min-width:0" class="mono" placeholder="E1">
+              <span class="fw-700">vs</span>
+              <input type="text" id="lt-rx2" value="${esc(s.regex2 || '')}" style="flex:1 1 120px;min-width:0" class="mono" placeholder="E2">
+              <button type="button" class="btn btn-primary btn-sm" id="lt-rx-go">So sánh</button>
+            </div>
+            ${content}
+          </div>`;
+        simPane.querySelectorAll('[data-lt-rxp]').forEach(b => b.addEventListener('click', () => {
+          const p = s.presets[Number(b.dataset.ltRxp)];
+          if (p) { s.regex1 = p.r1; s.regex2 = p.r2; renderSimStage(); }
+        }));
+        $('lt-rx-go')?.addEventListener('click', () => {
+          s.regex1 = $('lt-rx1').value.trim(); s.regex2 = $('lt-rx2').value.trim(); renderSimStage();
+        });
+        return;
+      }
+
+      // 3. STEP-BY-STEP FA / NFA / ε-NFA TRACE
+      if (s.kind === 'fa-trace') {
+        const fa = resolveFA(s.preset);
+        const info = AE.analyzeFA(fa);
+        const tr = AE.traceFA(fa, s.word || '');
+        s.stepIdx = Math.max(0, Math.min(tr.steps.length - 1, s.stepIdx || 0));
+        const cur = tr.steps[s.stepIdx];
+        const chars = tr.word.split('');
+
+        let inspHtml = '';
+        if (s.inspectedState) {
+          const nfa = AE.normalizeFA(fa);
+          const out = nfa.transitions.filter(t => t.from === s.inspectedState);
+          const ecl = AE.epsClosure(nfa, [s.inspectedState]);
+          inspHtml = `<div class="callout mt-2" style="padding:8px 10px"><strong>🔍 Trạng thái <code>${esc(s.inspectedState)}</code>:</strong> ε-closure = <code class="mono">{${esc(ecl.join(', '))}}</code> · Cung ra: ${out.map(t => `<code class="mono">${esc(t.symbol)}→${esc(t.to)}</code>`).join(', ') || 'không có'}</div>`;
+        }
+
+        simPane.innerHTML = `
+          <div class="lt-sim-card">
+            <div class="lt-sim-head">
+              <div class="lt-sim-title">⚙ ${esc(title)}</div>
+              <span class="badge badge-violet">${esc(info.kind)} · ${tr.fa.states.length} trạng thái</span>
+            </div>
+            <div class="lt-sim-toolbar">
+              ${(s.sampleWords || []).map(w => `<button type="button" class="btn btn-sm ${s.word === w ? 'btn-primary' : ''}" data-lt-faw="${esc(w)}">${esc(w === 'e' ? 'ε' : w)}</button>`).join('')}
+              <input type="text" id="lt-fa-in" value="${esc(s.word || '')}" style="flex:1 1 90px;min-width:0" class="mono">
+              <button type="button" class="btn btn-emerald btn-sm" id="lt-fa-go">Chạy</button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" class="btn btn-sm" id="lt-fa-prev" ${s.stepIdx <= 0 ? 'disabled' : ''}>◀ Bước trước</button>
+                <span class="badge badge-cyan">Bước ${s.stepIdx} / ${tr.steps.length - 1}</span>
+                <button type="button" class="btn btn-sm" id="lt-fa-next" ${s.stepIdx >= tr.steps.length - 1 ? 'disabled' : ''}>Bước sau ▶</button>
+                <button type="button" class="btn btn-emerald btn-sm" id="lt-fa-play">${autoPlayTimer ? '⏸ Dừng' : '▶ Tự động'}</button>
+              </div>
+              <span class="badge ${tr.accepted ? 'badge-emerald' : 'badge-rose'}">${tr.accepted ? '✅ CHẤP NHẬN' : '❌ TỪ CHỐI'}</span>
+            </div>
+            <div class="trace-tape">
+              <span class="tape-cell ${s.stepIdx === 0 ? 'current' : 'done'}" data-lt-tape="0">START</span>
+              ${chars.map((ch, idx) => `<span class="tape-cell ${s.stepIdx === idx + 1 ? 'current' : (s.stepIdx > idx + 1 ? 'done' : '')}" data-lt-tape="${idx + 1}">${esc(ch)}</span>`).join('')}
+            </div>
+            <div class="mm-svg-wrap" id="lt-fa-svg">${AR.renderFA(tr.fa, { height: 280, activeStates: cur.activeStates, firedEdges: cur.firedEdges })}</div>
+            ${inspHtml}
+          </div>
+          <div class="lt-sim-caption">${GT.formatMarkdown(
+            cur.step === 0
+              ? `**Bước 0 (Khởi tạo):** Lấy $\\varepsilon\\text{-closure}(\\{${tr.fa.start}\\}) = \\{${cur.activeStates.join(', ')}\\}$.`
+              : `**Bước ${cur.step} — Đọc ký tự \`${cur.symbol}\`:** Từ \`{${cur.fromStates.join(', ') || '∅'}}\` $\\xrightarrow{\\text{move}}$ \`{${cur.movedStates.join(', ') || '∅'}}\` $\\xrightarrow{\\varepsilon\\text{-cl}}$ **\`{${cur.activeStates.join(', ') || '∅'}}\`**${cur.hasAccept ? ' *(đang chứa trạng thái chấp nhận!)*' : (cur.dead ? ' *(tất cả nhánh đã chết ∅!)*' : '')}.`
+          )}</div>`;
+
+        simPane.querySelectorAll('[data-lt-faw]').forEach(b => b.addEventListener('click', () => { stopAutoPlay(); s.word = b.dataset.ltFaw; s.stepIdx = 0; renderSimStage(); }));
+        $('lt-fa-go')?.addEventListener('click', () => { stopAutoPlay(); s.word = $('lt-fa-in').value.trim(); s.stepIdx = 0; renderSimStage(); });
+        $('lt-fa-prev')?.addEventListener('click', () => { stopAutoPlay(); s.stepIdx--; renderSimStage(); });
+        $('lt-fa-next')?.addEventListener('click', () => { stopAutoPlay(); s.stepIdx++; renderSimStage(); });
+        $('lt-fa-play')?.addEventListener('click', () => {
+          if (autoPlayTimer) { stopAutoPlay(); renderSimStage(); return; }
+          s.stepIdx = 0; renderSimStage();
+          autoPlayTimer = setInterval(() => {
+            if (s.stepIdx < tr.steps.length - 1) { s.stepIdx++; renderSimStage(); }
+            else { stopAutoPlay(); renderSimStage(); }
+          }, 900);
+        });
+        simPane.querySelectorAll('[data-lt-tape]').forEach(el => el.addEventListener('click', () => { stopAutoPlay(); s.stepIdx = Number(el.dataset.ltTape); renderSimStage(); }));
+        $('lt-fa-svg')?.querySelectorAll('[data-fa-state]').forEach(g => g.addEventListener('click', () => { s.inspectedState = g.dataset.faState; renderSimStage(); }));
+        return;
+      }
+
+      // 4. SUBSET CONSTRUCTION STEPPER
+      if (s.kind === 'subset-step') {
+        const fa = resolveFA(s.preset);
+        const res = AE.nfaToDFA(fa, { includeDeadState: !!s.includeDeadState });
+        s.stepIdx = Math.max(0, Math.min(res.steps.length - 1, s.stepIdx || 0));
+        const cur = res.steps[s.stepIdx];
+        const alpha = res.dfa.alphabet;
+
+        simPane.innerHTML = `
+          <div class="lt-sim-card">
+            <div class="lt-sim-head">
+              <div class="lt-sim-title">🔀 ${esc(title)}</div>
+              <label class="flex items-center gap-2 text-sm" style="cursor:pointer"><input type="checkbox" id="lt-nd-dead" ${s.includeDeadState ? 'checked' : ''}> Bao gồm nút chết ∅</label>
+            </div>
+            ${Array.isArray(s.altPresets) ? `<div class="flex flex-wrap gap-2 mb-2">${s.altPresets.map(p => `<button type="button" class="btn btn-sm ${s.preset === p.key ? 'btn-primary' : ''}" data-lt-ndp="${p.key}">${esc(p.label)}</button>`).join('')}</div>` : ''}
+            <div class="lt-sim-toolbar">
+              <button type="button" class="btn btn-sm" id="lt-nd-prev" ${s.stepIdx <= 0 ? 'disabled' : ''}>◀ Bước trước</button>
+              <span class="badge badge-emerald">Bước BFS ${s.stepIdx + 1} / ${res.steps.length}</span>
+              <button type="button" class="btn btn-sm" id="lt-nd-next" ${s.stepIdx >= res.steps.length - 1 ? 'disabled' : ''}>Bước sau ▶</button>
+              <span class="badge badge-cyan">DFA có ∅: ${res.stateCountWithDead}</span>
+              <span class="badge badge-amber">DFA bỏ ∅: ${res.stateCountWithoutDead}</span>
+            </div>
+            <div class="mm-dual-grid mb-2">
+              <div>
+                <div class="text-sm fw-700 mb-1">NFA gốc (đang chọn: {${esc(cur.members.join(', ') || '∅')}})</div>
+                <div class="mm-svg-wrap">${AR.renderFA(res.nfa, { height: 215, activeStates: cur.members })}</div>
+              </div>
+              <div>
+                <div class="text-sm fw-700 mb-1">DFA Tập con (đang khai triển: ${esc(cur.state)})</div>
+                <div class="mm-svg-wrap">${AR.renderFA(res.dfa, { height: 215, activeStates: [cur.state] })}</div>
+              </div>
+            </div>
+            <div class="md-table-wrap">
+              <table class="mm-table">
+                <thead><tr><th>#</th><th>Tập con S</th>${alpha.map(a => `<th>δ(S, ${esc(a)})</th>`).join('')}<th>Trạng thái</th></tr></thead>
+                <tbody>
+                  ${res.steps.slice(0, s.stepIdx + 1).map((st, idx) => `
+                    <tr class="${idx === s.stepIdx ? 'row-active' : (st.isAccept ? 'row-accept' : '')}" style="cursor:pointer" data-lt-ndrow="${idx}">
+                      <td class="mono">${st.step}</td>
+                      <td class="mono fw-700">${st.isStart ? '→ ' : ''}${esc(st.state)}</td>
+                      ${alpha.map(a => `<td class="mono">${esc(st.moves[a]?.label || '∅')}</td>`).join('')}
+                      <td>${st.isAccept ? '<span class="badge badge-emerald">Accept *</span>' : (st.isDead ? '<span class="badge badge-rose">Dead ∅</span>' : 'Thường')}</td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+
+        $('lt-nd-dead')?.addEventListener('change', (e) => { s.includeDeadState = e.target.checked; s.stepIdx = 0; renderSimStage(); });
+        $('lt-nd-prev')?.addEventListener('click', () => { s.stepIdx--; renderSimStage(); });
+        $('lt-nd-next')?.addEventListener('click', () => { s.stepIdx++; renderSimStage(); });
+        simPane.querySelectorAll('[data-lt-ndrow]').forEach(r => r.addEventListener('click', () => { s.stepIdx = Number(r.dataset.ltNdrow); renderSimStage(); }));
+        simPane.querySelectorAll('[data-lt-ndp]').forEach(b => b.addEventListener('click', () => { s.preset = b.dataset.ltNdp; s.stepIdx = 0; renderSimStage(); }));
+        return;
+      }
+
+      // 5. MIN-DFA PARTITION REFINEMENT STEPPER
+      if (s.kind === 'min-dfa-step') {
+        const fa = resolveFA(s.preset);
+        const res = AE.minimizeDFA(fa);
+        const maxRound = res.iterations.length;
+        s.minRound = Math.max(0, Math.min(maxRound, s.minRound || 0));
+        const shownIters = res.iterations.slice(0, Math.max(1, s.minRound));
+        const curIter = res.iterations[Math.min(res.iterations.length - 1, s.minRound)];
+        const alpha = res.inputDFA.alphabet;
+
+        const headerCols = shownIters.map((it, idx) =>
+          `<th>cl<sub>${idx}</sub></th>` + alpha.map(a => `<th>cl<sub>${idx}</sub>(s,${esc(a)})</th>`).join('')
+        ).join('');
+        const rows = res.reachable.map(st => {
+          const r0 = res.iterations[0].rows.find(r => r.state === st);
+          const cells = shownIters.map(it => {
+            const rw = it.rows.find(r => r.state === st);
+            return `<td class="mono fw-700" style="color:var(--cyan)">${rw?.clPrev ?? '—'}</td>` + alpha.map(a => `<td class="mono">${rw?.destClasses[a]?.cl ?? '—'}</td>`).join('');
+          }).join('');
+          const lastRw = shownIters[shownIters.length - 1].rows.find(r => r.state === st);
+          return `<tr class="${r0?.isAccept ? 'row-accept' : ''}">
+            <td class="mono fw-700">${r0?.isStart ? '→ ' : ''}${esc(st)}${r0?.isAccept ? ' *' : ''}</td>
+            ${cells}
+            ${s.minRound > 0 ? `<td class="mono fw-700" style="color:var(--emerald)">C${lastRw?.clNext ?? ''}</td>` : ''}
+          </tr>`;
+        }).join('');
+
+        simPane.innerHTML = `
+          <div class="lt-sim-card">
+            <div class="lt-sim-head">
+              <div class="lt-sim-title">🧩 ${esc(title)}</div>
+              <span class="badge badge-emerald">${res.reachable.length} → ${res.stateCount} trạng thái</span>
+            </div>
+            ${Array.isArray(s.altPresets) ? `<div class="flex flex-wrap gap-2 mb-2">${s.altPresets.map(p => `<button type="button" class="btn btn-sm ${s.preset === p.key ? 'btn-primary' : ''}" data-lt-mdp="${p.key}">${esc(p.label)}</button>`).join('')}</div>` : ''}
+            <div class="lt-sim-toolbar">
+              <button type="button" class="btn btn-sm" id="lt-md-prev" ${s.minRound <= 0 ? 'disabled' : ''}>◀ Vòng trước</button>
+              ${Array.from({ length: maxRound + 1 }, (_, i) => `<button type="button" class="btn btn-sm ${s.minRound === i ? 'btn-primary' : ''}" data-lt-mdr="${i}">${i === 0 ? 'cl₀ (Khởi tạo)' : `Vòng ${i}`}</button>`).join('')}
+              <button type="button" class="btn btn-sm" id="lt-md-next" ${s.minRound >= maxRound ? 'disabled' : ''}>Vòng sau ▶</button>
+            </div>
+            <div class="mm-dual-grid mb-2">
+              <div><div class="text-sm fw-700 mb-1">DFA đầu vào (${res.inputDFA.states.length} trạng thái)</div><div class="mm-svg-wrap">${AR.renderFA(res.inputDFA, { height: 210 })}</div></div>
+              <div><div class="text-sm fw-700 mb-1">minDFA kết quả (${res.stateCount} lớp tương đương)</div><div class="mm-svg-wrap">${AR.renderFA(res.minDFA, { height: 210 })}</div></div>
+            </div>
+            <div class="md-table-wrap"><table class="mm-table"><thead><tr><th>Trạng thái</th>${headerCols}${s.minRound > 0 ? `<th>cl<sub>${shownIters.length}</sub></th>` : ''}</tr></thead><tbody>${rows}</tbody></table></div>
+          </div>
+          <div class="lt-sim-caption">
+            ${s.minRound === 0
+              ? `<strong>Khởi tạo cl₀:</strong> Tách sơ bộ thành <strong>2 lớp</strong>: Non-Accept = Lớp 1, Accept = Lớp 2. Bấm <strong>Vòng 1</strong> để xem các trạng thái nào có chữ ký chuyển khác nhau sẽ tự động tách lớp!`
+              : (s.minRound >= maxRound
+                ? `<strong>✅ Hội tụ tại Vòng ${maxRound}!</strong> Số lớp không tăng thêm (${res.stateCount} lớp cuối cùng: <code>${esc(res.classGroups.map(g => g.name).join(', '))}</code>) ⇒ Đây là Complete minDFA <strong>duy nhất</strong> theo Định lý Myhill–Nerode!`
+                : `<strong>Vòng ${s.minRound}:</strong> Tách từ ${curIter?.prevClassCount || 2} lớp sang <strong>${curIter?.nextClassCount || res.stateCount} lớp</strong> dựa trên cột chữ ký chuyển trạng thái.`)}
+          </div>`;
+
+        $('lt-md-prev')?.addEventListener('click', () => { s.minRound--; renderSimStage(); });
+        $('lt-md-next')?.addEventListener('click', () => { s.minRound++; renderSimStage(); });
+        simPane.querySelectorAll('[data-lt-mdr]').forEach(b => b.addEventListener('click', () => { s.minRound = Number(b.dataset.ltMdr); renderSimStage(); }));
+        simPane.querySelectorAll('[data-lt-mdp]').forEach(b => b.addEventListener('click', () => { s.preset = b.dataset.ltMdp; s.minRound = 0; renderSimStage(); }));
+        return;
+      }
+
+      // 6. PRODUCT AUTOMATON CLOSURE EXPLORER
+      if (s.kind === 'product-op') {
+        const op = s.op || 'intersect';
+        const ops = [
+          { id: 'intersect', label: '∩ Giao', rule: 'F = {(p,q) | p ∈ F₁ VÀ q ∈ F₂}' },
+          { id: 'union', label: '∪ Hợp', rule: 'F = {(p,q) | p ∈ F₁ HOẶC q ∈ F₂}' },
+          { id: 'diff', label: '\\ Hiệu L₁\\L₂', rule: 'F = {(p,q) | p ∈ F₁ VÀ q ∉ F₂}' },
+          { id: 'symdiff', label: '△ Hiệu ĐX', rule: 'F = {(p,q) | (p ∈ F₁) ≠ (q ∈ F₂)}' },
+          { id: 'complement', label: 'L̄₁ Phần bù', rule: 'F\' = Q₁ \\ F₁ (trên Complete DFA)' }
+        ];
+        const curOpObj = ops.find(o => o.id === op) || ops[0];
+        const dfa = op === 'complement'
+          ? AE.minimizeDFA(AE.complementDFA(s.regex1)).minDFA
+          : AE.productDFA(s.regex1, s.regex2, op).minimized;
+
+        simPane.innerHTML = `
+          <div class="lt-sim-card">
+            <div class="lt-sim-head"><div class="lt-sim-title">✖ ${esc(title)}</div><span class="badge badge-emerald">${dfa.states.length} trạng thái · ${dfa.accept.length} Accept</span></div>
+            <div class="lt-sim-toolbar">
+              ${ops.map(o => `<button type="button" class="btn btn-sm ${op === o.id ? 'btn-primary' : ''}" data-lt-pop="${o.id}">${esc(o.label)}</button>`).join('')}
+            </div>
+            <div class="callout mb-2" style="padding:8px 11px">
+              <strong>L₁:</strong> <code class="mono">${esc(s.regex1)}</code> · <strong>L₂:</strong> <code class="mono">${esc(s.regex2)}</code><br>
+              <strong>Quy tắc tập chấp nhận:</strong> <code class="mono">${esc(curOpObj.rule)}</code>
+            </div>
+            <div class="mm-svg-wrap mb-2">${AR.renderFA(dfa, { height: 245 })}</div>
+            <div class="text-sm text-muted">Chuỗi mẫu thuộc kết quả: <code class="mono">${esc(AE.sampleAcceptedWords(dfa, 8).map(AE.formatWord).join(', ') || '∅')}</code></div>
+          </div>`;
+        simPane.querySelectorAll('[data-lt-pop]').forEach(b => b.addEventListener('click', () => { s.op = b.dataset.ltPop; renderSimStage(); }));
+        return;
+      }
+
+      // 7. GTG STATE ELIMINATION STEPPER
+      if (s.kind === 'gtg-step') {
+        const fa = resolveFA(s.preset);
+        const res = AE.faToRegexSteps(fa);
+        s.gtgStep = Math.max(0, Math.min(res.steps.length - 1, s.gtgStep || 0));
+        const cur = res.steps[s.gtgStep];
+        let verified = false;
+        try { verified = AE.checkEquivalence(res.finalRegex, res.fa).equivalent; } catch {}
+
+        simPane.innerHTML = `
+          <div class="lt-sim-card">
+            <div class="lt-sim-head"><div class="lt-sim-title">🔄 ${esc(title)}</div><span class="badge badge-violet">${esc(cur.title)}</span></div>
+            <div class="lt-sim-toolbar">
+              <button type="button" class="btn btn-sm" id="lt-gtg-prev" ${s.gtgStep <= 0 ? 'disabled' : ''}>◀ Bước trước</button>
+              <span class="badge badge-cyan">Bước ${s.gtgStep + 1} / ${res.steps.length}</span>
+              <button type="button" class="btn btn-sm" id="lt-gtg-next" ${s.gtgStep >= res.steps.length - 1 ? 'disabled' : ''}>Bước sau ▶</button>
+              ${verified ? '<span class="badge badge-emerald">✓ Đã kiểm chứng tương đương FA gốc</span>' : ''}
+            </div>
+            <div class="mm-svg-wrap mb-2">${AR.renderFA(cur.gtg, { height: 250, highlightState: cur.eliminated })}</div>
+            <div class="callout callout-emerald mb-2" style="padding:8px 10px;word-break:break-all">
+              <strong>Regex thu được:</strong> <code class="mono">${esc(res.finalRegex)}</code>
+            </div>
+            <div class="mono text-sm" style="background:var(--bg-input);padding:8px 10px;border-radius:8px;border:1px solid var(--border)">
+              <div class="fw-700 mb-1" style="color:var(--cyan)">Hệ Phương trình Arden:</div>
+              ${res.ardenEquations.map(e => `<div>${esc(e)}</div>`).join('')}
+            </div>
+          </div>
+          <div class="lt-sim-caption"><strong>${esc(cur.title)}:</strong> ${esc(cur.description)}${cur.updates?.length ? '<br>' + cur.updates.slice(0, 3).map(u => `• <code>${esc(u)}</code>`).join('<br>') : ''}</div>`;
+        $('lt-gtg-prev')?.addEventListener('click', () => { s.gtgStep--; renderSimStage(); });
+        $('lt-gtg-next')?.addEventListener('click', () => { s.gtgStep++; renderSimStage(); });
+        return;
+      }
+
+      // 8. PUMPING LEMMA ADVERSARY LAB
+      if (s.kind === 'pumping-lab') {
+        const p = Math.max(2, Math.min(7, s.p || 4));
+        const xLen = Math.max(0, Math.min(p - 1, s.xLen ?? 1));
+        const yLen = Math.max(1, Math.min(p - xLen, s.yLen || 1));
+        const pumpI = s.pumpI ?? 0;
+        const ev = AE.evaluatePumping(s.presetId || 'an_gt_bm', p, xLen, yLen, pumpI);
+
+        simPane.innerHTML = `
+          <div class="lt-sim-card">
+            <div class="lt-sim-head"><div class="lt-sim-title">🎈 ${esc(title)}</div></div>
+            <div class="mb-2">
+              <select id="lt-pmp-sel" class="w-full">${AE.PUMPING_PRESETS.map(pr => `<option value="${pr.id}" ${pr.id === ev.preset.id ? 'selected' : ''}>${esc(pr.name)}</option>`).join('')}</select>
+            </div>
+            <div class="mm-form-grid mb-2">
+              <div><label class="text-sm text-muted">p = <strong>${p}</strong></label><input type="range" id="lt-pmp-p" min="2" max="7" value="${p}" class="w-full"></div>
+              <div><label class="text-sm text-muted">|x| = <strong>${xLen}</strong></label><input type="range" id="lt-pmp-x" min="0" max="${p - 1}" value="${xLen}" class="w-full"></div>
+              <div><label class="text-sm text-muted">|y| = <strong>${yLen}</strong></label><input type="range" id="lt-pmp-y" min="1" max="${Math.max(1, p - xLen)}" value="${yLen}" class="w-full"></div>
+            </div>
+            <div class="lt-sim-toolbar">
+              <span class="text-sm fw-700">Chọn số lần bơm i:</span>
+              ${[0, 1, 2, 3].map(iv => `<button type="button" class="btn btn-sm ${pumpI === iv ? 'btn-primary' : ''}" data-lt-pmpi="${iv}">i = ${iv}</button>`).join('')}
+            </div>
+            <div class="flex flex-wrap gap-2 mb-3">
+              <span class="fa-state-pill">w = "${esc(ev.word)}"</span>
+              <span class="fa-state-pill">x = "${esc(ev.x || 'ε')}"</span>
+              <span class="fa-state-pill active">y = "${esc(ev.y)}"</span>
+              <span class="fa-state-pill">z = "${esc(ev.z || 'ε')}"</span>
+            </div>
+            <div class="callout ${ev.contradiction ? 'callout-emerald' : 'callout-rose'}">
+              <strong style="font-size:15px">${ev.contradiction ? '✅ PHẢN CHỨNG THÀNH CÔNG: xyⁱz ∉ L!' : '❌ CHƯA MÂU THUẪN: xyⁱz vẫn ∈ L!'}</strong><br>
+              Với <strong>i = ${pumpI}</strong>: <code class="mono" style="font-size:14.5px">xy<sup>${pumpI}</sup>z = ${esc(ev.pumped || 'ε')}</code>
+              ${!ev.contradiction ? `<div class="mt-1 text-sm">💡 Thử bấm nút <strong>i = ${ev.recommendedI}</strong> để đánh bại đối thủ!</div>` : ''}
+            </div>
+          </div>
+          <div class="lt-sim-caption">${GT.formatMarkdown(ev.explanation)}</div>`;
+
+        $('lt-pmp-sel')?.addEventListener('change', (e) => { s.presetId = e.target.value; renderSimStage(); });
+        $('lt-pmp-p')?.addEventListener('input', (e) => { s.p = Number(e.target.value); renderSimStage(); });
+        $('lt-pmp-x')?.addEventListener('input', (e) => { s.xLen = Number(e.target.value); renderSimStage(); });
+        $('lt-pmp-y')?.addEventListener('input', (e) => { s.yLen = Number(e.target.value); renderSimStage(); });
+        simPane.querySelectorAll('[data-lt-pmpi]').forEach(b => b.addEventListener('click', () => { s.pumpI = Number(b.dataset.ltPmpi); renderSimStage(); }));
+        return;
+      }
+
+      // 9. REGULAR CONSTRAINT -> ILP LAYERED DAG
+      if (s.kind === 'regular-ilp') {
+        const fa = resolveFA(s.preset || 'no_111_dfa');
+        const h = Math.max(2, Math.min(6, s.horizon || 4));
+        const ilp = AE.regularToILP(fa, h);
+        simPane.innerHTML = `
+          <div class="lt-sim-card">
+            <div class="lt-sim-head"><div class="lt-sim-title">📐 ${esc(title)}</div></div>
+            <div class="lt-sim-toolbar">
+              <span class="text-sm fw-700">Số ca trực T (Horizon):</span>
+              ${[2, 3, 4, 5, 6].map(t => `<button type="button" class="btn btn-sm ${h === t ? 'btn-primary' : ''}" data-lt-ilpt="${t}">T = ${t}</button>`).join('')}
+            </div>
+            <div class="mm-kpi-grid">
+              <div class="mm-kpi"><div class="mm-kpi-label">Biến luồng f</div><div class="mm-kpi-val">${ilp.numFlowVars}</div></div>
+              <div class="mm-kpi"><div class="mm-kpi-label">Biến quyết định x</div><div class="mm-kpi-val">${ilp.numDecisionVars}</div></div>
+              <div class="mm-kpi"><div class="mm-kpi-label">Tổng ràng buộc</div><div class="mm-kpi-val" style="color:var(--emerald)">${ilp.constraints.length}</div></div>
+            </div>
+            <div class="mm-svg-wrap mb-2">${AR.renderLayeredDAG(ilp, { height: 240 })}</div>
+            <div class="mono text-sm" style="max-height:150px;overflow-y:auto;background:var(--bg-input);padding:8px 10px;border-radius:8px;border:1px solid var(--border)">
+              ${ilp.constraints.map(c => `<div><span class="text-muted">[${esc(c.group)}]</span> ${esc(c.expr)}</div>`).join('')}
+            </div>
+          </div>`;
+        simPane.querySelectorAll('[data-lt-ilpt]').forEach(b => b.addEventListener('click', () => { s.horizon = Number(b.dataset.ltIlpt); renderSimStage(); }));
+        return;
+      }
+
+      // 10. DISCRETE 1D LINEAR DIFFERENCE EQUATION
+      if (s.kind === 'linear-1d') {
+        const res = DE.solveLinear1D({ r: s.r ?? 0.7, b: s.b ?? 2.25, a0: s.a0 ?? 0, steps: s.steps ?? 15 });
+        const refLines = res.equilibrium !== null ? [{ y: res.equilibrium, label: `a*=${DE.fmt(res.equilibrium, 2)}`, color: 'var(--emerald)' }] : [];
+        const scenarios = [
+          { label: 'Digoxin (r=0.7)', r: 0.7, b: 2.25, a0: 0 },
+          { label: 'Dao động tắt dần (r=-0.7)', r: -0.7, b: 10, a0: 0 },
+          { label: 'Vay nhà (r=1.05, b=-5)', r: 1.05, b: -5, a0: 120 },
+          { label: 'Khấu hao (r=0.85, b=0)', r: 0.85, b: 0, a0: 500 }
+        ];
+        simPane.innerHTML = `
+          <div class="lt-sim-card">
+            <div class="lt-sim-head"><div class="lt-sim-title">📊 ${esc(title)}</div><span class="badge ${res.stabilityTone === 'ok' ? 'badge-emerald' : 'badge-rose'}">${esc(res.stability)}</span></div>
+            <div class="flex flex-wrap gap-2 mb-2">
+              ${scenarios.map((sc, i) => `<button type="button" class="btn btn-sm ${Math.abs(s.r - sc.r) < 1e-6 && s.b === sc.b ? 'btn-primary' : ''}" data-lt-l1s="${i}">${esc(sc.label)}</button>`).join('')}
+            </div>
+            <div class="lt-sim-toolbar">
+              <label class="text-sm" style="flex:1 1 200px">Kéo hệ số nhân <strong>r = ${DE.fmt(s.r, 2)}</strong> (|r| &lt; 1 hội tụ, |r| &gt; 1 phân kỳ):
+                <input type="range" id="lt-l1-r" min="-1.15" max="1.25" step="0.05" value="${s.r}" class="w-full">
+              </label>
+            </div>
+            <div class="mm-kpi-grid">
+              <div class="mm-kpi"><div class="mm-kpi-label">Cân bằng a* = b/(1−r)</div><div class="mm-kpi-val">${res.equilibrium !== null ? DE.fmt(res.equilibrium, 3) : 'Không có'}</div></div>
+              <div class="mm-kpi"><div class="mm-kpi-label">Giá trị cuối a_${res.steps}</div><div class="mm-kpi-val">${DE.fmt(res.orbit[res.orbit.length - 1], 3)}</div></div>
+            </div>
+            <div class="mm-svg-wrap">${DR.renderOrbitSVG([{ name: 'aₙ', color: '#38bdf8', points: res.orbit.map((v, n) => ({ t: n, v })) }], { height: 235, xLabel: 'n', yLabel: 'aₙ', refLines })}</div>
+          </div>
+          <div class="lt-sim-caption">${GT.formatMarkdown(`**Nghiệm đóng hiện tại:** $$${res.closedForm}$$`)}</div>`;
+
+        $('lt-l1-r')?.addEventListener('input', (e) => { s.r = parseFloat(e.target.value); renderSimStage(); });
+        simPane.querySelectorAll('[data-lt-l1s]').forEach(b => b.addEventListener('click', () => {
+          const sc = scenarios[Number(b.dataset.ltL1s)];
+          if (sc) { s.r = sc.r; s.b = sc.b; s.a0 = sc.a0; renderSimStage(); }
+        }));
+        return;
+      }
+
+      // 11. DISCRETE 1D NONLINEAR COBWEB + BIFURCATION + BUTTERFLY EFFECT
+      if (s.kind === 'cobweb-chaos') {
+        const rVal = s.r ?? 1.5;
+        const sim = DE.simulateNonlinear1D({ expr: s.expr || 'x + r*x*(1-x)', r: rVal, a0: s.a0 ?? 0.2, steps: s.steps ?? 24, xMin: 0, xMax: 1.45 });
+        const regimes = [
+          { label: 'r=0.8 Đơn điệu', r: 0.8 },
+          { label: 'r=1.5 Tắt dần', r: 1.5 },
+          { label: 'r=2.2 Chu kỳ 2', r: 2.2 },
+          { label: 'r=2.5 Chu kỳ 4', r: 2.5 },
+          { label: 'r=2.8 🔥 Chaos', r: 2.8 }
+        ];
+        const series = [{ name: `x₀=${s.a0 ?? 0.2}`, color: '#f59e0b', points: sim.orbit.map((v, n) => ({ t: n, v })) }];
+        if (s.showSensitivity) {
+          const sim2 = DE.simulateNonlinear1D({ expr: s.expr || 'x + r*x*(1-x)', r: rVal, a0: (s.a0 ?? 0.2) + 0.001, steps: s.steps ?? 24, xMin: 0, xMax: 1.45 });
+          series.push({ name: `x₀=${((s.a0 ?? 0.2) + 0.001).toFixed(3)} (+0.001)`, color: '#38bdf8', dashed: true, points: sim2.orbit.map((v, n) => ({ t: n, v })) });
+        }
+        const fPrime1 = 1 - rVal;
+
+        simPane.innerHTML = `
+          <div class="lt-sim-card">
+            <div class="lt-sim-head"><div class="lt-sim-title">🕸 ${esc(title)}</div><span class="badge badge-amber">${esc(sim.regime)}</span></div>
+            <div class="flex flex-wrap gap-2 mb-2">
+              ${regimes.map(rg => `<button type="button" class="btn btn-sm ${Math.abs(rVal - rg.r) < 0.02 ? 'btn-primary' : ''}" data-lt-cbr="${rg.r}">${esc(rg.label)}</button>`).join('')}
+            </div>
+            <div class="lt-sim-toolbar">
+              <label class="text-sm" style="flex:1 1 220px">Tham số <strong>r = ${rVal.toFixed(2)}</strong> · Đạo hàm tại u*=1: <strong>f'(1) = 1 − r = ${fPrime1.toFixed(2)}</strong> (${Math.abs(fPrime1) < 1 ? '✅ |f\'|<1 Ổn định' : '⚠ |f\'|>1 Mất ổn định!'}):
+                <input type="range" id="lt-cb-slider" min="0.3" max="2.92" step="0.02" value="${rVal}" class="w-full">
+              </label>
+            </div>
+            <div class="mm-dual-grid mb-2">
+              <div><div class="text-sm fw-700 mb-1">1. Đồ thị Cobweb</div><div class="mm-svg-wrap">${DR.renderCobwebSVG(sim, { height: 210 })}</div></div>
+              <div><div class="text-sm fw-700 mb-1">2. Quỹ đạo ${s.showSensitivity ? '(Nhạy điều kiện đầu!)' : 'theo thời gian'}</div><div class="mm-svg-wrap">${DR.renderOrbitSVG(series, { height: 210, xLabel: 'n', yLabel: 'uₙ' })}</div></div>
+            </div>
+            <div class="mm-svg-wrap">${DR.renderBifurcationSVG(getBif(), rVal, { height: 155 })}</div>
+          </div>`;
+        $('lt-cb-slider')?.addEventListener('input', (e) => { s.r = parseFloat(e.target.value); renderSimStage(); });
+        simPane.querySelectorAll('[data-lt-cbr]').forEach(b => b.addEventListener('click', () => { s.r = parseFloat(b.dataset.ltCbr); renderSimStage(); }));
+        return;
+      }
+
+      // 12. DISCRETE 2D MARKOV
+      if (s.kind === 'markov-2d') {
+        const res = DE.simulateLinear2D({ a11: s.a11, a12: s.a12, a21: 1 - s.a11, a22: 1 - s.a12, x0: s.x0, y0: s.y0, steps: s.steps || 18, labelX: s.labelX || 'Hà Nội', labelY: s.labelY || 'Sài Gòn' });
+        const ss = res.steadyState;
+        const initChoices = [
+          { label: 'Đầu: (1400, 0)', x0: 1400, y0: 0 },
+          { label: 'Đầu: (0, 1400)', x0: 0, y0: 1400 },
+          { label: 'Đầu: (700, 700)', x0: 700, y0: 700 }
+        ];
+        const refLines = ss ? [{ y: ss.x, label: `${res.labelX}*=${DE.fmt(ss.x, 0)}`, color: '#38bdf8' }, { y: ss.y, label: `${res.labelY}*=${DE.fmt(ss.y, 0)}`, color: '#f59e0b' }] : [];
+
+        simPane.innerHTML = `
+          <div class="lt-sim-card">
+            <div class="lt-sim-head"><div class="lt-sim-title">🚗 ${esc(title)}</div><span class="badge badge-emerald">λ₁ = 1 · λ₂ = ${DE.fmt(s.a11 + (1 - s.a12) - 1, 2)}</span></div>
+            <div class="lt-sim-toolbar">
+              <span class="text-sm fw-700">Thử đổi điều kiện đầu:</span>
+              ${initChoices.map((ic, i) => `<button type="button" class="btn btn-sm ${s.x0 === ic.x0 && s.y0 === ic.y0 ? 'btn-primary' : ''}" data-lt-mk0="${i}">${esc(ic.label)}</button>`).join('')}
+            </div>
+            <div class="mm-kpi-grid">
+              <div class="mm-kpi"><div class="mm-kpi-label">${esc(res.labelX)} dừng (x*)</div><div class="mm-kpi-val">${ss ? `${DE.fmt(ss.x, 1)} (${DE.fmt(ss.pctX, 1)}%)` : '—'}</div></div>
+              <div class="mm-kpi"><div class="mm-kpi-label">${esc(res.labelY)} dừng (y*)</div><div class="mm-kpi-val">${ss ? `${DE.fmt(ss.y, 1)} (${DE.fmt(ss.pctY, 1)}%)` : '—'}</div></div>
+            </div>
+            <div class="mm-svg-wrap">${DR.renderOrbitSVG([
+              { name: res.labelX, color: '#38bdf8', points: res.series.map(p => ({ t: p.n, v: p.x })) },
+              { name: res.labelY, color: '#f59e0b', points: res.series.map(p => ({ t: p.n, v: p.y })) }
+            ], { height: 240, xLabel: 'Tháng n', yLabel: 'Số xe', refLines })}</div>
+          </div>
+          <div class="lt-sim-caption">${GT.formatMarkdown(`Dù bạn bấm chọn bất kỳ trạng thái ban đầu nào — dồn hết 1400 xe ở Hà Nội hay Sài Gòn — cả hai đường cong đều hội tụ về đúng **(${DE.fmt(ss.x, 0)}, ${DE.fmt(ss.y, 0)})** vì $|\\lambda_2| = ${DE.fmt(Math.abs(s.a11 - s.a12), 2)} < 1$!`)}</div>`;
+
+        simPane.querySelectorAll('[data-lt-mk0]').forEach(b => b.addEventListener('click', () => {
+          const ic = initChoices[Number(b.dataset.ltMk0)];
+          if (ic) { s.x0 = ic.x0; s.y0 = ic.y0; renderSimStage(); }
+        }));
+        return;
+      }
+
+      // 13. DISCRETE SIR EPIDEMIC
+      if (s.kind === 'sir-2d') {
+        const res = DE.simulateDiscreteSIR({ S0: s.S0, I0: s.I0, R0: s.R0, a: s.a, r: s.r, steps: s.steps || 22 });
+        const herdThresh = s.r / Math.max(1e-9, s.a);
+        simPane.innerHTML = `
+          <div class="lt-sim-card">
+            <div class="lt-sim-head"><div class="lt-sim-title">🦠 ${esc(title)}</div><span class="badge ${res.outbreak ? 'badge-rose' : 'badge-emerald'}">R₀ = ${DE.fmt(res.r0Number, 2)} ${res.outbreak ? '(BÙNG PHÁT!)' : '(Tự tắt)'}</span></div>
+            <div class="mm-form-grid mb-2">
+              <div><label class="text-sm text-muted">Lây nhiễm a = <strong>${s.a.toFixed(4)}</strong></label><input type="range" id="lt-sir-a" min="0.0001" max="0.006" step="0.0001" value="${s.a}" class="w-full"></div>
+              <div><label class="text-sm text-muted">Hồi phục r = <strong>${s.r.toFixed(2)}</strong></label><input type="range" id="lt-sir-r" min="0.05" max="0.6" step="0.05" value="${s.r}" class="w-full"></div>
+            </div>
+            <div class="mm-kpi-grid">
+              <div class="mm-kpi"><div class="mm-kpi-label">R₀ = aS₀/r</div><div class="mm-kpi-val" style="color:${res.outbreak ? 'var(--rose)' : 'var(--emerald)'}">${DE.fmt(res.r0Number, 2)}</div></div>
+              <div class="mm-kpi"><div class="mm-kpi-label">Ngưỡng miễn dịch r/a</div><div class="mm-kpi-val">${DE.fmt(herdThresh, 1)} người</div></div>
+              <div class="mm-kpi"><div class="mm-kpi-label">Đỉnh dịch I_max</div><div class="mm-kpi-val" style="color:var(--rose)">${DE.fmt(res.peakI, 1)} (n=${res.peakDay})</div></div>
+            </div>
+            <div class="mm-svg-wrap">${DR.renderOrbitSVG([
+              { name: 'S (Khỏe)', color: '#38bdf8', points: res.series.map(p => ({ t: p.n, v: p.S })) },
+              { name: 'I (Nhiễm)', color: '#f43f5e', points: res.series.map(p => ({ t: p.n, v: p.I })) },
+              { name: 'R (Khỏi)', color: '#10b981', points: res.series.map(p => ({ t: p.n, v: p.R })) }
+            ], { height: 245, xLabel: 'Ngày n', yLabel: 'Số người', refLines: herdThresh < res.totalPop ? [{ y: herdThresh, label: `S=r/a=${DE.fmt(herdThresh, 0)}`, color: 'var(--amber)' }] : [] })}</div>
+          </div>`;
+        $('lt-sir-a')?.addEventListener('input', (e) => { s.a = parseFloat(e.target.value); renderSimStage(); });
+        $('lt-sir-r')?.addEventListener('input', (e) => { s.r = parseFloat(e.target.value); renderSimStage(); });
+        return;
+      }
+
+      // 14. ODE 1D PHASE LINE & HARVESTING BIFURCATION
+      if (s.kind === 'phase-line') {
+        const res = DE.analyzeODE1D({ expr: s.expr, params: { r: s.r ?? 0.4, K: s.K ?? 1000, h: s.h ?? 0 }, xMin: s.xMin ?? -0.5, xMax: s.xMax ?? 5 });
+        const hc = ((s.r ?? 0.4) * (s.K ?? 1000)) / 4;
+        simPane.innerHTML = `
+          <div class="lt-sim-card">
+            <div class="lt-sim-head"><div class="lt-sim-title">🧭 ${esc(title)}</div><span class="badge badge-cyan">${res.equilibria.length} điểm cân bằng</span></div>
+            ${s.showHarvestSlider ? `
+              <div class="flex flex-wrap gap-2 mb-2">
+                ${[{ l: 'h=0', v: 0 }, { l: 'h=80 (< h_c)', v: 80 }, { l: 'h=100 (= h_c!)', v: 100 }, { l: 'h=120 (💀 Sụp đổ)', v: 120 }].map(b => `<button type="button" class="btn btn-sm ${Math.abs((s.h || 0) - b.v) < 1 ? 'btn-primary' : ''}" data-lt-hv="${b.v}">${esc(b.l)}</button>`).join('')}
+              </div>
+              <div class="lt-sim-toolbar">
+                <label class="text-sm" style="flex:1 1 220px">Tốc độ đánh bắt <strong>h = ${s.h}</strong> (Ngưỡng sụp đổ <strong>h_c = rK/4 = ${DE.fmt(hc, 0)}</strong>):
+                  <input type="range" id="lt-hv-slider" min="0" max="140" step="2" value="${s.h}" class="w-full">
+                </label>
+              </div>` : ''}
+            <div class="mm-svg-wrap mb-2">${DR.renderPhaseLineSVG(res, { height: 250 })}</div>
+            <div class="md-table-wrap">
+              <table class="mm-table">
+                <thead><tr><th>Điểm cân bằng x*</th><th>Đạo hàm f'(x*)</th><th>Phân loại</th></tr></thead>
+                <tbody>${res.equilibria.map(e => `<tr class="${e.tone === 'ok' ? 'row-accept' : (e.tone === 'warn' ? 'row-warn' : '')}"><td class="mono fw-700">${DE.fmt(e.x, 3)}</td><td class="mono">${DE.fmt(e.derivative, 3)}</td><td><strong>${esc(e.status)}</strong></td></tr>`).join('') || '<tr><td colspan="3" style="color:var(--rose);font-weight:700">💀 KHÔNG CÒN CÂN BẰNG — f(x) &lt; 0 mọi nơi ⇒ Quần thể TUYỆT CHỦNG!</td></tr>'}</tbody>
+              </table>
+            </div>
+          </div>`;
+        $('lt-hv-slider')?.addEventListener('input', (e) => { s.h = parseFloat(e.target.value); renderSimStage(); });
+        simPane.querySelectorAll('[data-lt-hv]').forEach(b => b.addEventListener('click', () => { s.h = parseFloat(b.dataset.ltHv); renderSimStage(); }));
+        return;
+      }
+
+      // 15. NUMERICAL ODE (EULER vs HEUN vs RK4)
+      if (s.kind === 'num-ode') {
+        const res = DE.solveNumericalODE1D({ expr: s.expr, x0: s.x0, t0: s.t0, tEnd: s.tEnd, h: s.h, exactKind: s.exactKind, r: s.r, K: s.K });
+        const last = res.rows[res.rows.length - 1];
+        const errEu = res.hasExact ? Math.abs(last.euler - last.exact) : null;
+        const errHe = res.hasExact ? Math.abs(last.heun - last.exact) : null;
+        const errRk = res.hasExact ? Math.abs(last.rk4 - last.exact) : null;
+
+        simPane.innerHTML = `
+          <div class="lt-sim-card">
+            <div class="lt-sim-head"><div class="lt-sim-title">🧮 ${esc(title)}</div><span class="badge badge-cyan">h = ${s.h} (${res.nSteps} bước)</span></div>
+            <div class="lt-sim-toolbar">
+              <span class="text-sm fw-700">Thử giảm bước nhảy h:</span>
+              ${[1, 0.5, 0.25].map(hv => `<button type="button" class="btn btn-sm ${Math.abs(s.h - hv) < 1e-6 ? 'btn-primary' : ''}" data-lt-numh="${hv}">h = ${hv}</button>`).join('')}
+            </div>
+            <div class="mm-kpi-grid">
+              <div class="mm-kpi"><div class="mm-kpi-label">Sai số Euler O(h)</div><div class="mm-kpi-val" style="color:var(--rose)">${errEu !== null ? DE.fmt(errEu, 4) : '—'}</div></div>
+              <div class="mm-kpi"><div class="mm-kpi-label">Sai số Heun O(h²)</div><div class="mm-kpi-val" style="color:var(--amber)">${errHe !== null ? DE.fmt(errHe, 4) : '—'}</div></div>
+              <div class="mm-kpi"><div class="mm-kpi-label">Sai số RK4 O(h⁴)</div><div class="mm-kpi-val" style="color:var(--emerald)">${errRk !== null ? DE.fmt(errRk, 5) : '—'}</div></div>
+            </div>
+            <div class="mm-svg-wrap mb-2">${DR.renderNumericalODESVG(res, { height: 225 })}</div>
+            <div class="md-table-wrap">
+              <table class="mm-table">
+                <thead><tr><th>n</th><th>t</th><th>Euler</th><th>Heun</th><th>RK4</th>${res.hasExact ? '<th>Chính xác</th>' : ''}</tr></thead>
+                <tbody>${res.rows.slice(0, 9).map(r => `<tr><td class="mono">${r.n}</td><td class="mono">${DE.fmt(r.t, 2)}</td><td class="mono" style="color:var(--rose)">${DE.fmt(r.euler, 4)}</td><td class="mono" style="color:var(--amber)">${DE.fmt(r.heun, 4)}</td><td class="mono fw-700" style="color:var(--cyan)">${DE.fmt(r.rk4, 4)}</td>${res.hasExact ? `<td class="mono fw-700" style="color:var(--emerald)">${DE.fmt(r.exact, 4)}</td>` : ''}</tr>`).join('')}</tbody>
+              </table>
+            </div>
+          </div>`;
+        simPane.querySelectorAll('[data-lt-numh]').forEach(b => b.addEventListener('click', () => { s.h = parseFloat(b.dataset.ltNumh); renderSimStage(); }));
+        return;
+      }
+
+      // 16. 2D ODE PHASE PLANE + CLICK-TO-SEED + JACOBIAN & POINCARE
+      if (s.kind === 'phase-plane') {
+        const res = DE.analyzeODE2D({ fExpr: s.fExpr, gExpr: s.gExpr, xMin: s.xMin, xMax: s.xMax, yMin: s.yMin, yMax: s.yMax, seeds: s.seeds });
+        if (s.selectedEqIdx >= res.equilibria.length) s.selectedEqIdx = 0;
+        const eq = res.equilibria[s.selectedEqIdx] || null;
+
+        simPane.innerHTML = `
+          <div class="lt-sim-card">
+            <div class="lt-sim-head"><div class="lt-sim-title">🌀 ${esc(title)}</div><span class="badge badge-emerald">Click SVG thả quỹ đạo!</span></div>
+            ${Array.isArray(s.presets) ? `<div class="flex flex-wrap gap-2 mb-2">${s.presets.map((p, i) => `<button type="button" class="btn btn-sm ${s.fExpr === p.fExpr && s.gExpr === p.gExpr ? 'btn-primary' : ''}" data-lt-o2p="${i}">${esc(p.label)}</button>`).join('')}</div>` : ''}
+            <div class="flex flex-wrap gap-2 mb-2">
+              ${res.equilibria.map((e, i) => `<button type="button" class="btn btn-sm ${i === s.selectedEqIdx ? 'btn-primary' : ''}" data-lt-o2e="${i}">E${i + 1}(${DE.fmt(e.x, 2)}, ${DE.fmt(e.y, 2)}) · ${esc(e.viType)}</button>`).join('')}
+            </div>
+            <div class="mm-svg-wrap mb-2" id="lt-o2-svg">${DR.renderPhasePlaneSVG(res, { height: 270, selectedEqIdx: s.selectedEqIdx })}</div>
+            ${s.showPoincare ? `
+              <div class="mm-dual-grid">
+                <div class="mm-svg-wrap">${DR.renderPoincareSVG(res.equilibria, s.selectedEqIdx, { height: 175 })}</div>
+                <div class="callout" style="margin:0;font-size:12.5px">
+                  ${eq ? `<strong>E${s.selectedEqIdx + 1}(${DE.fmt(eq.x, 2)}, ${DE.fmt(eq.y, 2)}) — ${esc(eq.viType)}</strong><br>
+                    <code>J = [[${DE.fmt(eq.J[0][0], 2)}, ${DE.fmt(eq.J[0][1], 2)}], [${DE.fmt(eq.J[1][0], 2)}, ${DE.fmt(eq.J[1][1], 2)}]]</code><br>
+                    τ = <strong>${DE.fmt(eq.trace, 2)}</strong> · Δ = <strong>${DE.fmt(eq.det, 2)}</strong><br>
+                    λ = <code>${esc(eq.eigStr)}</code><br>
+                    ⇒ <strong>${esc(eq.stability)}</strong>` : 'Chọn 1 điểm cân bằng để soi Jacobian.'}
+                </div>
+              </div>` : ''}
+          </div>`;
+
+        // Wire click-to-drop trajectory
+        const svg = $('lt-o2-svg')?.querySelector('svg[data-pp-xmin]');
+        if (svg) {
+          svg.addEventListener('click', (e) => {
+            const rect = svg.getBoundingClientRect();
+            const W = parseFloat(svg.dataset.ppW), H = parseFloat(svg.dataset.ppH);
+            const padL = parseFloat(svg.dataset.ppPadl), padR = parseFloat(svg.dataset.ppPadr);
+            const padT = parseFloat(svg.dataset.ppPadt), padB = parseFloat(svg.dataset.ppPadb);
+            const xMin = parseFloat(svg.dataset.ppXmin), xMax = parseFloat(svg.dataset.ppXmax);
+            const yMin = parseFloat(svg.dataset.ppYmin), yMax = parseFloat(svg.dataset.ppYmax);
+            const sx = ((e.clientX - rect.left) / rect.width) * W;
+            const sy = ((e.clientY - rect.top) / rect.height) * H;
+            const mx = xMin + ((sx - padL) / (W - padL - padR)) * (xMax - xMin);
+            const my = yMin + ((H - padB - sy) / (H - padT - padB)) * (yMax - yMin);
+            if (mx >= xMin && mx <= xMax && my >= yMin && my <= yMax) {
+              s.seeds = [...(s.seeds || []), [Number(mx.toFixed(2)), Number(my.toFixed(2))]].slice(-8);
+              renderSimStage();
+            }
+          });
+        }
+        simPane.querySelectorAll('[data-lt-o2e]').forEach(b => b.addEventListener('click', () => { s.selectedEqIdx = Number(b.dataset.ltO2e); renderSimStage(); }));
+        simPane.querySelectorAll('[data-lt-o2p]').forEach(b => b.addEventListener('click', () => {
+          const p = s.presets[Number(b.dataset.ltO2p)];
+          if (p) { Object.assign(s, p); s.seeds = p.seeds.map(pt => [...pt]); s.selectedEqIdx = 0; renderSimStage(); }
+        }));
+      }
+    }
+
+    function renderChrome() {
+      const lesson = getCurLesson();
+      const beat = getCurBeat();
+
+      // Mark current beat as visited/completed
+      progress.completed.add(beat.id);
+      progress.lastLesson = lesson.id;
+      progress.lastBeat = curBeatIdx;
+      saveProgress(progress);
+
+      if (lessonSel) lessonSel.value = lesson.id;
+
+      // Progress rail segments
+      if (progressRail) {
+        progressRail.innerHTML = lesson.beats.map((b, idx) => `
+          <button type="button" class="lt-progress-seg ${idx === curBeatIdx ? 'current' : (progress.completed.has(b.id) ? 'done' : '')}" data-lt-seg="${idx}" title="Chặng ${idx + 1}: ${esc(b.title)}"></button>
+        `).join('');
+        progressRail.querySelectorAll('[data-lt-seg]').forEach(seg => {
+          seg.addEventListener('click', () => goTo(curLessonIdx, Number(seg.dataset.ltSeg)));
+        });
+      }
+
+      // Bottom beat pills
+      if (beatPillsEl) {
+        beatPillsEl.innerHTML = lesson.beats.map((b, idx) => `
+          <button type="button" class="lt-beat-pill ${idx === curBeatIdx ? 'active' : (progress.completed.has(b.id) ? 'done' : '')}" data-lt-pill="${idx}">${idx + 1}. ${esc(b.phase.replace(/^[^\s]+\s*/, ''))}</button>
+        `).join('');
+        beatPillsEl.querySelectorAll('[data-lt-pill]').forEach(p => {
+          p.addEventListener('click', () => goTo(curLessonIdx, Number(p.dataset.ltPill)));
+        });
+      }
+
+      const prevBtn = $('lt-prev-btn');
+      const nextBtn = $('lt-next-btn');
+      if (prevBtn) {
+        prevBtn.disabled = curLessonIdx === 0 && curBeatIdx === 0;
+        prevBtn.textContent = curBeatIdx > 0 ? '◀ Chặng trước' : (curLessonIdx > 0 ? `◀ Bài ${lessons[curLessonIdx - 1].number}` : '◀ Chặng trước');
+      }
+      if (nextBtn) {
+        const isLastBeat = curBeatIdx >= lesson.beats.length - 1;
+        const hasNextLesson = curLessonIdx < lessons.length - 1;
+        nextBtn.disabled = isLastBeat && !hasNextLesson;
+        if (!isLastBeat) nextBtn.textContent = 'Chặng tiếp theo ▶';
+        else if (hasNextLesson) nextBtn.textContent = `Sang Bài ${lessons[curLessonIdx + 1].number}: ${lessons[curLessonIdx + 1].shortTitle} →`;
+        else nextBtn.textContent = '🏆 Đã hoàn tất 9 Bài giảng!';
+      }
+
+      renderRoadmap();
+    }
+
+    function notifyLectureCtx() {
+      if (global.AppBridge && global.AppBridge.notifyContext) {
+        global.AppBridge.notifyContext();
+      }
+    }
+
+    function goTo(lessonIdx, beatIdx) {
+      curLessonIdx = Math.max(0, Math.min(lessons.length - 1, lessonIdx));
+      const lesson = getCurLesson();
+      curBeatIdx = Math.max(0, Math.min(lesson.beats.length - 1, beatIdx));
+      const beat = getCurBeat();
+      initBeatStageState(beat);
+      renderChrome();
+      renderNarrative(lesson, beat);
+      renderSimStage();
+      if (narrativePane) narrativePane.scrollTop = 0;
+      if (simPane) simPane.scrollTop = 0;
+      notifyLectureCtx();
+    }
+
+    function openLecture(lessonId, beatIdx = 0) {
+      const targetId = lessonId || (global.AppBridge && global.AppBridge.activeSubTab) || progress.lastLesson;
+      const idx = lessons.findIndex(l => l.id === targetId);
+      isOpen = true;
+      overlay.classList.add('open');
+      document.body.classList.add('lecture-open');
+      if (global.AppBridge) {
+        if (global.AppBridge.closeTheoryDrawer) global.AppBridge.closeTheoryDrawer();
+        if (global.AppBridge.closeRefSheetDrawer) global.AppBridge.closeRefSheetDrawer();
+        if (global.AppBridge.closeAiDrawer) global.AppBridge.closeAiDrawer();
+      }
+      goTo(idx >= 0 ? idx : 0, beatIdx);
+    }
+
+    function closeLecture() {
+      stopAutoPlay();
+      isOpen = false;
+      overlay.classList.remove('open');
+      document.body.classList.remove('lecture-open');
+      roadmapPanel?.classList.remove('open');
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      notifyLectureCtx();
+    }
+
+    // Wire top & bottom buttons
+    $('lt-close-btn')?.addEventListener('click', closeLecture);
+    $('lt-roadmap-btn')?.addEventListener('click', () => {
+      renderRoadmap();
+      roadmapPanel?.classList.toggle('open');
+    });
+    $('lt-fullscreen-btn')?.addEventListener('click', () => {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+    $('lt-theme-btn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      $('theme-studio-btn')?.click();
+    });
+    $('lt-open-lab-btn')?.addEventListener('click', () => {
+      const id = getCurLesson().id;
+      closeLecture();
+      if (global.AppBridge?.switchMainTab) global.AppBridge.switchMainTab('theory');
+      if (global.AppBridge?.switchSubTab) global.AppBridge.switchSubTab(id);
+    });
+    $('lt-goto-exam-btn')?.addEventListener('click', () => {
+      const id = getCurLesson().id;
+      closeLecture();
+      if (global.AppBridge?.openExamTopic) global.AppBridge.openExamTopic(id);
+    });
+    $('lt-prev-btn')?.addEventListener('click', () => {
+      if (curBeatIdx > 0) goTo(curLessonIdx, curBeatIdx - 1);
+      else if (curLessonIdx > 0) goTo(curLessonIdx - 1, lessons[curLessonIdx - 1].beats.length - 1);
+    });
+    $('lt-next-btn')?.addEventListener('click', () => {
+      const lesson = getCurLesson();
+      if (curBeatIdx < lesson.beats.length - 1) goTo(curLessonIdx, curBeatIdx + 1);
+      else if (curLessonIdx < lessons.length - 1) goTo(curLessonIdx + 1, 0);
+    });
+
+    // External Launchers (Header button + Tab 1 Handbook Bar button)
+    $('lecture-open-header-btn')?.addEventListener('click', () => openLecture());
+    $('lecture-open-bar-btn')?.addEventListener('click', () => openLecture(global.AppBridge?.activeSubTab));
+
+    // Keyboard shortcuts inside Full-Screen Lecture Theatre
+    document.addEventListener('keydown', (e) => {
+      if (!isOpen) return;
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      if (e.key === 'Escape') {
+        if (global.AppBridge && global.AppBridge.isAiDrawerOpen && global.AppBridge.isAiDrawerOpen()) return;
+        if (roadmapPanel?.classList.contains('open')) roadmapPanel.classList.remove('open');
+        else closeLecture();
+      } else if (e.key === 'ArrowRight') {
+        $('lt-next-btn')?.click();
+      } else if (e.key === 'ArrowLeft') {
+        $('lt-prev-btn')?.click();
+      }
+    });
+
+    // Expose on AppBridge & Global + Live Lecture Context Provider for Gemini AI Drawer!
+    if (global.AppBridge) {
+      global.AppBridge.openLecture = openLecture;
+      global.AppBridge.closeLecture = closeLecture;
+      global.AppBridge.isLectureOpen = () => isOpen;
+      global.AppBridge.providers['lecture'] = () => {
+        const l = getCurLesson();
+        const b = getCurBeat();
+        const s = stageState || {};
+        const simBrief = [
+          s.kind ? `kind=${s.kind}` : '',
+          s.preset ? `preset=${s.preset}` : '',
+          s.word !== undefined ? `word="${s.word}"` : '',
+          s.regex1 ? `E1="${s.regex1}", E2="${s.regex2 || ''}"` : '',
+          s.r !== undefined ? `r=${s.r}` : '',
+          s.h !== undefined ? `h=${s.h}` : '',
+          s.fExpr ? `dx/dt=${s.fExpr}, dy/dt=${s.gExpr}` : ''
+        ].filter(Boolean).join(', ');
+        return {
+          badge: `🎓 Bài ${l.number} (${curBeatIdx + 1}/${l.beats.length}) • ${b.title.slice(0, 42)}`,
+          summary: `[PHÒNG GIẢNG DẠY TOÀN MÀN HÌNH — TỪ GỐC ĐẾN NGỌN]\nBài giảng: ${l.title}\nChặng ${curBeatIdx + 1}/${l.beats.length} (${b.phase}): ${b.title}\nNội dung đang giảng:\n${(b.narrative || '').slice(0, 900)}${b.theorem ? `\nĐịnh lý/Chứng minh (${b.theorem.title}):\n${b.theorem.body.slice(0, 450)}` : ''}\nMô phỏng trực quan bên phải: ${s.title || s.kind || ''} (${simBrief})${b.check ? `\nCâu Micro-Check trong chặng: ${b.check.question} (${checkAnswers[b.id] === undefined ? 'Người dùng CHƯA chọn đáp án — chỉ gợi ý nếu được hỏi, đừng vội lộ đáp án!' : 'Người dùng đã trả lời.'})` : ''}`
+        };
+      };
+    }
+
+    // Auto-open if dedicated entry page sets data-default-lecture="true"
+    if (document.body.dataset.defaultLecture === 'true') {
+      openLecture(document.body.dataset.defaultSubtab || 'regex-lang', 0);
+    }
+  }
+
+  global.LectureModeUI = {
+    init: initLectureMode
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

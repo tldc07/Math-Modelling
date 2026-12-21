@@ -1,0 +1,966 @@
+\documentclass[11pt]{article}
+\usepackage[english,vietnam]{babel}
+\usepackage[utf8]{inputenc}
+
+%\usepackage[utf8]{inputenc}
+%\usepackage[francais]{babel}
+\usepackage{a4wide,amssymb,epsfig,latexsym,multicol,array,hhline,fancyhdr}
+\usepackage{lastpage}
+
+
+\usepackage{enumerate}
+\usepackage{color}
+\usepackage{graphicx}							% Standard graphics package
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{rotating}
+\usepackage{graphics}
+\usepackage[a4paper,left=2cm,right=2cm,top=1.8cm,bottom=2.8cm]{geometry}
+\usepackage{setspace}
+\usepackage{epsfig}
+\usepackage{tikz}
+\usetikzlibrary{arrows,snakes,backgrounds}
+
+%\usepackage{pstcol} 								% PSTricks with the standard color package
+
+
+\newcounter{numproblem}
+\newenvironment{problem}{\addtocounter{numproblem}{1}
+\noindent{\large \bf Problem \thenumproblem. }}{}
+
+\newcounter{numexercise}
+\newenvironment{exercise}{\addtocounter{numexercise}{1}
+\noindent{\large \bf Câu \thenumexercise. \\}}{}
+
+%\newcounter{numsolution}
+\newenvironment{solution}{
+\noindent{\large \bf Lời giải.}\color{blue}}{~~\hfill$\Box$\\}
+
+\newif\ifshortversion
+\shortversiontrue 	% hide this line when shortversion==false
+\newcommand\version[2]{\ifshortversion #1 \else #2 \fi}
+
+%%ensembles de nombres
+\def\NP{$\mathcal{NP}$}
+\def\N{\mathbb{N}}
+\def\Z{\mathbb{Z}}
+\def\R{\mathbb{R}}
+\def\Q{\mathbb{Q}}
+
+
+%\usepackage{fancyhdr}
+\setlength{\headheight}{40pt}
+\pagestyle{fancy}
+\fancyhead{} % clear all header fields
+\fancyhead[L]{
+ \begin{tabular}{rl}
+    \begin{picture}(25,15)(0,0)
+    \put(0,-8){\includegraphics[width=8mm, height=8mm]{hcmut.png}}
+    %\put(0,-8){\epsfig{width=10mm,figure=hcmut.eps}}
+   \end{picture}&
+	%\includegraphics[width=8mm, height=8mm]{hcmut.png} & %
+	\begin{tabular}{l}
+		\textbf{\bf \ttfamily Trường Đại Học Bách Khoa Tp.Hồ Chí Minh}\\
+		\textbf{\bf \ttfamily Khoa Khoa Học và Kỹ Thuật Máy Tính}
+	\end{tabular} 	
+ \end{tabular}
+}
+\fancyhead[R]{
+	\begin{tabular}{l}
+		\tiny \bf \\
+		\tiny \bf 
+	\end{tabular}  }
+\fancyfoot{} % clear all footer fields
+\fancyfoot[L]{\scriptsize \ttfamily Giáo trình Toán Rời Rạc 1}
+\fancyfoot[R]{\scriptsize \ttfamily Trang {\thepage}/\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0.3pt}
+
+
+
+\begin{document}
+%\thispagestyle{fancy}
+
+\begin{center}
+%{\LARGE \bf TOÁN RỜI RẠC 1}\\ \vspace{5mm}
+{\Large \bf Các bài toán ứng dụng quy hoạch tuyến tính}
+\end{center}
+
+
+
+\vspace*{1cm}
+\setcounter{numexercise}{0}
+%\setcounter{numsolution}{0}
+\setcounter{numproblem}{0}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Dẫn nhập}
+
+Trong bài tập dưới đây, chúng ta sẽ làm quen với cách đặt biến hỗ trợ ra quyết định và diễn dịch trong ngôn ngữ thông thường.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Bài tập mẫu}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{exercise}
+Một xưởng hóa chất sản xuất ba loại hóa chất: A, B, và C. 
+Chúng được sản xuất dựa trên hai qui trình sản xuất: $P_1$ và $P_2$. 
+Trong một giờ:
+\begin{itemize}
+	\item qui trình $P_1$ có thể tạo 3 đơn vị A, 1 đơn vị B, 1 đơn vị C và chi phí tiêu tốn là 5 USD;
+ \item qui trình $P_2$ có chi phí cho 1 giờ là 3 USD và có thể sản xuất ra 1 đơn vị A và một đơn vị B.
+\end{itemize}
+ 
+Để đáp ứng nhu cầu khách hàng, ít nhất 100 đơn vị A, 50 đơn vị B và 20 đơn vị C phải được sản xuất. 
+Xác định kế hoạch sản xuất đáp ứng nhu cầu khách hàng với chi phí sản xuất thấp nhất.\\ \vspace{5mm}
+
+  \begin{center}
+  \begin{tabular}{|c|c|c|c|c|}
+    \hline
+	Qui trình & Giá thành/giờ & \multicolumn{3}{|c|}{Kết quả thu được} \\ \hline
+	$P_1$ & 5 & 3 & 1 & 1 \\ \hline	
+	$P_2$ & 3 & 1 & 1 & 0 \\ \hline
+	\multicolumn{2}{|c|}{Nhu cầu hàng ngày} & 100 & 50 & 20 \\ \hline
+  \end{tabular}
+  \end{center}
+\end{exercise}
+
+%\begin{version}{\vspace{5mm}}{
+\begin{solution}\emph{
+  \begin{enumerate}
+    \item Decision variables:\\
+    $X_1$ : Số giờ thực thi qui trình $P_1$\\
+    $X_2$ : Số giờ thực thi qui trình $P_2$\\
+    \item Constraints:\\
+    Ít nhất 100 đơn vị A phải được sản xuất hàng ngày:    
+       $$ 3X_1 + X_2 \geq 100 $$
+    Ít nhất 50 đơn vị B phải được sản xuất hàng ngày:
+    $$ X_1 + X_2 \geq 50 $$
+    Ít nhất 20 đơn vị C phải được sản xuất hàng ngày:
+    $$ X_1 \geq 20 $$
+    Số giờ thực thi của từng qui trình phải không âm:
+    $$ X_1,~~X_2 \geq 0 $$
+    \item Objective function:\\
+    Z: tổng chi phí phải trả \\
+    Minimize $Z = 5X_1 + 3X_2$
+  \end{enumerate}  
+}\end{solution}
+%}\end{version}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{exercise}
+Mai sở hữu 35 mẫu đất trồng trọt. 
+Cô ấy muốn trồng lúa mì hoặc ngô trên mảnh đất này. 
+Mảnh đất có thể cho lợi nhuận là 200 triệu đồng/mẫu lúa mì hoặc 250 triệu/mẫu ngô. 
+Các lao động và phân bón được sử dụng cho mỗi mẫu được liệt kê trong bảng dưới đây.
+Hiện tại mảnh đất, một trăm công nhân và 120 tấn phân bón có sẵn. Hãy xây dựng mô hình toán học nhằm hỗ trợ Mai đưa ra quyết định sao cho thu được lợi nhuận cao nhất.\\ \vspace{5mm}
+
+  \begin{center}
+	\begin{tabular}{|c|c|c|}
+		  \hline
+      & \multicolumn{2}{c|}{Loại cây trồng} \\  \hline
+      & lúa mì & Ngô \\  \hline
+      Nhân công & 4 công nhân & 2 công nhân  \\  \hline
+      Phân bón & 3 tấn & 5 tấn \\ \hline
+	\end{tabular}
+  \end{center}
+\end{exercise}
+
+%\begin{version}{\vspace{5mm}}{
+\begin{solution}\emph{
+  \begin{enumerate}
+    \item Decision variables:\\
+    $X_1$ : Số mẫu canh tác lúa mì\\
+    $X_2$ : Số mẫu canh tác ngô\\
+    \item Constraints:\\
+    Mai sở hữu 35 mẫu đất trồng trọt tổng cộng:
+    $$ X_1 + X_2 \leq 35 $$
+    Mảnh đất có một trăm công nhân:
+    $$ 4X_1 + 2X_2 \leq 100 $$
+    Mảnh đất có 120 tấn phân bón:
+    $$ 3X_1 + 5X_2 \leq 120 $$
+    Số mẫu (diện tích) canh tác  của từng loại lương thực phải không âm:
+    $$ X_1,~~X_2 \geq 0 $$
+    \item Objective function:\\
+    Z: tổng lợi nhuận có thể thu được\\
+    Maximize $Z = 200 X_1 + 250 X_2$
+  \end{enumerate}
+}\end{solution}
+%}\end{version}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Bài tập cần giải}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{exercise}
+Một công ty sản xuất đồ nội thất sản xuất bàn và ghế gỗ. Lợi nhuận cho 1 cái bàn là $6\$$, lợi nhuận cho 1 cái ghế là $8\$$. 
+Một cái bàn tốn 30 tấm gỗ và 5 giờ để làm, còn 1 cái ghế tốn 20 tấm gỗ và 10 giờ để làm. 
+Công ty chỉ còn 300 tấm gỗ và 100 giờ lao động cho tuần tiếp theo.
+Xây dựng mô hình toán học để tối đa hóa lợi nhuận cho công ty trong tuần tiếp theo.
+\\ \vspace{5mm}
+\end{exercise}
+
+%\begin{version}{\vspace{5mm}}{
+\begin{solution}\emph{
+  \begin{enumerate}
+    \item Decision variables:\\
+    $X_1$ : số bàn sản xuất trong tuần tới\\
+    $X_2$ : số ghế sản xuất trong tuần tới\\
+    \item Constraints:\\
+			 Công ty còn 300 tấm gỗ:                             $$30X_1 + 20X_2 \leq 300$$
+				Công ty còn 110 giờ lao động:                   $$5X_1 + 10X_2 \leq 110$$
+    Số bàn và ghế làm ra phải không âm: $$X_1, X_2\geq 0$$
+    \item Objective function:\\
+    Z: tổng chi phí phải trả \\
+    Minimize $Z = 6X_1 + 8X_2$
+  \end{enumerate}  
+Dùng Solver để giải, ta có kết quả: $X_1 = 4$, $X_2 = 9	$
+}\end{solution}
+%}\end{version}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{exercise}
+Một nhà máy dự định tiến hành sản xuất 4 loại sản phẩm Correction Tape CT1, CT2, CT3, CT4. Cả 4 loại sản phẩm này đều sử dụng  3 loại nhựa  ABS, GPPS, POM. \\
+
+Mức tiêu hao vật liệu cho trong bảng sau: \\
+  \begin{center}
+  \begin{tabular}{|c|c|c|c|c|}
+    \hline
+	Nguyên liệu & CT1 & CT2 & CT3 & CT4 \\ \hline
+	ABS & 2 & 5 & 7 & 4 \\ \hline	
+	GPPS & 3 & 1 & 5 & 6 \\ \hline
+	POM & 6 & 5 & 4 & 5 \\ \hline
+  \end{tabular}
+  \end{center}
+
+Dự trữ nguyên liệu cho trong bảng sau: \\
+  \begin{center}
+  \begin{tabular}{|c|c|c|c|c|}
+    \hline
+	Dự trữ & ABS & GPPS & POM \\ \cline{2-4}
+	nguyên liệu & 1200 & 800 & 2000 \\ \hline
+  \end{tabular}
+  \end{center}
+
+Lợi nhuận thu được theo từng đơn vị sản phẩm cho trong bảng sau:
+		\begin{center}
+  \begin{tabular}{|c|c|c|c|c|}
+    \hline
+	Lợi nhuận /1 & CT1 & CT2 & CT3 & CT4 \\ \cline{2-4}
+	sản phẩm & 300 & 250 & 500 &150\\ \hline
+  \end{tabular}
+  \end{center}
+	
+	Cần xây dựng phương án để nhà máy đạt tổng lợi nhuận lớn nhất.
+\\ \vspace{5mm}
+\end{exercise}
+
+
+
+%\begin{version}{\vspace{5mm}}{
+\begin{solution}\emph{
+  \begin{enumerate}
+    \item Decision variables:\\
+    $X_1$ : số bàn sản xuất trong tuần tới\\
+    $X_2$ : số ghế sản xuất trong tuần tới\\
+    \item Constraints:\\
+			 Công ty còn 300 tấm gỗ:                             $$30X_1 + 20X_2 \leq 300$$
+				Công ty còn 110 giờ lao động:                   $$5X_1 + 10X_2 \leq 110$$
+    Số bàn và ghế làm ra phải không âm: $$X_1, X_2\geq 0$$
+    \item Objective function:\\
+    Z: tổng chi phí phải trả \\
+    Minimize $Z = 6X_1 + 8X_2$
+  \end{enumerate}  
+Dùng Solver để giải, ta có kết quả: 
+}\end{solution}
+%}\end{version}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{exercise}
+Một doanh nghiệp cần vận chuyển hàng hóa từ 2 kho đến 3 cửa hàng bán lẻ. 
+Lượng hàng hóa ở các kho $s_i$, nhu cầu tiêu thụ hàng hóa ở các cửa hàng $d_j$ và chi phí vận chuyển từ kho $i$ đến cửa hàng $j$ là $c_{ij}$ được cho ở bảng dưới. 
+
+		\begin{center}
+  \begin{tabular}{|c|c|c|c|c|}
+    \hline
+	 & Cửa hàng 1 & Cửa hàng 2 & Cửa hàng 3 \\ 
+		& ($d_1=50$) & (($d_2=80$) & ($d_3=100$) \\ \hline
+	Kho 1 ($s_1=400$) & $c_{11}=100$ & $c_{12}=180$  & $c_{13}=100$ \\ \hline
+	Kho 2 ($s_2=90$) & $c_{21}=50$ & $c_{22}=120$  & $c_{23}=80$ \\ \hline
+  \end{tabular}
+  \end{center}
+
+Hãy lập kế hoạch vận chuyển từ mỗi kho đến mỗi cửa hàng sao cho các kho đếu phân phối hết hàng, các cửa hàng đều nhận đủ hàng và tổng chi phí phải trả là ít nhất
+\\ \vspace{5mm}
+\end{exercise}
+
+%\begin{version}{\vspace{5mm}}{
+\begin{solution}\emph{
+  \begin{enumerate}
+    \item Decision variables:\\
+    $X_1$ : \\
+    $X_2$ : \\
+    \item Constraints:\\
+			 phải không âm: $$X_1, X_2\geq 0$$
+    \item Objective function:\\
+    Z: tổng chi phí phải trả \\
+    Minimize $Z = 6X_1 + 8X_2$
+  \end{enumerate}  
+Dùng Solver để giải, ta có kết quả: $X_1 =$, $X_2 = $
+}\end{solution}
+%}\end{version}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{exercise}
+Cửa hàng bán quần áo A nhân dịp khai trương đã đưa ra chương trình bán hàng sau. Cửa hàng chỉ bán quần áo theo gói, không bán lẻ từng chiếc. Có hai loại gói như sau:
+
+\begin{itemize}
+	\item Gói 1 giá 200 000 có 3 áo và 1 váy;
+	\item Gói 2 giá 150 000 có 2 áo và 2 váy.
+\end{itemize}
+
+Mỗi khách hàng chỉ được mua tối đa 6 gói các loại.
+Lan muốn mua ít nhất 10 cái áo và 6 cái váy.
+Hãy giúp Lan mua được số lượng váy áo mong muốn với chi phí thấp nhất.
+\\ \vspace{5mm}
+\end{exercise}
+
+%\begin{version}{\vspace{5mm}}{
+\begin{solution}\emph{
+  \begin{enumerate}
+    \item Decision variables:\\
+    $X_1$ : số lượng gói 1 mà Lan nên mua\\
+    $X_2$ : số lượng gói 2 mà Lan nên mua\\
+    \item Constraints:\\
+			 phải không âm: $$X_1, X_2\geq 0$$
+    \item Objective function:\\
+    Z: tổng chi phí phải trả \\
+    Minimize $Z = 6X_1 + 8X_2$
+  \end{enumerate}  
+Dùng Solver để giải, ta có kết quả: $X_1 =$, $X_2 = $
+}\end{solution}
+%}\end{version}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{exercise}
+Một xưởng sản xuất làm 3 sản phẩm : máy truyền hình, máy phát thanh và loa. Mỗi sản phẩm được lắp ráp từ những phụ kiện có sẵn trong kho. 
+Có 5 loại vật tư phụ kiện : khung máy, đèn hình, bộ loa, bộ nguồn, bảng mạch điện tử. 
+Mục tiêu là sản xuất đầy đủ các sản phẩm để có lãi nhiều nhất với số vật tư phụ kiện còn tồn trong kho.
+Số vật tư tồn đầu kỳ là : 450 khung máy, 250 đèn hình, 800 bộ loa, 450 bộ nguồn và 600 bảng mạch điện tử.
+
+Định mức cho :
+\begin{itemize}
+ 	\item máy truyền hình : 1 khung, 1 đèn hình, 2 bộ loa, 1 bộ nguồn, 2 bảng mạch điện tử
+  \item máy phát thanh: 1 khung, 2 bộ loa, 1 bộ nguồn, 1 bảng mạch điện tử
+  \item loa : 1 bộ loa, 1 bảng mạch điện tử
+\end{itemize}
+
+Cho biết lãi cho mỗi sản phẩm được dự tính là 
+
+\begin{itemize}
+	\item máy truyền hình: 75\$, 
+	\item máy phát thanh: 50\$, 
+	\item loa: 35\$.
+\end{itemize}
+%http://www.giaiphapexcel.com/forum/showthread.php?32-Solver-v%C3%A0-c%C3%A1c-b%C3%A0i-t%C3%B3an-quy-ho%E1%BA%A1ch-tuy%E1%BA%BFn-t%C3%ADnh. 
+~~\\ \vspace{5mm}
+\end{exercise}
+
+%\begin{version}{\vspace{5mm}}{
+\begin{solution}\emph{
+  \begin{enumerate}
+    \item Decision variables:\\
+    $X_1$ : số lượng gói 1 ...\\
+    $X_2$ : số lượng gói 2 ...\\
+    \item Constraints:\\
+			 phải không âm: $$X_1, X_2\geq 0$$
+    \item Objective function:\\
+    Z: tổng chi phí phải trả \\
+    Minimize $Z = 6X_1 + 8X_2$
+  \end{enumerate}  
+Dùng Solver để giải, ta có kết quả: $X_1 =$, $X_2 = $
+}\end{solution}
+%}\end{version}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{exercise}
+Một nông dân cần quy hoạch sản phẩm nông nghiệp trồng tối ưu trên mảnh đất của mình. 
+Vấn đề đặt ra là nên trồng bao nhiêu tấn lúa mì và bao nhiêu tấn lúa gạo để có lợi nhuận lớn nhất trong điều kiện hạn chế về đất, nước  và con người. 
+Biết:
+
+\begin{itemize}
+	\item Diện tích đất cần để sản xuất 1 tấn lúa gạo là 2 ha và lúa mì là 3 ha,
+ \item Lượng nước cần để sản xuất 1 tấn lúa gạo là $6m^3$ và lúa mì là $4 m^3$,
+ \item Nhân công cần để sản xuất 1 tấn lúa gạo là 20 công nhân và lúa mì là 5 công nhân,
+ \item Nông dân này có tối đa : 25 ha đất, $50m^3$ nước, 125 nhân công,
+ \item Lợi nhuận thu đc từ lúa gạo là 18 \$/tấn và lúa mì là 21 \$/tấn.
+\end{itemize}
+~~\\ \vspace{5mm}
+\end{exercise}
+
+%\begin{version}{\vspace{5mm}}{
+\begin{solution}\emph{
+  \begin{enumerate}
+    \item Decision variables:\\
+    $X_1$ : số lượng gói 1 ...\\
+    $X_2$ : số lượng gói 2 ...\\
+    \item Constraints:\\
+			 phải không âm: $$X_1, X_2\geq 0$$
+    \item Objective function:\\
+    Z: tổng chi phí phải trả \\
+    Minimize $Z = X_1 + X_2$
+  \end{enumerate}  
+Dùng Solver để giải, ta có kết quả: $X_1 =$, $X_2 = $
+}\end{solution}
+%}\end{version}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{exercise}
+Một doanh nghiệp mua bán nông sản nhỏ chuyên mua bán các lọai nông sản: tiêu, điều, cà phê. 
+Năm nay, vào mùa thu hoạch giá các lọai nông sản mua vào và bán ra như sau:
+
+\begin{center}
+  \begin{tabular}{|c|c|c|c|c|}
+    \hline
+	 & Giá mua /kg & Giá bán/kg \\ 
+	Tiêu	& 40 000 & 42 000 \\ \hline
+	Điều & 20 000 & 21 500 \\ \hline
+	Cà phê & 10 000 & 10 800 \\ \hline
+  \end{tabular}
+  \end{center}
+		
+Do nguồn lực có giới hạn, vốn lưu động của doanh nghiệp trong một ngày chỉ vỏn vẹn trong 1 tỷ VND.
+
+Để giữ mối quan hệ, doanh nghiệp phải mua ít nhất 2 tấn tiêu mỗi ngày và không thể mua quá 40 tấn cà phê và 10 tấn điều mỗi ngày do điều kiện kho bãi không cho phép. không được phép quá 80 tấn mỗi ngày điều kiện của doanh nghiệp và nhu cầu về nông sản. 
+
+Hãy giúp doanh nghiệp tối ưu lợi nhuận thu được trong điều kiện cho phép mỗi ngày.
+~~\\ \vspace{5mm}
+\end{exercise}
+
+%\begin{version}{\vspace{5mm}}{
+\begin{solution}\emph{
+  \begin{enumerate}
+    \item Decision variables:\\
+    $X_1$ : số lượng gói 1 ...\\
+    $X_2$ : số lượng gói 2 ...\\
+    \item Constraints:\\
+			 phải không âm: $$X_1, X_2\geq 0$$
+    \item Objective function:\\
+    Z: tổng chi phí phải trả \\
+    Minimize $Z = X_1 + X_2$
+  \end{enumerate}  
+Dùng Solver để giải, ta có kết quả: $X_1 =$, $X_2 = $
+}\end{solution}
+%}\end{version}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{exercise}
+Một quán ăn cần mua 3 loại sản phẩm sau: cà chua, khoai tây, và thịt với tổng số kg mỗi loại lần lượt là 50, 100, 50. 
+Quán ăn hiện có hai đối tác nhận cung cấp hàng, và đưa ra giá như sau: 
+		\begin{center}
+  \begin{tabular}{|c|c|c|c|c|}
+    \hline
+	 & Cà chua & Khoai tây & Thịt & Giá \\  \hline
+ Đối tác A		& 10 & 10 & 5 & 25\$ \\ \hline
+	Đối tác B & 5 & 8  & 10 & 30\$ \\ \hline
+	 \end{tabular}
+  \end{center}
+
+Tuy nhiên, hiện nay đối tác B đang đưa ra chương trình khuyến mãi, mua 2 tặng 1. Xác định số lượng cần mua tại cả 2 đối tác sao cho có lợi nhất cho quán ăn.
+\\ \vspace{5mm}
+\end{exercise}
+
+%\begin{version}{\vspace{5mm}}{
+\begin{solution}\emph{
+  \begin{enumerate}
+    \item Decision variables:\\
+    $X_1$ : \\
+    $X_2$ : \\
+    \item Constraints:\\
+			 phải không âm: $$X_1, X_2\geq 0$$
+    \item Objective function:\\
+    Z: tổng chi phí phải trả \\
+    Minimize $Z = 6X_1 + 8X_2$
+  \end{enumerate}  
+Dùng Solver để giải, ta có kết quả: $X_1 =$, $X_2 = $
+}\end{solution}
+%}\end{version}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Bài tập làm thêm}
+
+
+
+%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{exercise}
+Gia đình An có nguồn tài chính hạn chế vì vậy An cố gắng nuôi sống gia đình với nguồn tiền ít nhất có thể. 
+Tuy nhiên, An vẫn muốn gia đình vẫn đầy đủ lượng dinh dưỡng cần thiết cho mỗi ngày.
+Có 2 loại thức ăn để An lựa chọn. 
+
+  \begin{enumerate}
+    \item Loại 1 được bán với giá 7 000/ 100 gram, mỗi một trăm gram chứa 3 đơn vị vitamin A và 1 đơn vị vitamin C. 
+    \item Loại 2 được bán với giá 5 000/ 100 gram, mỗi một trăm gram chứa 1 đơn vị mỗi loại vitamin. 
+  \end{enumerate}
+  
+Mỗi ngày, gia đình An cần ít nhất 12 đơn vị vitamin A và 6 đơn vị C.
+
+  \begin{enumerate}[(a)]
+    \item Kiểm chứng xem nếu An mua 12 đơn vị thức ăn loại 2 mỗi ngày thì lượng vitamin C vượt quá nhu cầu hàng ngày là 6 đơn vị.
+    \item Chồng An đã yêu cầu An mua thức ăn sao cho thu được chính xác lượng vitamin hàng ngày cần thiết cho gia đình: 12 đơn vị A và 6 đơn vị C.  
+  \end{enumerate}
+
+Hãy đưa ra giải pháp tối ưu nhất để cung cấp lượng vitamin C ít hơn giải pháp của An nhưng lại tốn nhiều tiền hơn. \\
+\end{exercise}
+
+%\begin{version}{\vspace{5mm}}{
+\begin{solution}\emph{
+  \begin{enumerate}
+    \item Decision variables:\\
+    $X$ : Số 100 gram mua loại 1\\
+    $Y$ : Số 100 gram mua loại 2\\
+    \item Constraints:\\
+    Loại 1 chứa 3 vitamin A - 1 vitamin C. Loại 2 chứa 1 vitamin A - 1 vitamin C.\\
+    Gia đình An cần ít nhất 12 vitamin A:
+    $$ 3X + Y \geq 12 $$
+    Cần ít nhất 6 vitamin C:
+    $$ X + Y \geq 6 $$
+    Số gram phải không âm:
+    $$ X,~~Y \geq 0 $$
+    \item Objective function:\\
+    Z: tổng số tiền mua loại 1 và 2\\
+    Minimize $Z = 7000X + 5000Y$
+  \end{enumerate}
+}\end{solution}
+%}\end{version}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{exercise}
+Mỗi ngày, viên chức tại cục cảnh sát thành phố ABC phải làm việc theo 2 trong 4 ca sau:\\
+
+ \begin{center}
+	\begin{tabular}{|c|c|c|c|}
+	  \hline
+	  Ca 1 & Ca 2 & Ca 3 & Ca 4 \\ \hline
+      12 am - 6 am & 6 am - 12 pm & 12 pm - 6 pm & 6 pm - 12 am\\ \hline
+	\end{tabular}
+  \end{center}
+
+Số nhân viên cần thiết trong mỗi ca được thể hiện ở bảng dưới đây. Lao động có hai ca liên tiếp được trả 35 000/giờ;
+nhân viên làm việc trong 2 ca không liên tục được thanh toán 27 000/giờ. Xây dựng mô hình toán học tương ứng có thể được sử dụng để giảm thiểu chi phí đáp ứng nhu cầu lực lượng công việc hàng ngày của Cục Cảnh sát thành phố ABC. \\
+
+  \begin{center}
+	\begin{tabular}{|c|c|}
+	  \hline 
+	  Ca & Lượng nhân viên cần thiết \\  \hline
+	  1 & 18 \\  \hline
+	  2 & 5 \\  \hline
+	  3 & 10 \\  \hline
+	  4 & 6 \\ \hline
+	\end{tabular}
+  \end{center}
+\end{exercise}
+
+%\begin{version}{\vspace{5mm}}{
+\begin{solution}\emph{
+  \begin{enumerate}
+    \item Decision variables:\\
+	$X_{12}$: số người làm việc ca 1 và 2\\			
+	$X_{13}$: số người làm việc ca 1 và 3\\
+	$X_{14}$: số người làm việc ca 1 và 4\\
+	$X_{23}$: số người làm việc ca 2 và 3\\
+	$X_{24}$: số người làm việc ca 2 và 4\\
+	$X_{34}$: số người làm việc ca 3 và 4\\
+    \item Constraints:\\
+	Cần ít nhất 18 nhân viên làm ca 1:
+    $$ X_{12} + X_{13} + X_{14} \geq 18 $$
+	Cần ít nhất 5 nhân viên làm ca 2:
+    $$ X_{12} + X_{23} + X_{24} \geq 5 $$
+	Cần ít nhất 10 nhân viên làm ca 3:
+    $$ X_{12} + X_{23} + X_{34} \geq 10 $$
+	Cần ít nhất 6 nhân viên làm ca 4:
+    $$ X_{14} + X_{24} + X_{34} \geq 6 $$
+    Số người làm việc phải không âm:
+    $$ X_{12},~~X_{13},~~X_{14},~~X_{23},~~X_{24},~~X_{34}~~ \geq 0 $$
+    \item Objective function:\\
+    Z: tổng số tiền trả cho nhân viên\\
+    Minimize $Z = 35000X_{12} + 27000X_{13} + 35000X_{14} + 35000X_{23} + 27000X_{24} + 35000X_{34}$
+  \end{enumerate}
+}\end{solution}
+%}\end{version}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{exercise}
+Công ty cung cấp xăng dầu Petro có 5.000 thùng dầu loại 1 và 10.000 thùng dầu loại 2. 
+Công ty bán hai sản phẩm: xăng và dầu sưởi ấm. \\
+  \begin{itemize}
+    \item Cả hai sản phẩm được sản xuất bằng cách kết hợp dầu loại 1 và dầu loại 2.\\
+    \item Chất lượng của mỗi loại dầu như sau: dầu loại 1 có chất lượng 10; dầu loại 2 có chất lượng 5.
+    \item Xăng phải có mức chất lượng trung bình ít nhất là 8 và dầu sưởi ấm có mức chất lượng ít nhất là 6. 
+    \item Nhu cầu cho mỗi sản phẩm phụ thuộc vào quảng cáo. 
+    \item Trung bình, mỗi đô la chi tiêu cho quảng cáo tạo ra nhu cầu 5 thùng xăng;
+và mỗi đơn vị đô la chi cho quảng cáo dầu sưởi ấm tạo ra nhu cầu 10 thùng. 
+    \item Xăng được bán với giá 25 USD/thùng, dầu sưởi ấm có giá 20 USD/thùng. 
+  \end{itemize}
+  
+Hãy hỗ trợ để giúp tối đa hóa lợi nhuận cho công ty xăng dầu Petro (Giả sử không có loại dầu nào khác ngoài 2 loại trên).\\
+\end{exercise}
+
+%\begin{version}{\vspace{20mm}}{
+\begin{solution}\emph{
+ \begin{figure}[!h]
+ \centering
+ \ifx\JPicScale\undefined\def\JPicScale{1}\fi
+ \unitlength \JPicScale mm
+ \begin{picture}(77,23)(0,0)
+  \linethickness{0.3mm}
+  \put(28,21){\line(1,0){32}}\put(28,2){\line(0,1){19}}\put(60,2){\line(0,1){19}}\put(28,2){\line(1,0){32}}
+  \put(44,13){\makebox(0,0)[cc]{Quá trình sản xuất}}
+  \put(60,16){\line(1,0){17}}\put(77,16){\vector(1,0){0.12}}
+  \put(60,5){\line(1,0){17}}\put(77,5){\vector(1,0){0.12}}
+  \multiput(6,19)(1.29,-0.12){17}{\line(1,0){1.29}}\put(28,17){\vector(1,-0){0.12}}
+  \multiput(7,1)(0.5,0.12){42}{\line(1,0){0.5}}\put(28,6){\vector(4,1){0.12}}
+  \put(15,16){\makebox(0,0)[cc]{Dầu loại 1}}
+  \put(15,7){\makebox(0,0)[cc]{Dầu loại 2}}
+  \put(68,18){\makebox(0,0)[cc]{Xăng}}
+  \put(70,7){\makebox(0,0)[cc]{Dầu sưởi ấm}}
+  \put(22,23){\makebox(0,0)[cc]{Input}}
+  \put(61,23){\makebox(0,0)[cc]{Output}}
+ \end{picture}
+ \end{figure}  
+  \begin{enumerate}
+    \item Decision variables:\\
+    $X_1$ : số thùng dầu loại 1 dùng để sản xuất xăng\\
+    $X_2$ : số thùng dầu loại 2 dùng để sản xuất xăng\\    
+    $X_3$ : số thùng dầu loại 1 dùng để sản xuất dầu sưởi ấm\\
+    $X_4$ : số thùng dầu loại 2 dùng để sản xuất dầu sưởi ấm\\
+    $a_1$ : số tiền cần dùng để quảng cáo cho xăng\\
+    $a_2$ : số tiền cần dùng để quảng cáo cho dầu sưởi ấm\\
+    \item Constraints:\\
+    Công ty có 5.000 thùng dầu loại 1:
+    $$ X_1 + X_3 \leq 5 000 $$
+    Công ty có 10.000 thùng dầu loại 2:
+    $$ X_2 + X_4 \leq 10 000 $$
+    Xăng phải có mức chất lượng trung bình ít nhất là 8:
+    $$ 10X_1 + 5X_2 \geq 8 (X_1 + X_2) \Leftrightarrow 2X_1 - 3X_2 \geq 0 $$
+    Dầu sưởi ấm có mức chất lượng trung bình ít nhất là 6:
+    $$ 10X_3 + 5X_4 \geq 6 (X_3 + X_4) \Leftrightarrow 4X_3 - X_4 \geq 0 $$
+    Yêu cầu về quảng cáo cho xăng:
+    $$ X_1 + X_2 = 5a_1 $$
+    Yêu cầu về quảng cáo cho dầu sưởi ấm:
+    $$ X_3 + X_4 = 10a_2 $$    
+    Số thùng dầu cho từng loại phải không âm:
+    $$ X_1,~~X_2,~~X_3,~~X_4~~ \geq 0 $$
+    \item Objective function:\\
+    Z: tổng lợi nhuận có thể thu được\\
+    Maximize $Z = 25 X_1 + 25 X_2 +20 X_3 + 20 X_4 - a_1 - a_2$
+  \end{enumerate}
+}\end{solution}
+%}\end{version}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{exercise}
+Công ty dược phẩm Antibiotic sản xuất  bốn loại thuốc kháng sinh bằng việc phối hợp ba hóa chất cơ bản. 
+Mỗi ngày họ phải cung cấp 1.000 viên thuốc. 
+Ba thành phần hoạt động chính trong kháng sinh là A, B, và C. Do hạn chế của quá trình lên men sản xuất ra các họat chất A, B, C nằm trong giới hạn lần lượt là : [18,24], [22,30] và [20,30] (đơn vị gram).
+ 
+Chi phí cho mỗi hóa chất và tỷ trọng của từng thành phần trong 1 viên của mỗi loại thuốc được đưa ra trong bảng dưới đây. 
+Điều cần thiết là ít nhất 100 viên của hóa chất 2 được sử dụng. 
+Xây dựng một mô hình quy hoạch tuyến tính (LP) nhằm xác định cách thức sản xuất hàng loạt thuốc kháng sinh với giá thành rẻ nhất.
+
+  \begin{center}
+	\begin{tabular}{|c|c|c|c|c|}
+	  \hline
+      Loại thuốc & giá/viên & A & B & C \\  \hline
+      1 & \$8 & 30 mg & 20 mg & 10 mg \\  \hline
+      2 & \$10 & 25 mg & 40 mg & 10 mg \\  \hline
+      3 & \$11 & 10 mg & 30 mg & 40 mg \\  \hline
+      4 & \$14 & 15 mg & 35 mg & 40 mg \\ \hline
+	\end{tabular}
+  \end{center}
+\end{exercise}
+
+%\begin{version}{\vspace{5mm}}{
+\begin{solution}\emph{
+ \begin{enumerate}
+    \item Decision variables:\\
+    $A_1$ : số mg hóa chất A dùng để sản xuất loại thuốc kháng sinh 1\\
+    $A_2$ : số mg hóa chất A dùng để sản xuất loại thuốc kháng sinh 2\\
+    $A_3$ : số mg hóa chất A dùng để sản xuất loại thuốc kháng sinh 3\\
+    $A_4$ : số mg hóa chất A dùng để sản xuất loại thuốc kháng sinh 4\\
+    $B_1$ : số mg hóa chất B dùng để sản xuất loại thuốc kháng sinh 1\\
+    $B_2$ : số mg hóa chất B dùng để sản xuất loại thuốc kháng sinh 2\\
+    $B_3$ : số mg hóa chất B dùng để sản xuất loại thuốc kháng sinh 3\\
+    $B_4$ : số mg hóa chất B dùng để sản xuất loại thuốc kháng sinh 4\\
+    $C_1$ : số mg hóa chất C dùng để sản xuất loại thuốc kháng sinh 1\\
+    $C_2$ : số mg hóa chất C dùng để sản xuất loại thuốc kháng sinh 2\\
+    $C_3$ : số mg hóa chất C dùng để sản xuất loại thuốc kháng sinh 3\\
+    $C_4$ : số mg hóa chất C dùng để sản xuất loại thuốc kháng sinh 4\\
+    \item Constraints:\\
+    Mỗi ngày cung cấp 1.000 viên thuốc:
+    $$ 30A_1 + 20B_1 + 10C_1 + 25A_2 + 40B_2 + 10C_2 + 10A_3 + 30B_3 + 40C_3 + 15A_4 + 35B_4 + 40C_4 \geq 1 000 $$
+    Hoạt chất A,B,C nằm trong giới hạn [18,24], [22,30] và [20,30] (đơn vị gram):    
+    $$ A_1 + A_2 + A_3 + A_4 \leq 24 000 $$
+    $$ A_1 + A_2 + A_3 + A_4 \geq 18 000 $$
+    $$ B_1 + B_2 + B_3 + B_4 \leq 30 000 $$
+    $$ B_1 + B_2 + B_3 + B_4 \geq 22 000 $$
+    $$ C_1 + C_2 + C_3 + C_4 \leq 30 000 $$
+    $$ C_1 + C_2 + C_3 + C_4 \geq 20 000 $$
+    Ít nhất 100 viên của hóa chất 2 được sử dụng:
+    $$ 25A_2 + 40B_2 + 10C_2 \geq 100 $$
+    Số mg cho từng loại phải không âm:
+    $$ A_1,~~A_2,~~A_3,~~A_4,~~B_1,~~B_2,~~B_3,~~B_4,~~C_1,~~C_2,~~C_3,~~C_4~~ \geq 0 $$
+    \item Objective function:\\
+    Z: tổng giá thành 4 loại thuốc\\
+    Minimize $Z = 8(30A_1 + 20B_1 + 10C_1) + 10(25A_2 + 40B_2 + 10C_2) + 11(10A_3 + 30B_3 + 40C_3) + 14(15A_4 + 35B_4 + 40C_4)$
+  \end{enumerate}
+}\end{solution}
+%}\end{version}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{exercise}
+Bạn có 100.000.000 VND để đầu tư vào 3 loại cổ phiếu sau: A, B, C.
+Loại A thu được 7\% tiền lời cuối năm, loại B: 8\% và loại C: 12\%.
+Loại C sinh lợi nhiều nhưng đem lại rủi ro cao nên bạn quyết định không đầu tư quá 20 triệu vào loại này.
+Vì những vấn đề liên quan đến thuế, bạn cần đầu tư vào loại A ít nhất là nhiều hơn 3 lần so với loại B.\\
+Hãy chỉ ra cách đầu tư để bạn thu lợi nhiều nhất vào cuối năm sau.\\
+\end{exercise}
+
+%\begin{version}{\vspace{5mm}}{
+\begin{solution}\emph{
+  \begin{enumerate}
+    \item Decision variables:\\
+    $A$ : Số tiền (triệu) đầu tư vào loại A\\
+    $B$ : Số tiền (triệu) đầu tư vào loại B\\
+    $C$ : Số tiền (triệu) đầu tư vào loại C\\
+    \item Constraints:\\
+    Vốn ban đầu là 100 triệu:
+	$$ A + B + C = 100 $$
+    Không đầu tư quá 20 triệu vào C:
+    $$ C \leq 20 $$
+    Đầu tư vào loại A ít nhất nhiều hơn 3 lần so với loại B:
+    $$ A \geq 3B $$
+    Số tiền phải không âm:
+    $$ A,~~B,~~C~~ \geq 0 $$
+    \item Objective function:\\
+    Z: tổng số tiền thu lợi cuối năm \\
+    Maximize $Z = 0.07A + 0.08B + 0.12C$
+  \end{enumerate}  
+}\end{solution}
+%}\end{version}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{exercise}
+Một công ty sản xuất ra 2 sản phẩm X và Y.
+Mỗi sản phẩm được sản xuất thông qua 2 giai đoạn: giai đoạn do máy thực hiện tự động và giai đoạn thủ công do người thực hiện.
+Bảng bên dưới cho biết thời gian sản xuất (tính bằng phút) của từng giai đoạn ứng với mỗi sản phẩm.
+  \begin{center}
+	\begin{tabular}{|c|c|c|}
+	  \hline
+       			& Giai đoạn tự động & Giai đoạn thủ công  \\  \hline
+      Sản phẩm X & 13 & 20  \\  \hline
+      Sản phẩm Y & 19 & 29 \\  \hline
+	\end{tabular}
+  \end{center}
+Công ty có sẵn 40 giờ cho giai đoạn tự động trong tuần làm việc kế tiếp nhưng chỉ có 35 giờ cho giai đoạn thủ công.
+Giai đoạn tự động tốn 50.000 VND trên 1 giờ làm việc và giai đoạn thủ công tốn 10.000 VND trên 1 giờ làm việc.
+Sản phẩm X bán với giá là 100 ngàn, còn Y là 150 ngàn. Công ty có hợp động phải sản xuất 10 sản phẩm X trên 1 tuần cho 1 khách hàng nào đó.\\
+Hãy lập mô hình bài toán để quyết định xem sản xuất bao nhiêu sản phẩm trong tuần kế tiếp được lợi cao nhất.\\
+\end{exercise}
+
+%\begin{version}{\vspace{5mm}}{
+\begin{solution}\emph{
+  \begin{enumerate}
+    \item Decision variables:\\
+    $X$ : Số sản phẩm X sẽ sản xuất trong tuần kế tiếp\\
+    $Y$ : Số sản phẩm Y sẽ sản xuất trong tuần kế tiếp\\
+    \item Constraints:\\
+    Trong tuần kế tiếp, công ty có sẵn 40 giờ cho giai đoạn tự động:
+	$$ 13X + 19Y \leq 40*60 $$
+    Có 35 giờ cho giai đoạn thủ công:
+	$$ 20X + 29Y \leq 35*60 $$
+    Hợp đồng sản xuất 10 sản phẩm X:
+    $$ X \geq 10 $$
+    Số sản phẩm phải không âm:
+    $$ X,~~Y~~ \geq 0 $$
+    \item Objective function:\\
+    Z: tổng lợi nhuận bán sản phẩm (đơn vị ngàn VND)\\
+    Maximize $Z = 100X + 150Y - 50(thoi gian cua giai doan tu dong) - 10(thoi gian cua giai doan thu cong)$ \\
+    $Z = 100X + 150Y - 50(13X + 19Y)/60 - 10(20X + 29Y)/60$
+  \end{enumerate}  
+}\end{solution}
+%}\end{version}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{exercise}
+Công ty sản xuất bia có 2 kho hàng A, B với số lượng thùng bia ở mỗi kho lần lượt là: 100, 80.
+Đồng thời có 3 cửa hàng giải khát (C1, C2, C3) đang cần số lượng bia tương ứng là: 70, 55, 45.
+Chi phí vận chuyển bia từ kho hàng đến cửa hàng được cho trong bảng bên dưới:
+  \begin{center}
+	\begin{tabular}{|c|c|c|c|}
+	  \hline
+       			& Cửa hàng C1 & Cửa hàng C2 & Cửa hàng C3  \\  \hline
+      Kho hàng A & 20000VND & 50000VND & 80000VND  \\  \hline
+      Kho hàng B & 60000VND & 90000VND & 30000VND \\  \hline
+	\end{tabular}
+  \end{center}
+Hãy lập kế hoạch vận chuyển thỏa mãn được nhu cần của mỗi cửa hàng mà chi phí vận chuyển thấp nhất.\\
+\end{exercise}
+
+%\begin{version}{\vspace{5mm}}{
+\begin{solution}\emph{
+  \begin{enumerate}
+    \item Decision variables:\\
+    $A_1$ : số lượng hàng chuyển từ kho A đến cửa hàng C1\\
+    $A_2$ : số lượng hàng chuyển từ kho A đến cửa hàng C2\\
+    $A_3$ : số lượng hàng chuyển từ kho A đến cửa hàng C3\\
+    $B_1$ : số lượng hàng chuyển từ kho B đến cửa hàng C1\\
+    $B_2$ : số lượng hàng chuyển từ kho B đến cửa hàng C2\\
+    $B_3$ : số lượng hàng chuyển từ kho B đến cửa hàng C3\\    
+    \item Constraints:\\
+    Số lượng lon bia ở kho A, B lần lượt là 100, 80:
+	$$ A_1 + A_2 + A_3 \leq 100 $$
+	$$ B_1 + B_2 + B_3 \leq 80 $$
+    Nhu cầu của mỗi cửa hàng C1, C2, C3 lần lượt là: 70, 55, 45:
+	$$ A_1 + B_1 = 70 $$
+	$$ A_2 + B_2 = 55 $$
+	$$ A_3 + B_3 = 45 $$
+    Số lượng hàng phải không âm:
+    $$ A_1,~~A_2,~~A_3,~~B_1,~~B_2,~~B_3~~ \geq 0 $$
+    \item Objective function:\\
+    Z: tổng chi phí vận chuyển (đơn vị ngàn VND)\\
+    Minimize $Z = 20A_1 + 50A_2 + 80A_3 + 60B_1 + 90B_2 + 30B_3$
+  \end{enumerate}  
+}\end{solution}
+%}\end{version}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{exercise}			 
+Trong ngày lễ hiến máu tình nguyện, có 170 sinh viên Đai Học Bách Khoa đã đăng ký hiến máu tại trung tâm hiến máu.
+Kết quả kiểm nghiệm và nhu cầu thực tế được mô tả trong bảng sau.\\
+
+  \begin{center}
+	\begin{tabular}{|c|c|c|c|c|}
+		\hline
+		Loại máu & A & B & O & AB \\ \hline
+		Khả năng đáp ứng & 46 & 34 & 45 & 45 \\ \hline
+		Nhu cầu & 39 & 38 & 42 & 50 \\ \hline
+	\end{tabular}
+  \end{center}
+  
+Biết rằng: \\
+  \begin{itemize} 
+    \item bệnh nhân có máu loại A chỉ được nhận máu các loại A hoặc O; 
+	\item bệnh nhân có máu loại B chỉ được nhận máu các loại B hoặc O; 
+	\item bệnh nhân có máu loại O chỉ được nhận máu loại O; 
+	\item bệnh nhân có máu loại AB có thể nhận bất kỳ loại máu nào. 
+  \end{itemize}
+
+Hãy giúp trung tâm quản lý máu xác định giải pháp tốt nhất để có thể phục vu cho nhiều bệnh nhân nhất.\\
+\end{exercise}
+
+%\begin{version}{\vspace{5mm}}{
+\begin{solution}\emph{
+ \begin{enumerate}
+    \item Decision variables:\\
+    $A_A$ : số bệnh nhân có máu loại A nhận máu từ sinh viên có loại A\\
+    $A_O$ : số bệnh nhân có máu loại A nhận máu từ sinh viên có loại O\\
+    $B_B$ : số bệnh nhân có máu loại B nhận máu từ sinh viên có loại B\\
+    $B_O$ : số bệnh nhân có máu loại B nhận máu từ sinh viên có loại O\\
+    $O_O$ : số bệnh nhân có máu loại O nhận máu từ sinh viên có loại O\\
+    $AB_{AB}$ : số bệnh nhân có máu loại AB nhận máu từ sinh viên có loại AB\\
+    $AB_A$ : số bệnh nhân có máu loại AB nhận máu từ sinh viên có loại A\\
+    $AB_B$ : số bệnh nhân có máu loại AB nhận máu từ sinh viên có loại B\\
+    $AB_O$ : số bệnh nhân có máu loại AB nhận máu từ sinh viên có loại O\\    
+    \item Constraints:\\
+    Có 170 sinh viên đăng ký hiến máu:
+    $$ A_A + A_O + B_B + B_O + O_O + AB_{AB} + AB_A + AB_B + AB_O \leq 170 $$    
+    Có 46 sinh viên có nhóm máu A:
+    $$ A_A + AB_A \leq 46 $$
+    Có 34 sinh viên có nhóm máu B:
+    $$ B_B + AB_B \leq 34 $$
+    Có 45 sinh viên có nhóm máu O:
+    $$ A_O + B_O + O_O + AB_O \leq 45 $$
+    Có 45 sinh viên có nhóm máu AB:
+    $$ AB_{AB} \leq 45 $$    
+    Có 39 bệnh nhân cần nhóm máu A:
+    $$ A_A + A_O \leq 39 $$
+    Có 38 bệnh nhân cần nhóm máu B:
+    $$ B_B + B_O \leq 38 $$
+    Có 42 bệnh nhân cần nhóm máu O:
+    $$ O_O \leq 42 $$
+    Có 50 bệnh nhân cần nhóm máu AB:
+    $$ AB_{AB} + AB_A + AB_B + AB_O \leq 50 $$    
+    Số bệnh nhân cần máu phải không âm:
+    $$ A_A,~~A_O,~~B_B,~~B_O,~~O_O,~~AB_{AB},~~AB_A,~~AB_B,~~AB_O~~ \geq 0 $$
+    \item Objective function:\\
+    Z: tổng số bệnh nhân đang cần máu\\
+    Maximize $Z = A_A + A_O + B_B + B_O + O_O + AB_{AB} + AB_A + AB_B + AB_O$
+  \end{enumerate}
+}\end{solution}
+%}\end{version}
+
+%%%%%%%%%
+% Bài khó
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Tổng kết}
+
+Thông qua các bài tập trong phần này, chúng ta đã làm quen với việc diễn dịch một bài toán tối ưu đơn giản ngoài thực tế bằng cách đặt các biến hỗ trợ ra quyết định và diễn dịch các ràng buộc cũng như là hàm tối ưu. Bài tập này cũng giúp chúng ta phần nào hiểu thêm về ứng dụng lý thuyết toán (đặc biệt là toán rời rạc) trong đời sống thực tế.
+\end{document}
+
+
+%%%%%%%%%%
+\begin{exercise}
+\end{exercise}
+
+\begin{version}{\vspace{5mm}}{
+\begin{solution}\emph{
+  Vì 
+}\end{solution}
+}\end{version}
+

@@ -1,0 +1,1127 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{amsmath, amssymb}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{automata, positioning, arrows.meta}
+
+\tikzset{
+    ->,
+    >=Stealth,
+    node distance=2.2cm,
+    every state/.style={thick, fill=blue!5, minimum size=0.8cm},
+    initial text={}
+}
+
+\title{automata}
+\author{Dan Chi Truong Le}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+\section{Questions and exercises on the slides}
+
+% ==============================================================================
+\subsection{Slide by Nguyen An Khuong (Slide Automat(new))}
+% ==============================================================================
+
+\subsubsection*{Question 1 (p. 118)}
+
+How about $\{\epsilon\}, \{0, 00, 001\}$, are they languages over $\Sigma = \{0, 1\}$ ?
+
+\paragraph{answer}
+Yes, sure they are. So basically $\{\epsilon\}$ would be the language of all possible $\Sigma^{*}$. And in this case $\Sigma^{*} = \{0, 1, 00, 11, 01, 10, 001, 101, \dots\}$ so $\{0, 00, 001\}$ is a language over $\Sigma$.
+
+\subsubsection*{Example 2.1 (p. 119)}
+Let $\Sigma = \{a, b, c\}, L_1 = \{ab, aa, b\}, L_2 = \{b, ca, bac\}$. 
+
+\begin{enumerate}
+    \item $L_1 \cup L_2$
+    \item $L_1 \cap L_2$
+    \item $L_1L_2$
+    \item $L_2L_1$
+\end{enumerate}
+Now newly define $L = \{ab, aa, b, ca, bac \}$, find $L^2 = ?$.
+
+\paragraph{answer}
+
+\begin{enumerate}
+    \item $L_1 \cup L_2 = \{ab, aa, b, ca, bac\}$ 
+    \item $L_1 \cap L_2 = \{b\}$
+    \item $L_1L_2 = \{abb, abca, abbac, aab, aaca, aabac, bb, bca, bbac\}$
+    \item $L_2L_1 = \{bab, baa, bb, caab, caaa, cab, bacab, bacaa, bacb\}$
+\end{enumerate}
+
+$L^2 = \{abab, abaa, abb, abca, abbac, aaab, aaaa, aab, aaca, aabac, bab, baa, bb, bca, bac, caab, \\ caaa, cab, caca, cabac, bacab, bacaa, bacb, bacca, bacbac\}$
+
+\subsubsection*{Practice 2.1 (p. 119--120)}
+\begin{enumerate}
+    \item Prove by induction that: If $u$ and $v$ are strings, then the length of their concatenation is the sum of the individual lengths, that is $|u \cdot v| = |u| + |v|$.
+
+    \item Let alphabet $\Sigma = \{a, b, c\}.$
+    \begin{itemize}
+        \item Write at least 10 elements of $\Sigma^*$. Is $L = \{a, aa, aab\}$ a finite language over $\Sigma$ ?
+        \item Is $L_3 = \{\epsilon, ab, aabb, aaabbb, aaaabbbb, \dots \}$ a language ? finite ?
+        \item Is $L_4 = \{a^nb^n: n = 0, 1, 2, \dots \}$ also a language over $\Sigma$ ? Is it $L_3$ ? Is the string $u = abb$ in $L_4$ ? How about $v = aaaaabbbbb$ ?
+    \end{itemize}
+\end{enumerate}
+
+\paragraph{answer}
+\begin{enumerate}
+\item It sounds quite obvious but it's how we do maths so. Let $m, n$ be the lengths of string $u, v$, respectively. While $n$ is fixed, by induction, we attempt to prove that:
+\begin{itemize}
+    \item For the base case, a.k.a 
+\end{itemize}
+\end{enumerate}
+
+\subsubsection*{Practice 2.2 (p. 120)}
+Let $\Sigma = \{a, b, c\}$. Give at least 5 strings for each of the following languages:
+\begin{enumerate}
+    \item $L_1$: all strings with exactly one '$a$'.
+    \item $L_2$: all strings of even length.
+    \item $L_3$: all strings which the number of appearances of '$b$' is divisible by 3.
+    \item $L_4$: all strings ending with '$a$'.
+    \item $L_5$: all non-empty strings not ending with '$a$'.
+    \item $L_6$: all strings including at least one '$a$' and whose the first appearance of '$a$' is not followed by a '$c$'.
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Example 2.2 (p. 121)}
+Fix $\Sigma = \{a, b\}$, then $L_4 = \{a^n b^n : n = 0, 1, 2, \dots\}$ is a language. Also using property on string length gives $L_6 = \{u \in \Sigma^* \mid n_a(u) = n_b(u)\}$, where $n_x(u)$ denotes the number of letter '$x$' in word $u$. Is $L_4 \subset L_6$?
+
+\paragraph{answer}
+
+\subsubsection*{Example 2.4 (p. 123--124)}
+Consider a language $L = \{a^n b^{n+1} \mid n \ge 0\}$. Find a grammar that generates $L$. Derive specific sentences like $ab^2 \in L$ by checking $[S \overset{*}{\Rightarrow} ab^2]$.
+
+\paragraph{answer}
+
+\subsubsection*{Practice 2.3 (p. 124)}
+Take $\Sigma = \{a, b\}$, and consider a language $L_6 = \{u \in \Sigma^* \mid n_a(u) = n_b(u)\}$. Prove that the grammar $G = (V, T, P, S)$ with $T = \Sigma$, $V = \{S, M\}$ (note: $P = \{S \to \varepsilon, S \to aSb, S \to bSa, S \to SS\}$; slide prints $M \to bSa$) generates the language $L_6$. (Hint: check both $L(G) \subseteq L$ and $L \subseteq L(G)$.)
+
+\paragraph{answer}
+
+\subsubsection*{Practice 2.4 (p. 125)}
+Solve examples in page 4.12, and Exercises in page 4.13, 4.14 of REF 1 (\texttt{dm2\_Ch4\_automata.pdf}).
+
+\paragraph{answer}
+
+\subsubsection*{Example 2.5 (p. 126)}
+On the alphabet $\Sigma = \{a, b, c\}$:
+\begin{enumerate}
+    \item Why is the string $(a + b \cdot c)^* \cdot (c + \emptyset)$ a regular expression? Explain.
+    \item Why is $(a + b +)$ not a regular expression?
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Example 2.6 \& Knowledge Box 1 (p. 127)}
+\begin{enumerate}
+    \item If $r = a \cdot b = ab$, then what is the language $L(r)$?
+    \item Does $(a + b)^* aab$ represent all strings ending with $aab$? Or $L \cdot aab$ where $L = L((a+b)^*)$?
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Example 2.7 \& Practice 2.5 (p. 128)}
+On the alphabet $\Sigma = \{a, b\}$:
+\begin{enumerate}
+    \item Find $L(a^* \cdot (a + b)) = L(a^*) L(a + b) = ?$
+    \item For $r = (a + b)^*$, is $L(r) = (L(a + b))^* = \Sigma^*$?
+    \item Practice 2.5 (I): $s = (aa)^*(bb)^*b$ represents all the (regular) strings of language $L(s) = ?$
+    \item Practice 2.5 (II): Is $E = (a + b)^*(a + bb)$ regular? Find the language $L(E) = ?$
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Problem 2.1 (p. 129)}
+On the alphabet $\Sigma = \{a, b, c\}$, give at least 5 words for each language represented by the following regular expressions:
+\begin{enumerate}[label=\alph*)]
+    \item $E_1 = a^* + b^*$.
+    \item Elucidate why $a^*b = \{b, ab, a^2b, a^3b, \dots, aaa\dots ab\}$. Then find the language of $E_2 = a^*b + b^*a$.
+    \item $E = b(ca + ac)(aa) + a^* \cdot (a + b) = r + s \implies L_E = ?$
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Problem 2.2 (p. 129)}
+Simplify each of the following regular expressions:
+\begin{enumerate}
+    \item $E_1 = \varepsilon + ab + abab(ab)^*$,
+    \item $E_2 = aa(b^* + a) + a(ab^* + aa)$,
+    \item $E_3 = a(a + b)^* + aa(a + b)^* + aaa(a + b)^*$.
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Example 2.8 (p. 132--134)}
+Consider the two-state finite automaton $M = (\{q_1, q_2\}, \{0, 1\}, q_1, \delta, \{q_2\})$ given by:
+\begin{center}
+\begin{tikzpicture}
+    \node[state, initial] (q1) {$q_1$};
+    \node[state, accepting, right of=q1] (q2) {$q_2$};
+    \draw (q1) edge[loop above] node{$0$} (q1)
+          (q1) edge[bend left] node[above]{$1$} (q2)
+          (q2) edge[loop above] node{$1$} (q2)
+          (q2) edge[bend left] node[below]{$0$} (q1);
+\end{tikzpicture}
+\end{center}
+\begin{enumerate}
+    \item Let string $r = 1101 \in \{0, 1\}^*$, will automaton $M$ accept it? Write the language $L(M)$ and $L(r)$.
+    \item Why is concluding $r = 1101 \in 1^*(0 + 1) = 1^*0 + 1^*1$ incorrect?
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Example 2.9 (p. 134)}
+Consider the finite automaton below. Is its regular expression $r = b^*(a + b)$? What is the transition function $\delta$?
+\begin{center}
+\begin{tikzpicture}
+    \node[state, initial] (q0) {$q_0$};
+    \node[state, accepting, right of=q0] (q1) {$q_1$};
+    \draw (q0) edge[loop above] node{$b$} (q0)
+          (q0) edge node[above]{$a, b$} (q1);
+\end{tikzpicture}
+\end{center}
+
+\paragraph{answer}
+
+\subsubsection*{Problem 2.3 (p. 134--135)}
+\begin{enumerate}[label=\Roman*)]
+    \item Let $\Sigma = \{a, b\}$. Which of the strings
+    \begin{enumerate}
+        \item $a^3b$,
+        \item $aba^2b$,
+        \item $a^4b^2ab^3a$,
+        \item $a^4ba^4$,
+        \item $ab^4a^9b$,
+    \end{enumerate}
+    are accepted by the following finite automaton?
+    \begin{center}
+    \begin{tikzpicture}
+        \node[state, initial] (q0) {$q_0$};
+        \node[state, accepting, right of=q0] (q1) {$q_1$};
+        \node[state, right of=q1] (q2) {$q_2$};
+        \draw (q0) edge[loop above] node{$a$} (q0)
+              (q0) edge[bend left] node[above]{$b$} (q1)
+              (q1) edge[bend left] node[below]{$a$} (q0)
+              (q1) edge[bend right] node[below]{$b$} (q2)
+              (q2) edge[bend right] node[above]{$a$} (q1)
+              (q2) edge[loop above] node{$b$} (q2);
+    \end{tikzpicture}
+    \end{center}
+    \item Do Exercises on page $4.2x$, for $x = 4, 5, 6$ of REF. 1.
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Problem 2.4 \& Problem 2.5 (p. 140)}
+\begin{enumerate}[label=(\Roman*)]
+    \item Consider the set of strings on $\Sigma = \{a, b\}$ in which every $aa$ is followed immediately by $b$. For example $aab, aaba, aabaabbaab$ are in the language, but $aaab$ and $aabaa$ are not. Construct an accepting NFA.
+    \item Give a regular expression for the following finite automaton:
+    \begin{center}
+    \begin{tikzpicture}
+        \node[state, initial] (q0) {$q_0$};
+        \node[state, accepting, right of=q0] (q1) {$q_1$};
+        \node[state, right of=q1] (q2) {$q_2$};
+        \draw (q0) edge[loop above] node{$a$} (q0)
+              (q0) edge[bend left] node[above]{$b$} (q1)
+              (q1) edge[bend left] node[below]{$a$} (q0)
+              (q1) edge[bend right] node[below]{$b$} (q2)
+              (q2) edge[bend right] node[above]{$a$} (q1)
+              (q2) edge[loop above] node{$b$} (q2);
+    \end{tikzpicture}
+    \end{center}
+\end{enumerate}
+\textbf{Problem 2.5:} Do Exercise on page $4.3y$, for $y = 1, 2, 3$ of REF. 1.
+
+\paragraph{answer}
+
+\subsubsection*{Example 2.11 (p. 142--144)}
+Given the DFA $M = (Q, \Sigma, q_0, \delta, F)$ with $F = \{q_1\}$ shown below:
+\begin{center}
+\begin{tikzpicture}
+    \node[state, initial] (q0) {$q_0$};
+    \node[state, accepting, right of=q0] (q1) {$q_1$};
+    \draw (q0) edge[loop above] node{$b$} (q0)
+          (q0) edge[bend left] node[above]{$a$} (q1)
+          (q1) edge[loop above] node{$b$} (q1)
+          (q1) edge[bend left] node[below]{$a$} (q0);
+\end{tikzpicture}
+\end{center}
+\begin{enumerate}[label=\roman*/]
+    \item Determine the transition $\delta$.
+    \item Check $M$ recognizes the set $A$ of strings which contain an odd number of $a$, that is $L(M) = A$.
+    \item Determine a new machine $M_B$ that accepts the set $B$ of strings which contain an even number of $a$, that is $B = L(M_B)$.
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Example 2.12 \& Problem 2.6 (p. 144--145)}
+Set alphabet $\Sigma = \{0, 1\}$.
+\begin{enumerate}
+    \item Give a DFA that accepts all words that contain a number of $0$ multiple of 3.
+    \item Give an execution of this automaton on word $w = 1101010$.
+    \item Any other way to define DFA?
+\end{enumerate}
+\textbf{Problem 2.6:} Do Exercise on page $4.37$, REF. 1.
+
+\paragraph{answer}
+
+\subsubsection*{Example 2.13 (p. 148--150)}
+Construct a DFA with 3 states $Q = \{q_0, q_1, q_2\}$ and alphabet $\Sigma = \{a, b\}$ such that it recognizes the language $L$ containing the sub-string $ab$.
+
+\paragraph{answer}
+
+\subsubsection*{Practice 2.6 (p. 151--152)}
+Determine a DFA that recognizes the language over the alphabet $\{a, b\}$ with an even number of $a$ and an even number of $b$.
+
+\paragraph{answer}
+
+\subsubsection*{Example 2.14 (p. 154--155)}
+Construct an NFA that recognizes the given language $L(r)$ over $\Sigma = \{a, b\}$ where $r = (a + bb)^*(ba^* + \varepsilon)$.
+
+\paragraph{answer}
+
+\subsubsection*{Problem 2.7 (p. 155)}
+Consider the set of strings $\Sigma^*$ on $\Sigma = \{a, b, c\}$. Construct DFAs (automata) that recognize the languages represented by the following regular expressions:
+\[
+E_1 = a^* + b^*a, \qquad E_2 = b^* + a^*aba^*, \qquad E_3 = aab + cab^*ac.
+\]
+
+\paragraph{answer}
+
+\subsubsection*{Practice 2.7 (p. 165--167)}
+\begin{enumerate}[label=(\Roman*)]
+    \item Remake Example 2.15: Verify that the DFA and NFA below are equivalent and both accept $L = \{(10)^n : n \ge 0\}$.
+    \begin{center}
+    \begin{tikzpicture}[node distance=1.8cm]
+        % DFA
+        \node[state, initial, accepting] (d0) {$q_0$};
+        \node[state, right of=d0] (d1) {$q_1$};
+        \node[state, right of=d1] (d2) {$q_2$};
+        \node[above=1.1cm of d1] {\textbf{DFA}};
+        \draw (d0) edge[bend left=25] node[above]{$1$} (d1)
+              (d0) edge[bend right=50] node[below]{$0$} (d2)
+              (d1) edge[bend left=25] node[below]{$0$} (d0)
+              (d1) edge node[above]{$1$} (d2)
+              (d2) edge[loop above] node{$0, 1$} (d2);
+        % NFA
+        \node[state, initial, accepting, right=1.8cm of d2] (n0) {$q_0$};
+        \node[state, right of=n0] (n1) {$q_1$};
+        \node[state, right of=n1] (n2) {$q_2$};
+        \node[above=1.1cm of n1] {\textbf{NFA}};
+        \draw (n0) edge[bend left=25] node[above]{$1$} (n1)
+              (n0) edge[bend right=50] node[below]{$\lambda$} (n2)
+              (n1) edge[bend left=25] node[below]{$0$} (n0)
+              (n1) edge node[above]{$0, 1$} (n2);
+    \end{tikzpicture}
+    \end{center}
+    \item Use Algorithm 2.1 to transform the NFA in the figure below to a DFA $M_D$ (note that $q_1$ is both initial and final node).
+    \begin{center}
+    \begin{tikzpicture}
+        \node[state, initial, accepting] (q1) {$q_1$};
+        \node[state, initial, below of=q1] (q0) {$q_0$};
+        \node[state, accepting, right of=q1] (q2) {$q_2$};
+        \draw (q0) edge node[right]{$0$} (q1)
+              (q1) edge node[above]{$1$} (q2)
+              (q2) edge[loop right] node{$0, 1$} (q2);
+    \end{tikzpicture}
+    \end{center}
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Practice 2.8 (p. 168--169)}
+\begin{enumerate}[label=\Alph*/]
+    \item Use Algorithm 2.1 to transform the NFA below to a DFA $M_D$:
+    \begin{center}
+    \begin{tikzpicture}
+        \node[state, initial] (q0) {$q_0$};
+        \node[state, accepting, right of=q0] (q1) {$q_1$};
+        \node[state, right of=q1] (q2) {$q_2$};
+        \draw (q0) edge node[above]{$a$} (q1)
+              (q1) edge[loop below] node{$a$} (q1)
+              (q1) edge node[above]{$\lambda$} (q2)
+              (q2) edge[bend right=40] node[above]{$b$} (q0);
+    \end{tikzpicture}
+    \end{center}
+    \item Let $\Sigma = \{a, b, c\}$. Determine the DFA which corresponds to the following NFA:
+    \begin{center}
+    \begin{tikzpicture}
+        \node[state, initial] (0) {$0$};
+        \node[state, right of=0] (1) {$1$};
+        \node[state, accepting, right of=1] (2) {$2$};
+        \node[state, below of=1] (3) {$3$};
+        \draw (0) edge[loop above] node{$b$} (0)
+              (0) edge node[above]{$a$} (1)
+              (0) edge[bend right=15] node[below left]{$b$} (3)
+              (1) edge node[above]{$c$} (2)
+              (3) edge[loop below] node{$b$} (3)
+              (3) edge[bend right=15] node[below right]{$a$} (2);
+    \end{tikzpicture}
+    \end{center}
+    \item Do Exercises on page $4.4x$, $x = 6, 7, 8$ in REF. 1.
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Practice 2.9 (p. 183--184)}
+Check that the regular expression $R$ from the two-state complete GTG shown below is
+\[
+R = r_1^* r_2 (r_3 r_1^* r_2 + r_4)^*.
+\]
+\begin{center}
+\begin{tikzpicture}[node distance=3.2cm]
+    \node[state, initial] (qi) {$q_i$};
+    \node[state, accepting, right of=qi] (qj) {$q_j$};
+    \draw (qi) edge[loop above] node{$r_1$} (qi)
+          (qi) edge[bend right] node[below]{$r_2$} (qj)
+          (qj) edge[bend right] node[above]{$r_3$} (qi)
+          (qj) edge[loop above] node{$r_4$} (qj);
+\end{tikzpicture}
+\end{center}
+
+\paragraph{answer}
+
+\subsubsection*{Practice 2.10 (p. 191)}
+Find a regular expression corresponding to the given finite automaton $M$:
+\begin{center}
+\begin{tikzpicture}
+    \node[state, initial] (0) {$0$};
+    \node[state, accepting, right of=0] (1) {$1$};
+    \node[state, below of=0] (3) {$3$};
+    \node[state, below of=1] (2) {$2$};
+    \draw (0) edge[loop above] node{$a$} (0)
+          (0) edge node[above]{$b$} (1)
+          (1) edge node[right]{$b$} (2)
+          (2) edge[loop right] node{$b$} (2)
+          (2) edge node[below]{$a$} (3)
+          (3) edge node[left]{$a, b$} (0)
+          (3) edge node[above left]{$a$} (1);
+\end{tikzpicture}
+\end{center}
+
+\paragraph{answer}
+
+\subsubsection*{Reviewed Problems (p. 192--194)}
+\begin{enumerate}
+    \item Consider the language $L$ determined by the automaton $M$ on $\Sigma = \{a, b\}$ (same graph as Practice 2.10 above):
+    \begin{enumerate}[label=\alph*/]
+        \item Choose a better conclusion between statements:
+        \begin{enumerate}[label=\roman*)]
+            \item This automaton is \textbf{not} a DFA since the number of states is not finite.
+            \item This automaton is a NFA since it is not deterministic.
+        \end{enumerate}
+        \item Is this automaton an NFA or DFA? Why?
+        \item Which of the following strings is valid (accepted): $aabb$, $aababbab$, or $aabba$?
+        \item Which string is not valid: $ababab$, $aabbbaabbab$, or $aabbbbaaa$?
+        \item Which regular expression $Z$ corresponds to the considering finite automaton:
+        \begin{enumerate}[label=(\roman*)]
+            \item $X = a^*b$; $Y = X(a + bb^*a)$; $Z = X(Y(a + b)X)^*$
+            \item $X = a^*b + a^*b(a + bb^*a)a$; $Y = (a + bb^*a)$; $Z = X(Y(a + b)X)^* + XY((a + b)XY)^*$
+        \end{enumerate}
+        \item When using determinisation algorithm [ALGORITHM 1] to convert NFA into DFA, how many states are there in the new DFA? (6, 7, 10, or None of the others.)
+        \item How many states are there in the minimized/optimized DFA (which is equivalent to the above NFA)? (6, 7, 10, or None of the others.)
+    \end{enumerate}
+
+    \item Find the correct statement:
+    \begin{enumerate}[label=\alph*)]
+        \item When occuring an event from a state, the NFA does not determine the next state.
+        \item NFA has not finite number of states but DFA has a finite number of states.
+        \item The number of states is always reduced when determinisation from NFA to DFA.
+        \item NFA does not determine surely the next state in order to simplify the graph.
+    \end{enumerate}
+
+    \item Do the following automaton $M$ and regular expression $E = ((aa)^* + bb^*a(aa)^*b(ab)^*)^*$ present the same language $L$? If not, give a counter-example.
+    \begin{center}
+    \begin{tikzpicture}[node distance=2.6cm]
+        \node[state, initial] (q0) {$q_0$};
+        \node[state, below left of=q0] (q1) {$q_1$};
+        \node[state, below right of=q0] (q2) {$q_2$};
+        \draw (q0) edge[bend left=18] node[below right, pos=0.42]{$a$} (q1)
+              (q1) edge[bend left=30] node[above left]{$a$} (q0)
+              (q0) edge node[above right]{$b$} (q2)
+              (q1) edge[bend left=20] node[above]{$b$} (q2)
+              (q2) edge[bend left=20] node[below]{$a$} (q1)
+              (q2) edge[loop below] node{$b$} (q2);
+    \end{tikzpicture}
+    \end{center}
+    Your choice:
+    \begin{enumerate}[label=(\alph*)]
+        \item They are equivalent.
+        \item They are not equivalent. The counter-example is $\dots$
+    \end{enumerate}
+
+    \item Are two regular expressions $E_1 = (a + b)^*$ and $E_2 = (aa + ab + ba + bb)^*$ equivalent? If not, give a counter-example.
+    Your choice:
+    \begin{enumerate}[label=(\alph*)]
+        \item They present the same language.
+        \item $E_1 \subseteq E_2$.
+        \item They are not equivalent, the counter-example is $\dots$
+    \end{enumerate}
+
+    \item Let's consider $\Sigma = \{a, b, c\}$ and language $L = \{a, aab, bbc, ba\}$. Which string does \textbf{not} belong to $L^4$?
+    \begin{enumerate}[label=\roman*)]
+        \item $aababbc$
+        \item $baaaaab$
+        \item $abaaabba$
+        \item $abbcaab$
+    \end{enumerate}
+\end{enumerate}
+
+\paragraph{answer}
+
+
+% ==============================================================================
+\subsection{Slide Chapter 4: Automata (dm2\_Ch4\_automata)}
+% ==============================================================================
+
+\subsubsection*{Example (Slide 4.12)}
+\begin{enumerate}
+    \item Let $\Sigma = \{a, b, c\}$, $L_1 = \{ab, aa, b\}$, $L_2 = \{b, ca, bac\}$. Compute:
+    \begin{enumerate}[label=\alph*)]
+        \item $L_1 \cup L_2$
+        \item $L_1 \cap L_2$
+        \item $L_1 \setminus L_2$
+        \item $L_1 L_2$
+        \item $L_2 L_1$
+    \end{enumerate}
+    \item Let $\Sigma = \{a, b, c\}$ and $L = \{ab, aa, b, ca, bac\}$. Find $L^2$.
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.13)}
+Let $\Sigma = \{a, b, c\}$. Give at least 5 strings for each of the following languages:
+\begin{enumerate}
+    \item all strings with exactly one '$a$'.
+    \item all strings of even length.
+    \item all strings which the number of appearances of '$b$' is divisible by 3.
+    \item all strings ending with '$a$'.
+    \item all non-empty strings not ending with '$a$'.
+    \item all strings with at least one '$a$'.
+    \item all strings with at most one '$a$'.
+    \item all strings without any '$a$'.
+    \item all strings including at least one '$a$' and whose the first appearance of '$a$' is not followed by '$c$'.
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.14)}
+Let $\Sigma = \{a, b, c\}$ and $L = \{ab, aa, b, ca, bac\}$. Which of the following strings are in $L^*$?
+\begin{enumerate}[label=S\arabic*:]
+    \item $aaa = a^3$
+    \item $abaabaaabaa = aba^2ba^3ba^2$
+    \item $bbb$
+    \item $aab$
+    \item $cc$
+    \item $aaaabaaaa = a^4ba^4$
+    \item $cabbbbaaaaaaaaab = cab^4a^9b$
+    \item $baaaaabaaaab = ba^5ba^4b$
+    \item $baaaaabaac = ba^5ba^2c$
+    \item $baca$
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.18)}
+Let $\Sigma = \{a, b, c\}$. Give at least 3 words for each language represented by the following regular expressions:
+\begin{enumerate}
+    \item $E_1 = a^* + b^*$,
+    \item $E_2 = a^*b + b^*a$,
+    \item $E_3 = b(ca + ac)(aa)^* + a^*(a + b)$,
+    \item $E_4 = (a^*b + b^*a)^*$.
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.19)}
+Let $\Sigma = \{a, b, c\}$. Determine regular expression presenting for each of the following languages:
+\begin{enumerate}
+    \item all strings with exactly one '$a$'.
+    \item all strings of even length.
+    \item all strings which the number of appearances of '$b$' is divisible by 3.
+    \item all strings ending with '$a$'.
+    \item all non-empty strings not ending with '$a$'.
+    \item all strings with at least one '$a$'.
+    \item all strings with at most one '$a$'.
+    \item all strings without any '$a$'.
+    \item all strings including at least one '$a$' and whose the first appearance of '$a$' is not followed by a '$c$'.
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.20)}
+Let $\Sigma = \{a, b, c\}$ and $L = \{ab, aa, b, ca, bac\}$.
+\begin{enumerate}
+    \item Which languages represented by the following regular expressions are in $L^*$?
+    \begin{enumerate}[label=\arabic*.]
+        \item $E_1 = a^* + ba$,
+        \item $E_2 = b^* + a^*aba^*$,
+        \item $E_3 = aab + cab^*ac$,
+        \item $E_4 = b(ca + ac)(aa)^* + a^*(a + b)$,
+        \item $E_5 = (a^4ba^3)^{2*}c$,
+        \item $E_6 = b^+ac$ ($b^+ = bb^*$),
+        \item $E_7 = (b + c)ab + ba(c + ab)^*$,
+        \item $E_8 = (b + c)^*ab + a(c + a)^*$.
+    \end{enumerate}
+    \item Define a (simple) regular expression representing the language $L^*$.
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.21)}
+Simplify each of the following regular expressions:
+\begin{enumerate}
+    \item $E_1 = b + ab^* + aa^*b + aa^*ab^*$,
+    \item $E_2 = a^*(b + ab^*)$,
+    \item $E_3 = \varepsilon + ab + abab(ab)^*$,
+    \item $E_4 = (ba)^* + a(ba)^* + (ba)^*b + a(ba)^*b$,
+    \item $E_5 = aa(b^* + a) + a(ab^* + aa)$,
+    \item $E_6 = (a^*(ba)^*)^*(b + \varepsilon)$,
+    \item $E_7 = a(a + b)^* + aa(a + b)^* + aaa(a + b)^*$.
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.23)}
+Let $\Sigma = \{a, b\}$. Which of the strings
+\begin{enumerate}
+    \item $a^3b$,
+    \item $aba^2b$,
+    \item $a^4b^2ab^3a$,
+    \item $a^4ba^4$,
+    \item $ab^4a^9b$,
+    \item $ba^5ba^4b$,
+    \item $ba^5b^2$,
+    \item $bab^2a$,
+\end{enumerate}
+are accepted by the following finite automaton?
+\begin{center}
+\begin{tikzpicture}
+    \node[state, initial] (q0) {$q_0$};
+    \node[state, accepting, right of=q0] (q1) {$q_1$};
+    \node[state, right of=q1] (q2) {$q_2$};
+    \draw (q0) edge[loop above] node{$a$} (q0)
+          (q0) edge[bend left] node[above]{$b$} (q1)
+          (q1) edge[bend left] node[below]{$a$} (q0)
+          (q1) edge[bend right] node[below]{$b$} (q2)
+          (q2) edge[bend right] node[above]{$a$} (q1)
+          (q2) edge[loop above] node{$b$} (q2);
+\end{tikzpicture}
+\end{center}
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.24)}
+Let $\Sigma = \{a, b, c\}$. Propose FA presenting each of the following languages:
+\begin{enumerate}
+    \item all strings with exactly one '$a$'.
+    \item all strings of even length.
+    \item all strings which the number of appearances of '$b$' is divisible by 3.
+    \item all strings ending with '$a$'.
+    \item all non-empty strings not ending with '$a$'.
+    \item all strings with at least one '$a$'.
+    \item all strings with at most one '$a$'.
+    \item all strings without any '$a$'.
+    \item all strings including at least one '$a$' and whose the first appearance of '$a$' is not followed by a '$c$'.
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.25)}
+Give regular expression for the following finite automata:
+\begin{center}
+\begin{tikzpicture}[node distance=2cm]
+    % FA 1 (top left)
+    \node[state, initial] (1q0) {$q_0$};
+    \node[state, accepting, right of=1q0] (1q1) {$q_1$};
+    \draw (1q0) edge[loop above] node{$b$} (1q0)
+          (1q0) edge node[above]{$a$} (1q1);
+
+    % FA 2 (top right)
+    \node[state, initial, right=2.5cm of 1q1] (2q0) {$q_0$};
+    \node[state, accepting, right of=2q0] (2q1) {$q_1$};
+    \draw (2q0) edge[loop above] node{$b$} (2q0)
+          (2q0) edge node[above]{$a$} (2q1)
+          (2q1) edge[loop above] node{$a, b$} (2q1);
+
+    % FA 3 (bottom left)
+    \node[state, initial, below=2cm of 1q0] (3q0) {$q_0$};
+    \node[state, accepting, right of=3q0] (3q1) {$q_1$};
+    \node[state, accepting, below of=3q1] (3q2) {$q_2$};
+    \draw (3q0) edge[loop above] node{$a$} (3q0)
+          (3q0) edge node[above]{$b$} (3q1)
+          (3q1) edge node[right]{$a$} (3q2)
+          (3q2) edge[bend left] node[below left]{$b$} (3q0);
+
+    % FA 4 (bottom right)
+    \node[state, initial, right=2.5cm of 3q1] (4q0) {$q_0$};
+    \node[state, right of=4q0] (4q1) {$q_1$};
+    \node[state, accepting, below of=4q1] (4q2) {$q_2$};
+    \draw (4q0) edge node[above]{$a$} (4q1)
+          (4q0) edge[bend left=15] node[above right]{$b$} (4q2)
+          (4q1) edge[loop above] node{$b$} (4q1)
+          (4q1) edge node[right]{$a, b$} (4q2)
+          (4q2) edge[bend left=35] node[below left]{$a$} (4q0);
+\end{tikzpicture}
+\end{center}
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.26)}
+Give regular expression for the following finite automata:
+\begin{center}
+\begin{tikzpicture}[node distance=2.5cm]
+    % FA 1
+    \node[state, initial] (1q0) {$q_0$};
+    \node[state, accepting, right of=1q0] (1q1) {$q_1$};
+    \node[state, right of=1q1] (1q2) {$q_2$};
+    \draw (1q0) edge[loop above] node{$a$} (1q0)
+          (1q0) edge[bend left] node[above]{$b$} (1q1)
+          (1q1) edge[bend left] node[below]{$a$} (1q0)
+          (1q1) edge[bend right] node[below]{$b$} (1q2)
+          (1q2) edge[bend right] node[above]{$a$} (1q1)
+          (1q2) edge[loop above] node{$b$} (1q2);
+
+    % FA 2
+    \node[state, initial, below=2.2cm of 1q0] (2q0) {$q_0$};
+    \node[state, accepting, right of=2q0] (2q1) {$q_1$};
+    \draw (2q0) edge[loop above] node{$b$} (2q0)
+          (2q0) edge[bend left] node[above]{$a, b$} (2q1)
+          (2q1) edge[loop above] node{$b$} (2q1)
+          (2q1) edge[bend left] node[below]{$a$} (2q0);
+\end{tikzpicture}
+\end{center}
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.29)}
+Consider the set of strings on $\{a, b\}$ in which every $aa$ is followed immediately by $b$. For example $aab, aaba, aabaabbaab$ are in the language, but $aaab$ and $aabaa$ are not. Construct an accepting NFA.
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.30)}
+Let $\Sigma = \{a, b, c\}$. Propose NFA presenting each of the following languages:
+\begin{enumerate}
+    \item all strings with exactly one '$a$'.
+    \item all strings of even number of appearances of '$b$'.
+    \item all strings which the number of appearances of '$b$' is divisible by 3.
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.31)}
+Let $\Sigma = \{a, b, c\}$. Construct an accepting finite automata for languages represented by the following regular expressions:
+\begin{itemize}
+    \item $E_1 = a^*c + b^*a$,
+    \item $E_2 = b^*ab + a^*aba^*$,
+    \item $E_3 = aab + cab^*ac$,
+    \item $E_4 = b(ca + ac)(aa)^* + a^*(a + b)$,
+    \item $E_5 = (ab)^{2*}c + bac$,
+    \item $E_6 = bb^*ac + b^*a$,
+    \item $E_7 = (b + c)ab + ba(c + ab)^*$,
+    \item $E_8 = (b + c)^*ba + a(c + a)^*$,
+    \item $E_9 = [a(b + c)^* + bc^*]^*$,
+    \item $E_{10} = b^*ac + bb^*a$.
+\end{itemize}
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.32)}
+Let $\Sigma = \{a, b\}$. Give 3 valid strings \& 5 invalid strings in language $L^2$, with $L$ represented by the following finite automaton:
+\begin{center}
+\begin{tikzpicture}[node distance=2.5cm]
+    \node[state, initial] (A) {$A$};
+    \node[state, right of=A] (B) {$B$};
+    \node[state, accepting, below of=A] (D) {$D$};
+    \node[state, accepting, below of=B] (C) {$C$};
+    \draw (A) edge[loop above] node{$a$} (A)
+          (A) edge node[above]{$\varepsilon$} (B)
+          (B) edge node[right]{$b$} (C)
+          (B) edge[bend left=20] node[below right]{$b$} (D)
+          (C) edge[loop right] node{$b$} (C)
+          (C) edge node[below]{$a$} (D)
+          (D) edge[bend left=20] node[above left]{$a$} (B)
+          (D) edge node[left]{$b$} (A);
+\end{tikzpicture}
+\end{center}
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.33)}
+Let $\Sigma = \{a, b\}$. Give 3 valid strings \& 5 invalid strings in language $L^2$, with $L$ represented by the following finite automaton:
+\begin{center}
+\begin{tikzpicture}[node distance=2.5cm]
+    \node[state, initial] (A) {$A$};
+    \node[state, right of=A] (B) {$B$};
+    \node[state, accepting, below of=A] (D) {$D$};
+    \node[state, accepting, below of=B] (C) {$C$};
+    \draw (A) edge[loop above] node{$a$} (A)
+          (A) edge node[above]{$a, \varepsilon$} (B)
+          (B) edge node[right]{$b$} (C)
+          (B) edge[bend left=20] node[below right]{$a$} (D)
+          (C) edge[loop right] node{$b$} (C)
+          (C) edge node[below]{$a$} (D)
+          (D) edge[bend left=20] node[above left]{$a$} (B)
+          (D) edge node[left]{$b$} (A);
+\end{tikzpicture}
+\end{center}
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.37)}
+\begin{enumerate}
+    \item Let $\Sigma = \{0, 1\}$.
+    \begin{itemize}
+        \item Give a DFA that accepts all words that contain a number of $0$ multiple of 3.
+        \item Give an execution of this automaton on $1101010$.
+    \end{itemize}
+    \item Let $\Sigma = \{a, b\}$.
+    \begin{itemize}
+        \item Give a DFA that accepts all strings containing 2 characters $a$.
+        \item Give an execution of this automaton on $aabb$, $ababb$ and $bbaa$.
+    \end{itemize}
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.40)}
+Let $\Sigma = \{a, b, c\}$. Propose DFA presenting each of the following languages:
+\begin{enumerate}
+    \item all strings which the number of appearances of '$aa$' and the one of '$b$' are the same.
+    \item all strings which the number of appearances of '$a$' is equal to the one of '$b$' plus the one of '$c$'.
+    \item all strings including at least one '$a$' and whose the first appearance of '$a$' is not followed by a '$c$'.
+    \item all strings which the difference between number of appearances of '$a$' and the one of '$c$' is less than 1.
+    \item all strings which there is at least '$b$' or '$cb$' after '$a$' or '$aa$'.
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Example (Slide 4.41)}
+Let $\Sigma = \{a, b, c\}$. Construct DFAs that recognize the languages represented by the following regular expressions:
+\begin{itemize}
+    \item $E_1 = a^* + b^*a$,
+    \item $E_2 = b^* + a^*aba^*$,
+    \item $E_3 = aab + cab^*ac$,
+    \item $E_4 = bb^*ac + b^*a$,
+    \item $E_5 = b^*ac + bb^*a$.
+\end{itemize}
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.44)}
+Let $\Sigma = \{a, b, c\}$. Determine DFAs which correspond to the following NFAs:
+\begin{center}
+\begin{tikzpicture}[node distance=2cm]
+    % NFA 1 (top left)
+    \node[state, initial] (1n0) {$0$};
+    \node[state, accepting, right of=1n0] (1n1) {$1$};
+    \draw (1n0) edge[loop above] node{$b, c$} (1n0)
+          (1n0) edge[bend left] node[above]{$a, \varepsilon$} (1n1)
+          (1n1) edge[loop above] node{$b, c$} (1n1)
+          (1n1) edge[bend left] node[below]{$a$} (1n0);
+
+    % NFA 2 (top right)
+    \node[state, initial, accepting, right=2cm of 1n1] (2n0) {$0$};
+    \node[state, right of=2n0] (2n1) {$1$};
+    \node[state, accepting, right of=2n1] (2n2) {$2$};
+    \draw (2n0) edge node[above]{$a$} (2n1)
+          (2n1) edge node[above]{$b$} (2n2)
+          (2n2) edge[bend left=35] node[below]{$c, \varepsilon$} (2n0);
+
+    % NFA 3 (bottom left)
+    \node[state, initial, below=2.4cm of 1n0] (3n0) {$0$};
+    \node[state, right=1.8cm of 3n0] (3n1) {$1$};
+    \node[state, accepting, below=1.8cm of 3n1] (3n2) {$2$};
+    \draw (3n0) edge[loop above] node{$a$} (3n0)
+          (3n0) edge node[above]{$b$} (3n1)
+          (3n0) edge[bend left=15] node[above right]{$\varepsilon$} (3n2)
+          (3n1) edge[loop above] node{$b$} (3n1)
+          (3n1) edge node[right]{$a, b$} (3n2)
+          (3n2) edge[bend left=30] node[below left]{$a$} (3n0);
+
+    % NFA 4 (bottom right)
+    \node[state, initial, below=2.4cm of 2n0] (4n0) {$0$};
+    \node[state, right=1.8cm of 4n0] (4n1) {$1$};
+    \node[state, accepting, below=1.8cm of 4n1] (4n2) {$2$};
+    \draw (4n0) edge[loop above] node{$a$} (4n0)
+          (4n0) edge node[above]{$b, \varepsilon$} (4n1)
+          (4n1) edge[loop above] node{$b, c$} (4n1)
+          (4n1) edge node[right]{$\varepsilon$} (4n2)
+          (4n2) edge[bend left=30] node[below left]{$\varepsilon$} (4n0);
+\end{tikzpicture}
+\end{center}
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.45)}
+Let $\Sigma = \{a, b, c\}$. Determine the DFA which corresponds to the following NFA:
+\begin{center}
+\begin{tikzpicture}[node distance=2cm]
+    \node[state, initial] (0) {$0$};
+    \node[state, right of=0] (1) {$1$};
+    \node[state, accepting, right of=1] (2) {$2$};
+    \node[state, below of=1] (3) {$3$};
+    \draw (0) edge[loop above] node{$b$} (0)
+          (0) edge node[above]{$a$} (1)
+          (0) edge[bend right=15] node[below left]{$b$} (3)
+          (1) edge node[above]{$c$} (2)
+          (3) edge[loop below] node{$b$} (3)
+          (3) edge[bend right=15] node[below right]{$a$} (2);
+\end{tikzpicture}
+\end{center}
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.46)}
+Let $\Sigma = \{a, b, c\}$. Determine the DFA which corresponds to the following NFA:
+\begin{center}
+\begin{tikzpicture}[node distance=2.5cm]
+    \node[state, initial] (0) {$0$};
+    \node[state, right of=0] (1) {$1$};
+    \node[state, accepting, right of=1] (2) {$2$};
+    \node[state, accepting, below of=0] (3) {$3$};
+    \draw (0) edge[loop above] node{$b$} (0)
+          (0) edge node[above]{$a$} (1)
+          (0) edge node[left]{$b$} (3)
+          (1) edge node[above]{$c$} (2)
+          (2) edge[bend right=35] node[above]{$b, c$} (0)
+          (3) edge[loop below] node{$a, c$} (3)
+          (3) edge node[above left]{$c$} (1)
+          (3) edge[bend right=25] node[below right]{$a$} (2);
+\end{tikzpicture}
+\end{center}
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.47)}
+Let $\Sigma = \{a, b, c\}$. Determine finite automata, not necessarily deterministic, recognizing the following languages:
+\begin{itemize}
+    \item $L_1 = \{a, ab, ca, cab, acc\}$,
+    \item $L_2 = \{\text{set of words of even number of } a\}$,
+    \item $L_3 = \{\text{set of words containing } ab \text{ and ending with } b\}$.
+\end{itemize}
+Then, determine the corresponding complete DFAs.
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.48)}
+Let $\Sigma = \{a, b, c\}$. Construct DFAs for languages represented by the following expressions:
+\begin{itemize}
+    \item $E_1 = a^* + b^*a$,
+    \item $E_2 = b^* + a^*aba^*$,
+    \item $E_3 = (aab + ab^*)^*$,
+    \item $E_4 = b(ca + ac)(aa)^* + a^*(a + b)$,
+    \item $E_5 = ba^*b + baa + baba$,
+    \item $E_6 = (ba^*b + baa + baaba)^*$,
+    \item $E_7 = ba^*b + baa + aba(a + b)^*$,
+    \item $E_9 = [a(b + c)^* + bc^*]^*$,
+    \item $E_{10} = bb^*ac + ba^*b$,
+    \item $E_{11} = bb^*ac + b^*a$,
+    \item $E_{12} = (b + c)ab + ba(c + ab)^*$,
+    \item $E_{13} = (b + c)^*ba + a(c + a)^*$.
+\end{itemize}
+
+\paragraph{answer}
+
+\subsubsection*{Example (Slide 4.49)}
+Determine a DFA that recognizes the language over the alphabet $\{a, b\}$ with an even number of $a$ and an even number of $b$.
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.55)}
+Let $\Sigma = \{a, b\}$. Determine the minimal DFA which corresponds to the following DFA:
+\begin{center}
+\begin{tikzpicture}[node distance=2.5cm]
+    \node[state, initial] (0) {$0$};
+    \node[state, accepting, right of=0] (1) {$1$};
+    \node[state, right of=1] (8) {$8$};
+    \node[state, below of=0] (2) {$2$};
+    \node[state, right of=2] (3) {$3$};
+    \node[state, right of=3] (4) {$4$};
+    \node[state, below of=2] (5) {$5$};
+    \node[state, accepting, right of=5] (6) {$6$};
+    \node[state, right of=6] (7) {$7$};
+    \draw (0) edge node[above]{$b$} (1)
+          (0) edge[bend left=20] node[right]{$a$} (2)
+          (2) edge[bend left=20] node[left]{$a$} (0)
+          (2) edge node[above]{$b$} (3)
+          (1) edge[bend left=20] node[above]{$b$} (8)
+          (1) edge node[right]{$a$} (3)
+          (8) edge[bend left=20] node[below]{$b$} (1)
+          (8) edge[bend left=20] node[right]{$a$} (4)
+          (4) edge[bend left=20] node[left]{$a$} (8)
+          (4) edge[bend left=20] node[below]{$b$} (3)
+          (3) edge[bend left=20] node[above]{$b$} (4)
+          (3) edge node[right]{$a$} (6)
+          (5) edge node[left]{$a$} (2)
+          (5) edge[bend left=20] node[above]{$b$} (6)
+          (6) edge[bend left=20] node[below]{$b$} (5)
+          (6) edge[bend left=20] node[above]{$a$} (7)
+          (7) edge[bend left=20] node[below]{$a$} (6)
+          (7) edge node[right]{$b$} (4);
+\end{tikzpicture}
+\end{center}
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.56)}
+Determine the minimal DFA equivalent to the following NFA (Hint: Two-steps approach: ($\text{NFA} \to \text{DFA}$); $\min(\text{DFA})$):
+\begin{center}
+\begin{tikzpicture}[node distance=2.5cm]
+    \node[state, initial, accepting] (0) {$0$};
+    \node[state, right of=0] (1) {$1$};
+    \node[state, accepting, right of=1] (2) {$2$};
+    \draw (0) edge[loop above] node{$b$} (0)
+          (0) edge node[above]{$b$} (1)
+          (1) edge[loop below] node{$a$} (1)
+          (1) edge node[above]{$a$} (2)
+          (2) edge[loop below] node{$b$} (2)
+          (2) edge[bend right=35] node[above]{$a, b$} (0);
+\end{tikzpicture}
+\end{center}
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.57)}
+$\Sigma = \{a, b\}$. Determine minimal DFA recognizing the languages represented by the following regular expressions:
+\begin{enumerate}
+    \item $E_1 = (a + b)^* b (a + b)^*$
+    \item $E_2 = ((a + b)^2)^* + ((a + b)^3)^*$
+    \item $E_3 = ((a + b)^2)^+ + ((a + b)^3)^+$
+    \item $E_4 = baa^* + ab + (a + b)ab^*$.
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.58)}
+\begin{enumerate}
+    \item $\Sigma = \{a, b, c, d\}$. Determine minimal complete DFA recognizing the language consisting of all strings where all '$a$' is followed by a '$b$' and all '$c$' is followed by a '$b$'. Then, deduce the corresponding regular expressions.
+    \item $\Sigma = \{a, b\}$. Give an NFA (as simple as possible) for the language defined by the regular expression $ab^* + a(ba)^*$. Then determine the equivalent DFA.
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Exercise (Slide 4.59)}
+Let $\Sigma = \{a, b, c\}$. Determine minimal DFA recognizing the languages represented by the following regular expressions:
+\begin{enumerate}
+    \item $a^* + b^*$,
+    \item $a^*b + b^*a$,
+    \item $b(ca + ac)(aa)^* + a^*(a + b)$,
+    \item $(a^*b + b^*a)^*$,
+    \item $a^*bc + bca^*$,
+    \item $b(c + c)(aa)^* + (a + c)a^*$,
+    \item $aab + cab^*ac$,
+    \item $b(ca + ac)(a)^* + a(a + b)^*$,
+    \item $ab(b + c)ab + ba(c + b)^* + (b + c)ab(b + c)$.
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Equivalent automatons (Slide 4.60)}
+Are the two following automata equivalent?
+\begin{center}
+\begin{tikzpicture}[node distance=2.5cm]
+    % Left FA
+    \node[state, initial, accepting] (q0) {$q_0$};
+    \node[state, below left of=q0] (q1) {$q_1$};
+    \node[state, below right of=q0] (q2) {$q_2$};
+    \draw (q0) edge[bend left=18] node[below right, pos=0.42]{$a$} (q1)
+          (q1) edge[bend left=30] node[above left]{$b$} (q0)
+          (q0) edge node[above right]{$a$} (q2)
+          (q1) edge[bend left=20] node[above]{$a$} (q2)
+          (q2) edge[bend left=20] node[below]{$a$} (q1)
+          (q2) edge[loop below] node{$b$} (q2);
+
+    % Right FA
+    \node[state, initial, accepting, right=3.5cm of q0] (p0) {$p_0$};
+    \node[state, right=2cm of p0] (p3) {$p_3$};
+    \node[state, below of=p0] (p1) {$p_1$};
+    \node[state, below of=p3] (p2) {$p_2$};
+    \draw (p0) edge[bend left=20] node[right]{$b$} (p1)
+          (p1) edge[bend left=20] node[left]{$b$} (p0)
+          (p0) edge node[above right]{$a$} (p2)
+          (p1) edge node[below]{$a$} (p2)
+          (p2) edge[loop below] node{$b$} (p2)
+          (p2) edge[bend left=20] node[left]{$a$} (p3)
+          (p3) edge[bend left=20] node[right]{$a$} (p2)
+          (p3) edge node[above]{$a$} (p0);
+\end{tikzpicture}
+\end{center}
+
+\paragraph{answer}
+
+\subsubsection*{Equivalent automatons (Slide 4.61)}
+Are the two following DFAs equivalent?
+\begin{center}
+\begin{tikzpicture}[node distance=2.5cm]
+    % Left DFA
+    \node[state, initial, accepting] (q0) {$q_0$};
+    \node[state, below left of=q0] (q1) {$q_1$};
+    \node[state, below right of=q0] (q2) {$q_2$};
+    \draw (q0) edge[bend left=18] node[below right, pos=0.42]{$b$} (q1)
+          (q1) edge[bend left=30] node[above left]{$b$} (q0)
+          (q0) edge node[above right]{$a$} (q2)
+          (q1) edge[bend left=20] node[above]{$a$} (q2)
+          (q2) edge[bend left=20] node[below]{$a$} (q1)
+          (q2) edge[loop below] node{$b$} (q2);
+
+    % Right DFA
+    \node[state, initial, accepting, right=3.5cm of q0] (p0) {$p_0$};
+    \node[state, right=2cm of p0] (p3) {$p_3$};
+    \node[state, below of=p0] (p1) {$p_1$};
+    \node[state, below of=p3] (p2) {$p_2$};
+    \draw (p0) edge[bend left=20] node[right]{$b$} (p1)
+          (p1) edge[bend left=20] node[left]{$b$} (p0)
+          (p0) edge node[above right]{$a$} (p2)
+          (p1) edge node[below]{$a$} (p2)
+          (p2) edge[loop below] node{$b$} (p2)
+          (p2) edge[bend left=20] node[left]{$a$} (p3)
+          (p3) edge[bend left=20] node[right]{$a$} (p2)
+          (p3) edge node[above]{$b$} (p0);
+\end{tikzpicture}
+\end{center}
+
+\paragraph{answer}
+
+\subsubsection*{Combination of two automata (Slide 4.62)}
+Let $\Sigma = \{a, b\}$. For each pair of languages $L_a, L_b$ defined below:
+\begin{itemize}
+    \item \textbf{Set 1:} $E_a = a(a + b)^*$ and $E_b = a^*(ba)^*$
+    \item \textbf{Set 2:} $E_a = (a^*b + b^*a)^+$ and $E_b = (a + b)^*b(a + b)^*a$
+    \item \textbf{Set 3:} $E_a = ab^* + a(ba)^*$ and $E_b = baa^* + ab + (a + b)ab^*$
+\end{itemize}
+\begin{enumerate}[label=\alph*)]
+    \item Give a DFA for the languages $L_a, L_b$.
+    \item Then, determine a (minimized) DFA for each of the following languages:
+    \begin{enumerate}
+        \item $L_1 = L_a \circ L_b$
+        \item $L_2 = L_a \cap L_b$
+        \item $L_3 = L_a \cup L_b$
+        \item $L_4 = L_a \setminus L_b$
+    \end{enumerate}
+\end{enumerate}
+
+\paragraph{answer}
+
+\subsubsection*{Odd Parity Detector (Slide 4.63)}
+Describe a DFA for the Odd Parity Detector.
+
+\paragraph{answer}
+
+\subsubsection*{TCP/IP protocol (Slide 4.64)}
+Describe a DFA for a demonstration of the TCP/IP protocol.
+
+\paragraph{answer}
+
+\subsubsection*{Application (Slide 4.65)}
+Propose an automaton to describe a vehicular multi-information display system with a given number of buttons. For example, digital speedometer of Honda Lead motor with only one button can display information about: petroleum level, speed, trip, date, time, engine oil life. (Hint: we distinguish two different actions: quickly press the button; press the button and hold-down over two seconds.)
+
+\paragraph{answer}
+
+\end{document}
