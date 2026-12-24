@@ -1302,7 +1302,7 @@
           }
         }
       }
-      return { states: [...activeStates], edges };
+      return { states: [...activeStates], edges, transitions: edges };
     }
 
     // Rule 1: New initial state q_s if incoming edges to start OR multiple starts

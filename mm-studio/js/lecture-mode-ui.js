@@ -404,8 +404,8 @@
           </div>
           <div class="lt-sim-caption">${GT.formatMarkdown(
             cur.step === 0
-              ? `**Bước 0 (Khởi tạo):** Lấy $\\varepsilon\\text{-closure}(\\{${tr.fa.start}\\}) = \\{${cur.activeStates.join(', ')}\\}$.`
-              : `**Bước ${cur.step} — Đọc ký tự \`${cur.symbol}\`:** Từ \`{${cur.fromStates.join(', ') || '∅'}}\` $\\xrightarrow{\\text{move}}$ \`{${cur.movedStates.join(', ') || '∅'}}\` $\\xrightarrow{\\varepsilon\\text{-cl}}$ **\`{${cur.activeStates.join(', ') || '∅'}}\`**${cur.hasAccept ? ' *(đang chứa trạng thái chấp nhận!)*' : (cur.dead ? ' *(tất cả nhánh đã chết ∅!)*' : '')}.`
+              ? `**Bước 0 (Khởi tạo):** Bắt đầu từ trạng thái \`${tr.fa.start}\` và lan theo các cung rỗng, ta có $\\varepsilon\\text{-closure}(\\{${tr.fa.start}\\}) = \\{${cur.activeStates.join(', ')}\\}$.`
+              : `**Bước ${cur.step} — Đọc ký tự \`${cur.symbol}\`:** Từ tập đang hoạt động \`{${cur.fromStates.join(', ') || '∅'}}\`, đi theo cung \`${cur.symbol}\` thu được \`{${cur.movedStates.join(', ') || '∅'}}\`, rồi lấy bao đóng rỗng để nhận tập trạng thái mới **\`{${cur.activeStates.join(', ') || '∅'}}\`**${cur.hasAccept ? ' *(tập này đang chứa trạng thái chấp nhận)*' : (cur.dead ? ' *(tất cả các nhánh đã đi vào ngõ cụt ∅)*' : '')}.`
           )}</div>`;
 
         simPane.querySelectorAll('[data-lt-faw]').forEach(b => b.addEventListener('click', () => { stopAutoPlay(); s.word = b.dataset.ltFaw; s.stepIdx = 0; renderSimStage(); }));
@@ -528,10 +528,10 @@
           </div>
           <div class="lt-sim-caption">
             ${s.minRound === 0
-              ? `<strong>Khởi tạo cl₀:</strong> Tách sơ bộ thành <strong>2 lớp</strong>: Non-Accept = Lớp 1, Accept = Lớp 2. Bấm <strong>Vòng 1</strong> để xem các trạng thái nào có chữ ký chuyển khác nhau sẽ tự động tách lớp!`
+              ? `<strong>Khởi tạo phân hoạch cl₀:</strong> Ta chia sơ bộ các trạng thái thành <strong>2 lớp</strong> là nhóm không chấp nhận (Lớp 1) và nhóm chấp nhận (Lớp 2). Bấm <strong>Vòng 1</strong> để xem các trạng thái có chữ ký chuyển khác nhau tự động tách lớp.`
               : (s.minRound >= maxRound
-                ? `<strong>✅ Hội tụ tại Vòng ${maxRound}!</strong> Số lớp không tăng thêm (${res.stateCount} lớp cuối cùng: <code>${esc(res.classGroups.map(g => g.name).join(', '))}</code>) ⇒ Đây là Complete minDFA <strong>duy nhất</strong> theo Định lý Myhill–Nerode!`
-                : `<strong>Vòng ${s.minRound}:</strong> Tách từ ${curIter?.prevClassCount || 2} lớp sang <strong>${curIter?.nextClassCount || res.stateCount} lớp</strong> dựa trên cột chữ ký chuyển trạng thái.`)}
+                ? `<strong>✅ Đã hội tụ tại Vòng ${maxRound}:</strong> Không còn lớp nào bị tách thêm nữa (${res.stateCount} lớp cuối cùng là <code>${esc(res.classGroups.map(g => g.name).join(', '))}</code>). Đây chính là Complete minDFA <strong>duy nhất</strong> theo Định lý Myhill–Nerode.`
+                : `<strong>Vòng ${s.minRound}:</strong> Số lượng lớp tăng từ ${curIter?.prevClassCount || 2} lớp lên <strong>${curIter?.nextClassCount || res.stateCount} lớp</strong> sau khi đối chiếu cột chữ ký chuyển trạng thái.`)}
           </div>`;
 
         $('lt-md-prev')?.addEventListener('click', () => { s.minRound--; renderSimStage(); });
@@ -600,7 +600,7 @@
               ${res.ardenEquations.map(e => `<div>${esc(e)}</div>`).join('')}
             </div>
           </div>
-          <div class="lt-sim-caption"><strong>${esc(cur.title)}:</strong> ${esc(cur.description)}${cur.updates?.length ? '<br>' + cur.updates.slice(0, 3).map(u => `• <code>${esc(u)}</code>`).join('<br>') : ''}</div>`;
+          <div class="lt-sim-caption"><strong>${esc(cur.title)}:</strong> ${GT.formatInlineMarkdown(cur.description)}${cur.updates?.length ? '<br>' + cur.updates.slice(0, 3).map(u => `• <code>${esc(u)}</code>`).join('<br>') : ''}</div>`;
         $('lt-gtg-prev')?.addEventListener('click', () => { s.gtgStep--; renderSimStage(); });
         $('lt-gtg-next')?.addEventListener('click', () => { s.gtgStep++; renderSimStage(); });
         return;
@@ -837,7 +837,7 @@
             <div class="md-table-wrap">
               <table class="mm-table">
                 <thead><tr><th>Điểm cân bằng x*</th><th>Đạo hàm f'(x*)</th><th>Phân loại</th></tr></thead>
-                <tbody>${res.equilibria.map(e => `<tr class="${e.tone === 'ok' ? 'row-accept' : (e.tone === 'warn' ? 'row-warn' : '')}"><td class="mono fw-700">${DE.fmt(e.x, 3)}</td><td class="mono">${DE.fmt(e.derivative, 3)}</td><td><strong>${esc(e.status)}</strong></td></tr>`).join('') || '<tr><td colspan="3" style="color:var(--rose);font-weight:700">💀 KHÔNG CÒN CÂN BẰNG — f(x) &lt; 0 mọi nơi ⇒ Quần thể TUYỆT CHỦNG!</td></tr>'}</tbody>
+                <tbody>${res.equilibria.map(e => `<tr class="${e.tone === 'ok' ? 'row-accept' : (e.tone === 'warn' ? 'row-warn' : '')}"><td class="mono fw-700">${DE.fmt(e.x, 3)}</td><td class="mono">${DE.fmt(e.derivative, 3)}</td><td><strong>${esc(e.status)}</strong></td></tr>`).join('') || '<tr><td colspan="3" style="color:var(--rose);font-weight:700">💀 Không còn điểm cân bằng nào vì f(x) &lt; 0 trên toàn trục — quần thể suy giảm về 0 (TUYỆT CHỦNG).</td></tr>'}</tbody>
               </table>
             </div>
           </div>`;
