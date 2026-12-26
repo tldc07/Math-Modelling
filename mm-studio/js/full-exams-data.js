@@ -201,7 +201,7 @@
         '$P(t) = 100 e^{0.20t}$'
       ],
       answer: 1,
-      explanation: 'Tính tổng sai số $\\sum_{t=1}^5 |P(t) - y_t|$:\n- $100(1.21)^t$: `[121, 146.41, 177.16, 214.36, 259.37]` $\\implies$ SAE $= 4 + 3.59 + 2.84 + 5.64 + 0.63 = \\mathbf{16.70}$ (nhỏ nhất!).\n- $100 e^{0.20t} \\approx 100(1.2214)^t$: `[122.14, 149.18, 182.21, 222.55, 271.83]` $\\implies$ SAE $= 20.27$.\n- $100(1.22)^t$: SAE $= 19.04$.\n- $100 e^{0.21t}$: SAE $= 49.4$.\nVậy đáp án chuẩn (khớp Solution 4111: B) là **$P(t) = 100(1 + 0.21)^t$**!',
+      explanation: 'Tính tổng sai số $\\sum_{t=1}^5 |P(t) - y_t|$:\n- $100(1.21)^t$: `[121, 146.41, 177.16, 214.36, 259.37]` $\\implies$ SAE $= 4 + 3.59 + 2.84 + 5.64 + 0.63 = \\mathbf{16.70}$ (nhỏ nhất!).\n- $100(1.22)^t$: `[122, 148.84, 181.58, 221.53, 270.27]` $\\implies$ SAE $= \\mathbf{17.55}$.\n- $100 e^{0.20t} \\approx 100(1.2214)^t$: `[122.14, 149.18, 182.21, 222.55, 271.83]` $\\implies$ SAE $= \\mathbf{20.27}$.\n- $100 e^{0.21t}$: `[123.37, 152.20, 187.76, 231.64, 285.77]` $\\implies$ SAE $= \\mathbf{48.99}$.\nVậy đáp án chuẩn (khớp Solution 4111: B) là **$P(t) = 100(1 + 0.21)^t$**!',
       vizConfig: { mode: 'discrete-1d', subMode: 'linear', r: 1.21, b: 0, a0: 100, steps: 5 }
     },
     {
@@ -260,7 +260,7 @@
       question: 'Một người vay $\\$1000$ với lãi suất 24%/năm (ghép hàng tháng, tức 2%/tháng). Mỗi tháng trả $\\$50$. Tháng cuối cùng người này cần trả bao nhiêu để dứt nợ?',
       options: ['$\\$28.06$', '$\\$41.33$', '$\\$39.09$', 'Phương án khác'],
       answer: 2,
-      explanation: 'Phương trình dư nợ: $a_{n+1} = 1.02 a_n - 50$, $a_0 = 1000$.\nĐiểm cân bằng: $a^* = \\frac{-50}{1 - 1.02} = 2500 \\implies a_n = 2500 - 1500(1.02)^n$.\nGiải $a_n = 0 \\implies 1.02^n = 5/3 \\implies n = \\frac{\\ln(5/3)}{\\ln 1.02} \\approx 25.796$ tháng.\nSau tháng thứ 25, dư nợ còn $a_{25} = 2500 - 1500(1.02)^{25} \\approx 38.321$. Sang tháng 26 cộng thêm 2% lãi: $38.321 \\times 1.02 \\approx \\mathbf{\\$39.09}$!',
+      explanation: 'Phương trình dư nợ: $a_{n+1} = 1.02 a_n - 50$, $a_0 = 1000$.\nĐiểm cân bằng: $a^* = \\frac{-50}{1 - 1.02} = 2500 \\implies a_n = 2500 - 1500(1.02)^n$.\nGiải $a_n = 0 \\implies 1.02^n = 5/3 \\implies n = \\frac{\\ln(5/3)}{\\ln 1.02} \\approx 25.796$ tháng.\nCuối tháng thứ 25, dư nợ còn:\n$$a_{25} = 2500 - 1500(1.02)^{25} \\approx \\mathbf{39.091\\text{ USD}}.$$\n- Nếu cộng thêm $2\\%$ lãi ở tháng thứ 26, số tiền trả dứt nợ đúng theo mô hình là $39.091 \\times 1.02 \\approx \\mathbf{\\$39.87}$.\n- *Lưu ý đáp án gốc BK-LMS (Quiz 3 Q7):* Hệ thống gốc chấm **`$39.09`** (chính là dư nợ $a_{25}$ chưa nhân thêm $1.02$ ở tháng 26). Mình giữ key **C** để khớp đề Quiz gốc, nhưng nhớ kiểm tra kỹ đề thi cuối kỳ xem có tính thêm lãi kỳ cuối hay không!',
       vizConfig: { mode: 'discrete-1d', subMode: 'linear', r: 1.02, b: -50, a0: 1000, steps: 26, targetVal: 0 }
     },
     {
@@ -287,7 +287,7 @@
       question: 'Dân số hiện tại 56 triệu, tăng 3,7%/năm; mỗi người cần 65 đơn vị lương thực/năm. Hiện sản xuất 2500 triệu đơn vị/năm. Cần tăng sản lượng lương thực với tỉ lệ cố định bao nhiêu %/năm để tự cung tự cấp sau đúng 10 năm?',
       options: ['$7.67\\%$', '$6.32\\%$', '$5.53\\%$', 'Phương án khác'],
       answer: 0,
-      explanation: 'Sau 10 năm, nhu cầu lương thực là: $D_{10} = 56 \\times (1.037)^{10} \\times 65 \\approx 5233.97$ triệu đơn vị.\nCần $2500(1 + g)^{10} = 5233.97 \\implies 1 + g = (2.09359)^{1/10} \\approx 1.07668 \\implies g \\approx \\mathbf{7.67\\%}$/năm!',
+      explanation: 'Sau 10 năm, nhu cầu lương thực là: $D_{10} = 56 \\times (1.037)^{10} \\times 65 \\approx 5234.67$ triệu đơn vị.\nCần $2500(1 + g)^{10} = 5234.67 \\implies 1 + g = (2.09387)^{1/10} \\approx 1.07670 \\implies g \\approx \\mathbf{7.67\\%}$/năm!',
       vizConfig: { mode: 'discrete-1d', subMode: 'linear', r: 1.0767, b: 0, a0: 2500, steps: 10 }
     },
     {
@@ -301,7 +301,7 @@
         '$a_n = 0.18 a_{n-1}, \\, a_0 = 600$, và $n = 11$'
       ],
       answer: 0,
-      explanation: 'Giảm 18%/năm nghĩa là giữ lại 82%: $a_n = 0.82 a_{n-1} = 600 (0.82)^n$.\nGiải $600(0.82)^n < 100 \\iff n > \\frac{\\ln(1/6)}{\\ln 0.82} \\approx 9.026 \\implies \\mathbf{n = 10}$ (tại $n=9$ còn $100.53 > 100$, tại $n=10$ còn $82.44 < 100$).',
+      explanation: 'Giảm 18%/năm nghĩa là giữ lại 82%: $a_n = 0.82 a_{n-1} = 600 (0.82)^n$.\nGiải $600(0.82)^n < 100 \\iff n > \\frac{\\ln(1/6)}{\\ln 0.82} \\approx 9.029 \\implies \\mathbf{n = 10}$ (tại $n=9$ còn $100.57 > 100$, tại $n=10$ còn $82.47 < 100$).',
       vizConfig: { mode: 'discrete-1d', subMode: 'linear', r: 0.82, b: 0, a0: 600, steps: 12, targetVal: 100 }
     },
     {

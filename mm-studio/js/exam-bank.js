@@ -307,8 +307,8 @@
       question: 'Áp dụng quy trình 2 bước `NFA → DFA → minDFA` cho NFA 3 trạng thái ở Slide 4.56 ($q_0 = 0, F = \\{0, 2\\}$). DFA tối tiểu đầy đủ tương đương có bao nhiêu trạng thái?',
       inlineFA: SHARED_FA.slide456,
       options: ['3 trạng thái', '4 trạng thái', '5 trạng thái', '6 trạng thái'],
-      answer: 1,
-      explanation: 'Bước 1 (NFA → DFA đầy đủ): các tập con đạt được từ `{0}` gồm `{0}`, `{0,1}`, `{1,2}`, `{0,1,2}`, `{0,2}`, `∅` (6 trạng thái).\nBước 2 (Tối tiểu hóa): `{0,1,2}` và `{0,2}` hợp nhất, `{0}` giữ riêng, `{1,2}` và `{0,1}` phân biệt với `∅` $\\implies$ kiểm chứng ngay bảng `cl_k` bên phải cho **4 trạng thái** (tính cả trạng thái chết `∅`)!',
+      answer: 3,
+      explanation: 'Bước 1 (NFA → Complete DFA): các tập con đạt được từ `{0}` gồm `{0}`, `{0,1}`, `{1,2}`, `{0,1,2}`, `{0,2}` và trạng thái chết `∅` (**6 trạng thái**).\nBước 2 (Tối tiểu hóa bằng bảng `cl_k`):\n- `cl_0`: `{∅}` vs `{{0}, {0,1}, {1,2}, {0,1,2}, {0,2}}`.\n- `cl_1`: `{0}` tách riêng (đọc `a → ∅`).\n- `cl_2`: `{0,2}` tách riêng (đọc `a → {0}`).\n- `cl_3`: `{1,2}` tách riêng (đọc `b → {0,2}`).\n- `cl_4`: `{0,1}` tách riêng (đọc `a → {1,2}`), còn `{0,1,2}` giữ riêng (`a, b → {0,1,2}`).\nKhông thể gộp bất kỳ cặp nào (VD: chuỗi `abaa` được `{0,1,2}` nhận nhưng `{0,1}` từ chối; `aa` phân biệt `{0,2}` với `{0,1}`, `{1,2}`, `{0,1,2}`) $\\implies$ Complete minDFA có đúng **6 trạng thái** (5 trạng thái hữu ích + `∅`)!',
       vizConfig: { mode: 'min-dfa', fa: SHARED_FA.slide456 }
     },
     {
@@ -401,7 +401,7 @@
       inlineFA: SHARED_FA.rev1712,
       options: ['6 và 6', '7 và 7', '7 và 5 (trong đề gốc Câu 9 chọn D: None of the others)', '10 và 6'],
       answer: 2,
-      explanation: 'Áp dụng Subset Construction từ `{0}` với đầy đủ 9 cung của Rev 1712:\n- DFA đơn định hóa có đúng **7 trạng thái** (`{0}`, `{1}`, `{2}`, `{3}`, `{0,1}`, `{0,3}`, `{0,2}` — không cần trạng thái chết vì mọi tập con đều có đủ cung `a, b`!).\n- Khi tối tiểu hóa bằng bảng `cl_k`: `{1} ≡ {2}` (đều chấp nhận, cùng đi `a→{3}, b→{2}`) và `{0,1} ≡ {0,2}` $\\implies$ minDFA chỉ còn **5 trạng thái**! Đó là lý do trong đề gốc Mã 1712 Câu 8 chọn **B (7)** còn Câu 9 chọn **D (None of the others)**!',
+      explanation: 'Áp dụng Subset Construction từ `{0}` với đầy đủ 9 cung của Rev 1712:\n- DFA đơn định hóa có đúng **7 trạng thái** (`{0}`, `{1}`, `{2}`, `{3}`, `{0,1}`, `{0,3}`, `{1,2}` — không cần trạng thái chết vì mọi tập con đều có đủ cung `a, b`!).\n- Khi tối tiểu hóa bằng bảng `cl_k`: ba trạng thái chấp nhận `{1}`, `{2}`, `{1,2}` đều chuyển `a → {3}` và `b → {2}` nên gộp thành **1 lớp duy nhất** `{{1}, {2}, {1,2}}`! Các lớp còn lại `{0}`, `{3}`, `{0,1}`, `{0,3}` đều phân biệt $\\implies$ minDFA chỉ còn đúng **5 trạng thái**! Đó là lý do trong đề gốc Mã 1712 Câu 8 chọn **B (7)** còn Câu 9 chọn **D (None of the others)**!',
       vizConfig: { mode: 'nfa-dfa', fa: SHARED_FA.rev1712, includeDeadState: true }
     },
     {
@@ -881,7 +881,7 @@
         'Các chuỗi (1), (3) và (4)'
       ],
       answer: 0,
-      explanation: 'Phân tích từng chuỗi với $L = \\{ab, aa, baa\\}$:\n- (1) `abaabaaabaa` = `ab · aa · baa · ab · aa` $\\in L^*$ ✓\n- (2) `aaaabaaaa` = `aa · aa · baa · aa` $\\in L^*$ ✓\n- (3) `baaaaabaaaab` = `baa · aa · ab · aa · a · b`? Thử tách `baa · aaa...`: chữ `b` cuối cùng không có `a` theo sau nên phải nằm trong `ab`, còn trước `ab` là `baaaaabaaa` (có 3 chữ `a` giữa `b` và `ab`, sau khi ghép `baa` còn lẻ `a`) $\\implies \\notin L^*$!\n- (4) `baaaaabaa` = `baa · aa · ab · aa`? Khoan: `baa` (3) + `aa` (2) + `ab` (2) + `aa` (2) = `baaaaabaa` (9 ký tự) ✓!',
+      explanation: 'Phân tích từng chuỗi với $L = \\{ab, aa, baa\\}$:\n- (1) `abaabaaabaa` = `ab · aa · baa · ab · aa` $\\in L^*$ ✓\n- (2) `aaaabaaaa` = `aa · aa · baa · aa` $\\in L^*$ ✓\n- (3) `baaaaabaaaab`: chữ `b` cuối cùng không có `a` theo sau nên phải nằm trong `ab`, còn lại tiền tố `baaaaabaaa` (bắt đầu bằng `baa`, rồi `aa`, rồi `a` trước `b` — lẻ `a` không thể ghép từ `{aa, ab, baa}`) $\\implies \\notin L^*$!\n- (4) `baaaaabaa` = `baa · aa · ab · aa` ($3 + 2 + 2 + 2 = 9$ ký tự) $\\in L^*$ ✓!',
       vizConfig: { mode: 'regex-lang', langL: 'ab, aa, baa', testWord: 'baaaaabaa', checkMode: 'star' }
     },
     {

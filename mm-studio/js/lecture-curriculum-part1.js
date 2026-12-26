@@ -376,7 +376,7 @@ Nếu từ tất cả các trạng thái thuộc $S$ đều không có cung nào
             altPresets: [
               { key: 'rev1712', label: 'Rev 1712 (4 → 7)' },
               { key: 'slide444_enfa', label: 'Slide 4.44 ε-NFA' },
-              { key: 'slide456', label: 'Slide 4.56 (3 → 5)' },
+              { key: 'slide456', label: 'Slide 4.56 (3 → 5 / 6 gồm ∅)' },
               { key: 'hk182_nfa', label: 'HK182 NFA' }
             ]
           }

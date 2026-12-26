@@ -421,7 +421,7 @@ Dạng chuẩn hóa trong bài giảng HK261: $u_{n+1} = u_n + r u_n(1 - u_n)$ v
           frequency: 'Cực kỳ hay ra thi (Lecture 1, Quiz 3, HK241)',
           method: '1. Xác định lãi suất theo đúng **đơn vị kỳ** (VD: 24%/năm ghép tháng $\\implies i = 2\\%/$tháng $\\implies r = 1.02$).\n2. Viết $a_{n+1} = r a_n + b$, tính $a^* = b/(1-r)$ và $a_n = a^* + (a_0 - a^*)r^n$.\n3. Với kỳ trả cuối lẻ: tính dư nợ cuối tháng $k = \\lfloor n \\rfloor$, rồi nhân thêm $(1 + i)$ để ra số tiền trả dứt nợ ở tháng $k + 1$!',
           example: 'Vay $\\$1000$, lãi 24%/năm ghép tháng, mỗi tháng trả $\\$50$. Tính tiền trả tháng cuối (Quiz 3 Q7).',
-          solution: '$a_n = 2500 - 1500(1.02)^n = 0 \\implies n = 25.796$. Cuối tháng 25 nợ còn $a_{25} = 38.321$. Tháng 26 trả $38.321 \\times 1.02 = \\mathbf{\\$39.09}$.',
+          solution: '$a_n = 2500 - 1500(1.02)^n = 0 \\implies n = 25.796$. Cuối tháng 25 dư nợ còn $a_{25} = \\mathbf{39.091}$. Nếu cộng 2% lãi tháng 26 thì số tiền trả dứt nợ chính xác là $39.091 \\times 1.02 = \\mathbf{\\$39.87}$ *(lưu ý key gốc Quiz 3 Q7 BK-LMS chọn $\\$39.09$, tức dừng tại $a_{25}$ chưa nhân thêm $1.02$)*.',
           relatedExamIds: ['sl-dyn-1', 'sl-dyn-13', 'qz-dyn-1', 'qz-dyn-3', 'hk241-d3']
         },
         {
