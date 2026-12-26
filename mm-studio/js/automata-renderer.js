@@ -531,6 +531,7 @@
     }
 
     const r = 15;
+    const placedDagLabels = [];
     for (const arc of ilpRes.arcs) {
       const p1 = pos[`${arc.t}|${arc.from}`];
       const p2 = pos[`${arc.t + 1}|${arc.to}`];
@@ -539,9 +540,21 @@
       const sx = p1.x + (dx / dist) * r, sy = p1.y + (dy / dist) * r;
       const ex = p2.x - (dx / dist) * (r + 2), ey = p2.y - (dy / dist) * (r + 2);
       svg += `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="var(--cyan)" stroke-width="1.6" stroke-opacity="0.78" marker-end="url(#dag-arr-${uid})" />`;
-      const mx = sx + (ex - sx) * 0.42;
-      const my = sy + (ey - sy) * 0.42 - 5;
-      svg += `<text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" font-family="var(--font-mono)" fill="var(--amber)">${esc(arc.symbol)}</text>`;
+      const isFlat = Math.abs(dy) < 6;
+      const tCands = [0.32, 0.68, 0.48, 0.22, 0.78];
+      let chosen = { x: sx + (ex - sx) * 0.4, y: sy + (ey - sy) * 0.4 - 6 };
+      for (const tc of tCands) {
+        const cx = sx + (ex - sx) * tc;
+        const cy = sy + (ey - sy) * tc + (isFlat ? -8 : 0);
+        const box = { x1: cx - 7, x2: cx + 7, y1: cy - 7, y2: cy + 5 };
+        if (!placedDagLabels.some(b => box.x1 < b.x2 + 2 && box.x2 > b.x1 - 2 && box.y1 < b.y2 + 2 && box.y2 > b.y1 - 2)) {
+          chosen = { x: cx, y: cy };
+          placedDagLabels.push(box);
+          break;
+        }
+      }
+      svg += `<rect x="${(chosen.x - 6.5).toFixed(1)}" y="${(chosen.y - 7.5).toFixed(1)}" width="13" height="12" rx="3" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="0.6" opacity="0.92" />`;
+      svg += `<text x="${chosen.x.toFixed(1)}" y="${(chosen.y + 2).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" font-family="var(--font-mono)" fill="var(--amber)">${esc(arc.symbol)}</text>`;
     }
 
     const activeNodeKeys = new Set();

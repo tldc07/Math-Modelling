@@ -458,7 +458,7 @@
         <text x="322" y="126" fill="${C.emerald}" font-size="10.5" font-weight="700">Lý do: Bỏ y làm số chữ a tụt còn p+1−k ≤ p!</text>
 
         <rect x="12" y="148" width="576" height="36" rx="8" fill="#1e293b" stroke="${C.rose}" stroke-width="1.3"/>
-        <text x="300" y="170" text-anchor="middle" fill="${C.rose}" font-size="11.2" font-weight="800">Cảnh báo bẫy HK201: Mọi ngôn ngữ HỮU HẠN (VD: số nguyên tố 3 chữ số) LUÔN CHÍNH QUY — đừng bơm!</text>
+        <text x="300" y="170" text-anchor="middle" fill="${C.rose}" font-size="9.8" font-weight="800">Cảnh báo bẫy HK201: Ngôn ngữ HỮU HẠN (VD: số nguyên tố 3 chữ số) LUÔN CHÍNH QUY — đừng bơm!</text>
       `),
       rules: [
         'Vì $|xy| \\le p$, hãy chọn $w$ bắt đầu bằng ít nhất $p$ chữ `a` để ép chắc chắn đoạn lặp $y = a^k$ ($k \\ge 1$) chỉ chứa toàn chữ `a`.',
@@ -706,19 +706,19 @@
         <!-- Upper axes -->
         <line x1="26" y1="140" x2="574" y2="140" stroke="${C.text}" stroke-width="2" marker-end="url(#t9a-cy)"/>
         <line x1="300" y1="208" x2="300" y2="18" stroke="${C.text}" stroke-width="2" marker-end="url(#t9a-cy)"/>
-        <text x="564" y="132" text-anchor="end" fill="${C.cyan}" font-size="12" font-weight="800" font-family="var(--font-mono)">τ = tr J</text>
-        <text x="310" y="28" fill="${C.cyan}" font-size="12" font-weight="800" font-family="var(--font-mono)">Δ = det J</text>
+        <text x="568" y="135" text-anchor="end" fill="${C.cyan}" font-size="11.2" font-weight="800" font-family="var(--font-mono)">τ = tr J</text>
+        <text x="310" y="28" fill="${C.cyan}" font-size="11.5" font-weight="800" font-family="var(--font-mono)">Δ = det J</text>
 
         <!-- Parabola Δ = τ²/4 -->
         <path d="M 76 34 Q 300 246 524 34" fill="none" stroke="${C.amber}" stroke-width="2.5"/>
         <text x="518" y="28" text-anchor="end" fill="${C.amber}" font-size="11" font-weight="800" font-family="var(--font-mono)">Δ = τ² / 4</text>
 
         <!-- Left half (τ < 0 — Stable) -->
-        <text x="206" y="62" text-anchor="middle" fill="${C.emerald}" font-size="11.5" font-weight="800">XOÁY ỔN ĐỊNH</text>
-        <text x="206" y="78" text-anchor="middle" fill="${C.muted}" font-size="10" font-family="var(--font-mono)">τ &lt; 0, τ² &lt; 4Δ</text>
+        <text x="206" y="60" text-anchor="middle" fill="${C.emerald}" font-size="11.5" font-weight="800">XOÁY ỔN ĐỊNH</text>
+        <text x="206" y="76" text-anchor="middle" fill="${C.muted}" font-size="10" font-family="var(--font-mono)">τ &lt; 0, τ² &lt; 4Δ</text>
 
-        <text x="98" y="112" text-anchor="middle" fill="${C.cyan}" font-size="11.5" font-weight="800">NÚT ỔN ĐỊNH</text>
-        <text x="98" y="128" text-anchor="middle" fill="${C.muted}" font-size="10" font-family="var(--font-mono)">τ &lt; 0, τ² ≥ 4Δ</text>
+        <text x="80" y="106" text-anchor="middle" fill="${C.cyan}" font-size="11" font-weight="800">NÚT ỔN ĐỊNH</text>
+        <text x="80" y="121" text-anchor="middle" fill="${C.muted}" font-size="9.6" font-family="var(--font-mono)">τ &lt; 0, τ² ≥ 4Δ</text>
 
         <!-- Center axis τ = 0, Δ > 0 -->
         <line x1="300" y1="138" x2="300" y2="38" stroke="${C.violet}" stroke-width="4" opacity="0.65"/>
@@ -726,11 +726,11 @@
         <text x="300" y="103" text-anchor="middle" fill="${C.violet}" font-size="10.5" font-weight="800">TÂM (τ = 0)</text>
 
         <!-- Right half (τ > 0 — Unstable) -->
-        <text x="394" y="62" text-anchor="middle" fill="${C.amber}" font-size="11.5" font-weight="800">XOÁY KHÔNG ỔN ĐỊNH</text>
-        <text x="394" y="78" text-anchor="middle" fill="${C.muted}" font-size="10" font-family="var(--font-mono)">τ &gt; 0, τ² &lt; 4Δ</text>
+        <text x="394" y="60" text-anchor="middle" fill="${C.amber}" font-size="11.5" font-weight="800">XOÁY KHÔNG ỔN ĐỊNH</text>
+        <text x="394" y="76" text-anchor="middle" fill="${C.muted}" font-size="10" font-family="var(--font-mono)">τ &gt; 0, τ² &lt; 4Δ</text>
 
-        <text x="502" y="112" text-anchor="middle" fill="${C.rose}" font-size="11.5" font-weight="800">NÚT KHÔNG ỔN ĐỊNH</text>
-        <text x="502" y="128" text-anchor="middle" fill="${C.muted}" font-size="10" font-family="var(--font-mono)">τ &gt; 0, τ² ≥ 4Δ</text>
+        <text x="518" y="106" text-anchor="middle" fill="${C.rose}" font-size="10.6" font-weight="800">NÚT KHÔNG ỔN ĐỊNH</text>
+        <text x="518" y="121" text-anchor="middle" fill="${C.muted}" font-size="9.5" font-family="var(--font-mono)">τ &gt; 0, τ² ≥ 4Δ</text>
       `),
       rules: [
         'Trình tự xét 3 bước không bao giờ sai: **Bước 1** xem $\\Delta < 0$ (Yên ngựa ngay); **Bước 2** xem dấu $\\tau$ ($<0$ ổn định, $=0$ Tâm, $>0$ không ổn định); **Bước 3** so sánh $\\tau^2$ với $4\\Delta$ ($\\ge$ là Nút, $<$ là Xoáy).',
