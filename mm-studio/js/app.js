@@ -1413,9 +1413,21 @@
     const sideViz = createSideVisualizer('exam');
     const answers = appBridge.examAnswers;
     let currentSet = 'all';
+    let currentTier = 'all'; // 'all' | 'basic' | 'advanced'
     let currentFilter = 'all';
     let searchQuery = '';
     let selectedId = EB.QUESTIONS[0]?.id || null;
+
+    const basicCount = EB.QUESTIONS.filter(q => q.tier !== 'advanced').length;
+    const advCount = EB.QUESTIONS.filter(q => q.tier === 'advanced').length;
+    const allFilterBtn = document.querySelector('[data-exam-filter="all"]');
+    if (allFilterBtn) allFilterBtn.textContent = `Tất cả (${EB.QUESTIONS.length} câu)`;
+    const tierAllBtn = document.querySelector('[data-exam-tier="all"]');
+    const tierBasicBtn = document.querySelector('[data-exam-tier="basic"]');
+    const tierAdvBtn = document.querySelector('[data-exam-tier="advanced"]');
+    if (tierAllBtn) tierAllBtn.textContent = `Tất cả (${EB.QUESTIONS.length})`;
+    if (tierBasicBtn) tierBasicBtn.textContent = `📘 Cơ bản (${basicCount})`;
+    if (tierAdvBtn) tierAdvBtn.textContent = `🌟 Nâng cao (${advCount})`;
 
     const setSel = $('exam-set-select');
     if (setSel && Array.isArray(EB.EXAM_SETS)) {
@@ -1441,8 +1453,15 @@
 
     function getFiltered() {
       return EB.QUESTIONS.filter(q => {
+        const isAdv = q.tier === 'advanced';
+        if (currentTier === 'basic' && isAdv) return false;
+        if (currentTier === 'advanced' && !isAdv) return false;
         if (currentSet !== 'all' && q.examSet !== currentSet) return false;
-        if (currentFilter !== 'all' && q.topic !== currentFilter) return false;
+        if (currentFilter === 'advanced-all') {
+          if (!isAdv) return false;
+        } else if (currentFilter !== 'all' && q.topic !== currentFilter) {
+          return false;
+        }
         if (searchQuery) {
           const hay = `${q.id} ${q.source} ${q.title} ${q.question} ${(q.options || []).join(' ')}`.toLowerCase();
           if (!hay.includes(searchQuery)) return false;
@@ -1472,10 +1491,15 @@
         const chosen = answers[q.id];
         const stCls = chosen !== undefined ? (chosen === q.answer ? ' answered-correct' : ' answered-wrong') : '';
         const isFlagged = !!(window.ExamFlags && window.ExamFlags.has(q.id));
+        const isAdv = q.tier === 'advanced';
+        const cleanSrc = isAdv ? String(q.source || '').replace(/^🌟\s*Nâng cao\s*·\s*/i, '') : q.source;
         return `
           <div class="exam-list-item ${q.id === selectedId ? 'selected' : ''}${stCls}" data-qid="${q.id}">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-              <span class="badge badge-cyan">${esc(q.source)}</span>
+              <div class="flex flex-wrap items-center gap-1">
+                ${isAdv ? '<span class="badge badge-amber">🌟 Nâng cao</span>' : ''}
+                <span class="badge badge-cyan">${esc(cleanSrc)}</span>
+              </div>
               <div class="flex items-center gap-1">
                 ${isFlagged ? '<span class="badge badge-amber" title="Đã lưu vào Kho lưu trữ">🚩</span>' : ''}
                 ${chosen !== undefined ? (chosen === q.answer ? '<span class="badge badge-emerald">✓ Đúng</span>' : '<span class="badge badge-rose">✕ Sai</span>') : ''}
@@ -1502,13 +1526,22 @@
 
       const flagEntry = (window.ExamFlags && window.ExamFlags.get(q.id)) || null;
       const isArchived = !!flagEntry;
+      const isAdv = q.tier === 'advanced';
+      const cleanSrcCard = isAdv ? String(q.source || '').replace(/^🌟\s*Nâng cao\s*·\s*/i, '') : q.source;
+      const advLessonObj = isAdv && window.LectureCurriculum && Array.isArray(window.LectureCurriculum.LESSONS)
+        ? window.LectureCurriculum.LESSONS.find(l => l.id === q.topic)
+        : null;
 
       $('exam-question-card').innerHTML = `
         <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
-          <span class="badge badge-violet">${esc(q.source)}</span>
+          <div class="flex flex-wrap items-center gap-2">
+            ${isAdv ? '<span class="badge badge-amber">🌟 Nâng cao • Giáo trình</span>' : '<span class="badge badge-emerald">📘 Cơ bản • Trọng tâm thi</span>'}
+            <span class="badge badge-violet">${esc(cleanSrcCard)}</span>
+          </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" class="btn btn-sm exam-flag-btn ${isArchived ? 'is-flagged' : ''}" id="exam-flag-toggle-btn" title="${isArchived ? 'Gỡ khỏi Kho lưu trữ câu cần lưu ý' : 'Đánh dấu lưu ý & đưa vào Kho lưu trữ để ôn lại'}">${isArchived ? '🚩 Đã lưu (Archive)' : '⚐ Đánh dấu lưu ý'}</button>
-            <button class="btn btn-sm btn-emerald" id="exam-sync-viz-btn">🔄 Đồng bộ lại mô phỏng bên phải</button>
+            ${isAdv && q.topic ? `<button type="button" class="btn btn-sm btn-primary" id="exam-open-adv-lecture-btn">🎓 Mở Bài giảng ${esc(advLessonObj ? advLessonObj.shortTitle : 'Nâng cao')}</button>` : ''}
+            ${q.vizConfig ? '<button class="btn btn-sm btn-emerald" id="exam-sync-viz-btn">🔄 Đồng bộ lại mô phỏng bên phải</button>' : ''}
           </div>
         </div>
         ${isArchived ? `<div class="exam-flag-note-wrap mb-2"><input type="text" class="exam-flag-note-input" id="exam-flag-note-input" value="${esc(flagEntry.note || '')}" placeholder="📝 Ghi chú cá nhân cho câu này (tự lưu vào Kho lưu trữ)..."></div>` : ''}
@@ -1555,6 +1588,9 @@
       $('exam-sync-viz-btn')?.addEventListener('click', () => {
         if (sideViz && q.vizConfig) sideViz.loadConfig({ ...q.vizConfig, title: 'Mô phỏng: ' + q.source });
       });
+      $('exam-open-adv-lecture-btn')?.addEventListener('click', () => {
+        if (appBridge.openLecture && q.topic) appBridge.openLecture(q.topic, 0, 'lesson');
+      });
 
       if (sideViz && q.vizConfig) {
         sideViz.loadConfig({ ...q.vizConfig, title: 'Mô phỏng: ' + q.source });
@@ -1571,6 +1607,14 @@
         summary: `Tab 2 (Đề thi & Slide):\nNguồn: ${q.source}\nCâu hỏi: ${q.title}\nNội dung: ${q.question}\nTrạng thái người dùng: ${chosen === undefined ? 'Chưa chọn đáp án (chỉ gợi ý nếu người dùng xin gợi ý, đừng vội lộ đáp án!)' : 'Đã chọn ' + ['A', 'B', 'C', 'D'][chosen]}\nMô phỏng bên phải: ${sideViz ? sideViz.getContextSummary() : ''}`
       };
     };
+
+    document.querySelectorAll('[data-exam-tier]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentTier = btn.dataset.examTier;
+        document.querySelectorAll('[data-exam-tier]').forEach(b => b.classList.toggle('btn-primary', b === btn));
+        renderList(); renderQuestion();
+      });
+    });
 
     document.querySelectorAll('[data-exam-filter]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1593,9 +1637,10 @@
     }
 
     appBridge.openExamQuestion = (qid) => {
-      currentSet = 'all'; currentFilter = 'all'; searchQuery = '';
+      currentSet = 'all'; currentTier = 'all'; currentFilter = 'all'; searchQuery = '';
       if (setSel) setSel.value = 'all';
       if ($('exam-search-input')) $('exam-search-input').value = '';
+      document.querySelectorAll('[data-exam-tier]').forEach(b => b.classList.toggle('btn-primary', b.dataset.examTier === 'all'));
       document.querySelectorAll('[data-exam-filter]').forEach(b => b.classList.toggle('active', b.dataset.examFilter === 'all'));
       selectedId = qid;
       if (appBridge.closeTheoryDrawer) appBridge.closeTheoryDrawer();
@@ -1608,9 +1653,19 @@
       currentSet = 'all'; searchQuery = '';
       if (setSel) setSel.value = 'all';
       if ($('exam-search-input')) $('exam-search-input').value = '';
-      const valid = document.querySelector(`[data-exam-filter="${topic}"]`) ? topic : 'all';
-      currentFilter = valid;
-      document.querySelectorAll('[data-exam-filter]').forEach(b => b.classList.toggle('active', b.dataset.examFilter === valid));
+      const isAdvTopic = typeof topic === 'string' && topic.startsWith('adv-');
+      if (isAdvTopic) {
+        currentTier = 'advanced';
+        currentFilter = topic;
+        document.querySelectorAll('[data-exam-tier]').forEach(b => b.classList.toggle('btn-primary', b.dataset.examTier === 'advanced'));
+        document.querySelectorAll('[data-exam-filter]').forEach(b => b.classList.toggle('active', b.dataset.examFilter === 'advanced-all'));
+      } else {
+        currentTier = 'all';
+        document.querySelectorAll('[data-exam-tier]').forEach(b => b.classList.toggle('btn-primary', b.dataset.examTier === 'all'));
+        const valid = document.querySelector(`[data-exam-filter="${topic}"]`) ? topic : 'all';
+        currentFilter = valid;
+        document.querySelectorAll('[data-exam-filter]').forEach(b => b.classList.toggle('active', b.dataset.examFilter === valid));
+      }
       if (appBridge.closeTheoryDrawer) appBridge.closeTheoryDrawer();
       if (appBridge.switchMainTab) appBridge.switchMainTab('exam');
       renderList(); renderQuestion();

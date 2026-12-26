@@ -1,9 +1,9 @@
 # Math Modelling Visual Studio & Course Materials (CO2011 — HK261 Final)
 
-> **Phòng thí nghiệm mô phỏng trực quan tương tác + Ngân hàng 110 câu Đề thi & Slide + Gia sư Gemini AI** cho bài thi **Cuối kỳ môn Mô hình hóa Toán học (Mathematical Modelling — ĐH Bách Khoa TP.HCM / HCMUT CO2011 • HK261)**.
+> **Phòng thí nghiệm mô phỏng trực quan tương tác + Ngân hàng 138 câu Đề thi & Teaching Plan (120 Cơ bản + 18 🌟 Nâng cao) + Tab Ôn thi BTL IAP (38 câu) + 2 Thanh Tiến độ Tách biệt (Cơ bản & Nâng cao) + Gia sư Gemini AI** cho bài thi **Cuối kỳ môn Mô hình hóa Toán học (Mathematical Modelling — ĐH Bách Khoa TP.HCM / HCMUT CO2011 • HK261)**.
 
 - **Zero-Build & Zero-Backend:** 100% HTML5 / CSS3 / JavaScript thuần — mở trực tiếp trên trình duyệt qua `file://` hoặc GitHub Pages, không cần cài Node.js, thư viện hay chạy server.
-- **Bao phủ 100% phạm vi Thi Cuối kỳ HK261 (Phần I: Automata & Ngôn ngữ Hình thức + Phần II: Hệ Động lực Rời rạc & Liên tục):** **9 phòng thí nghiệm mô phỏng SVG tương tác**, **110 câu hỏi thi thật & bài tập slide (13 bộ đề)**, **36 dạng bài tập chuẩn hóa**, **29 thẻ công thức & 3 bảng phân loại / bẫy thi**, và **Gia sư Gemini AI đồng bộ 2 chiều**.
+- **Bao phủ 100% phạm vi Thi Cuối kỳ HK261 & Toàn bộ Tài liệu Tham khảo trong Teaching Plan:** **9 phòng thí nghiệm mô phỏng SVG tương tác**, **15 bài giảng toàn màn hình (9 Cơ bản + 6 🌟 Nâng cao giáo trình)**, **138 câu hỏi đề thi & giáo trình (15 bộ đề — tách rõ Cơ bản vs Nâng cao)**, **38 câu Kiểm tra Sở hữu BTL IAP (gồm 8 câu mẫu Phụ lục A Brief)**, **24 bài thực hành tính nhanh**, **25 mẹo trực quan SVG (gồm Mind-Map Động lực chính thức)**, và **Gia sư Gemini AI đồng bộ 2 chiều**.
 
 ---
 
@@ -14,8 +14,9 @@ Mở trực tiếp một trong các tệp sau bằng trình duyệt (Chrome, Edg
 | Điểm vào | Mô tả |
 |---|---|
 | **[`Math_Modelling_Studio.html`](Math_Modelling_Studio.html)** | Trang khởi động nhanh ở thư mục gốc (chứa liên kết trực tiếp tới mọi phân hệ) |
-| **[`mm-studio/index.html`](mm-studio/index.html)** | Ứng dụng tổng hợp đầy đủ (3 Tab chính + Phòng Giảng dạy Toàn màn hình + 3 Ngăn kéo + Theme Studio) |
-| **[`mm-studio/lecture-mode.html`](mm-studio/lecture-mode.html)** | Mở thẳng **🎓 Phòng Giảng dạy Toàn màn hình (Từ Gốc đến Ngọn)** — 9 Bài giảng tương tác kết hợp mô phỏng từng bước |
+| **[`mm-studio/index.html`](mm-studio/index.html)** | Ứng dụng tổng hợp đầy đủ (4 Tab chính: Lý thuyết, Đề thi, BTL Assignment IAP, Gia sư AI + Phòng Giảng dạy + 3 Ngăn kéo + Theme Studio) |
+| **[`mm-studio/assignment.html`](mm-studio/assignment.html)** | Mở thẳng **📦 Tab 3: Ôn thi Bài tập lớn IAP (`CO2011-261-CC-2353284`)** — Luồng repo, Hanum (2015), Rubric, M1–M5, 6 mô phỏng & 38 câu Kiểm tra Sở hữu (gồm 8 câu Phụ lục A Brief) |
+| **[`mm-studio/lecture-mode.html`](mm-studio/lecture-mode.html)** | Mở thẳng **🎓 Phòng Giảng dạy Toàn màn hình (Từ Gốc đến Ngọn)** — 9 Bài Cơ bản + 6 Chuyên đề 🌟 Nâng cao giáo trình |
 | [`mm-studio/regex-lang.html`](mm-studio/regex-lang.html) | Mở thẳng **Lab 1:** Ngôn ngữ Hình thức, Biểu thức Chính quy & Kiểm tra Tương đương |
 | [`mm-studio/fa-sim.html`](mm-studio/fa-sim.html) | Mở thẳng **Lab 2:** Thực thi DFA / NFA / ε-NFA & Truy vết từng bước |
 | [`mm-studio/nfa-dfa.html`](mm-studio/nfa-dfa.html) | Mở thẳng **Lab 3:** Chuyển đổi NFA / ε-NFA → DFA (Subset Construction) |
@@ -25,7 +26,7 @@ Mở trực tiếp một trong các tệp sau bằng trình duyệt (Chrome, Edg
 | [`mm-studio/discrete-2d.html`](mm-studio/discrete-2d.html) | Mở thẳng **Lab 7:** Hệ Sai phân 2D (Markov Thuê xe/Canteen, SIR rời rạc, Cú–Diều hâu) |
 | [`mm-studio/ode-1d.html`](mm-studio/ode-1d.html) | Mở thẳng **Lab 8:** ODE 1D, Đường pha (Phase Line / Đánh bắt) & Giải số Euler / Heun / RK4 |
 | [`mm-studio/ode-2d.html`](mm-studio/ode-2d.html) | Mở thẳng **Lab 9:** Hệ ODE 2D, Mặt phẳng pha (Click thả quỹ đạo), Nullclines & Jacobian |
-| [`mm-studio/exam-practice.html`](mm-studio/exam-practice.html) | Mở thẳng **Tab 2:** Ngân hàng 110 câu đề thi, quiz & slide kèm trực quan song song |
+| [`mm-studio/exam-practice.html`](mm-studio/exam-practice.html) | Mở thẳng **Tab 2:** Ngân hàng 138 câu đề thi & Teaching Plan (lọc 📘 Cơ bản 120 / 🌟 Nâng cao 18) kèm trực quan song song |
 | [`mm-studio/gemini-tutor.html`](mm-studio/gemini-tutor.html) | Mở thẳng **Tab 3:** Gia sư Gemini AI đồng bộ 2 chiều + Sổ tay Lý thuyết bên phải |
 
 ---
@@ -34,10 +35,12 @@ Mở trực tiếp một trong các tệp sau bằng trình duyệt (Chrome, Edg
 
 ### 0. 🎓 Phòng Giảng dạy Tương tác Toàn màn hình — Từ Gốc đến Ngọn (`#lecture-overlay`)
 
-Khác với **Sổ tay Lý thuyết** (rút gọn công thức & dạng bài trọng tâm đi thi), **Phòng Giảng dạy Toàn màn hình** (mở qua nút `🎓 Bài giảng` trên thanh tiêu đề, nút `🎓 Giảng bài chi tiết (Toàn màn hình)` trên từng Lab, hoặc mở thẳng [`mm-studio/lecture-mode.html`](mm-studio/lecture-mode.html)) trình chiếu toàn màn hình một giáo trình hệ thống gồm **9 Bài giảng liên kết chặt chẽ từ Bài 1 → Bài 9**:
+Khác với **Sổ tay Lý thuyết** (rút gọn công thức & dạng bài trọng tâm đi thi), **Phòng Giảng dạy Toàn màn hình** (mở qua nút `🎓 Giảng bài chi tiết (Toàn màn hình)` trên thanh Sổ tay của từng Lab, hoặc mở thẳng [`mm-studio/lecture-mode.html`](mm-studio/lecture-mode.html)) trình chiếu toàn màn hình một giáo trình hệ thống gồm **9 Bài giảng liên kết chặt chẽ từ Bài 1 → Bài 9**:
 - **Mạch sư phạm 5 bước chuẩn mực cho từng chương:** `🌱 Khởi nguồn (Trực giác)` → `🧱 Nền tảng (Hình thức hóa)` → `🔬 Cơ chế (Mô phỏng từng bước)` → `📐 Định lý & Chứng minh` → `🔗 Kết nối (Cầu nối liên chương + Câu hỏi tự kiểm chứng Micro-Check)`.
 - **Trình chiếu chia đôi toàn màn hình:** Cột trái là bài giảng sâu sắc kèm khung Định lý/Chứng minh và Micro-Check; cột phải là **16 sân khấu mô phỏng sống tương tác trực tiếp** (chạy băng truy vết DFA/ε-NFA từng ký tự, Subset Construction từng bước BFS, bảng phân lớp `cl_0 → cl_n` từng vòng, khử GTG từng nút, trò chơi Pumping Lemma, kéo thanh trượt `r` chứng kiến Logistic rẽ nhánh sang Chaos & Hiệu ứng cánh bướm, đổi điều kiện đầu Markov chứng kiến tính độc lập, kéo `h` vượt ngưỡng sụp đổ `h_c = rK/4`, giảm bước nhảy `h` so sánh sai số Euler/Heun/RK4, và click thả quỹ đạo trên Mặt phẳng pha 2D + Biểu đồ Poincaré).
-- **🗺 Bản đồ Kiến thức Liên kết & 🌳 Cây Tiến độ Học tập SVG (`#progress-tree-drawer`):** Mở qua nút `🌳 Tiến độ (X%)` trên thanh tiêu đề hoặc nút `🌳 X%` trong Phòng Giảng dạy — trực quan hóa lộ trình 2 nhánh (Phần I Automata & Phần II Hệ Động lực) và tự động tổng hợp bền vững (`localStorage`) **4 luồng học tập**: **40% Bài giảng (28 chặng) · 25% Thực hành tính (18 bài) · 25% Ngân hàng Đề thi (110 câu) · 10% Mẹo trực quan SVG (18 mẹo)**, kèm điểm Thi thật cao nhất và nút nhảy 1 chạm vào đúng phần cần ôn.
+- **🗺 Bản đồ Kiến thức Liên kết & 🌳 2 Thanh Tiến độ Tách biệt (`📘 Cơ bản` & `🌟 Nâng cao`) trong `#progress-tree-drawer`:** Mở qua nút `🌳 CB X% · NC Y%` trên thanh tiêu đề hoặc trong Phòng Giảng dạy — tách bạch hoàn toàn hai thanh theo dõi độc lập (`localStorage`):
+  - **📘 Thanh 1 — Tiến độ Cơ bản (Trọng tâm Thi cuối kỳ):** `35%` 9 Bài giảng Cơ bản (28 chặng) · `20%` 18 Thực hành tính · `25%` 120 câu Đề cơ bản · `15%` 38 câu BTL IAP · `5%` 19 Mẹo SVG (gồm Mind-Map Động lực chính thức).
+  - **🌟 Thanh 2 — Tiến độ Nâng cao (Giáo trình Teaching Plan không bắt buộc trong slide):** `45%` 6 Bài giảng Nâng cao `NC-1..NC-6` (12 chặng: Moore/Mealy, Văn phạm & Chomsky, Tính đóng/Decidability, Sai phân cấp 2 & Mixing Time, Logistic giải tích/Lyapunov/Poincaré–Bendixson, Lý thuyết sâu LP/ILP) · `20%` 6 Thực hành NC · `25%` 18 câu Đề NC · `10%` 6 Mẹo SVG NC.
 - **🧮 Thực hành Tính nhanh & Chấm tự động (`math-drills-data.js` — 18 bài × 9 chương):** Tích hợp trực tiếp thành tab trong từng Bài giảng; hỗ trợ chấm tương đương ngôn ngữ Regex thật bằng `AutomataEngine.checkEquivalence` (trả về phản ví dụ ngắn nhất & xem trước minDFA!), chấm tập hợp trạng thái, giá trị số/phân số, cặp tọa độ $(x^*, y^*)$ và phân loại điểm cân bằng.
 - **💡 18 Mẹo Đọc nhanh & Sơ đồ SVG Trực quan (`visual-tips-data.js` — 2 mẹo / chương):** Tích hợp ngay trong từng Bài giảng (Hình ảnh hộp `∅ vs {ε}`, Bộ tứ Kleene, Bộ lọc 3 giây DFA/NFA/ε-NFA, Gộp hàng Subset, Phản ví dụ đảo `F`, Ma trận tương tác 4 phép toán Product `∩/∪/\/△`, Cầu tắt GTG, La bàn Pumping `i=0 vs i=2`, Thước 5 vùng `f'(x*)`, 4 mốc Logistic, Đổi chéo Markov, Đường cong SIR, Đường pha & `h_c=rK/4`, Euler/Heun/RK4 & A-stable, Parabol Poincaré 6 loại & Volterra).
 - **✨ Ngăn kéo Hỏi Gemini AI ngay trong Phòng Giảng dạy:** Nút nổi ở góc dưới bên phải cho phép đóng/mở khung chat Gemini song song không che bài giảng, tự động đồng bộ ngữ cảnh trực tiếp cho cả 3 chế độ (**Bài giảng · Thực hành tính · Mẹo trực quan**).
@@ -94,7 +97,20 @@ Mỗi phân hệ đều có **preset trích trực tiếp từ Slide, Handout HK
 
 ---
 
-### 3. Tab 3 & 3 Ngăn kéo Tiện ích Song song (Không làm mờ màn hình)
+### 3. 📦 Tab 3 — Ôn thi Bài tập lớn Assignment IAP (`CO2011-261-CC-2353284`, `seed = 687995084`)
+
+Thiết kế chuyên sâu bám sát phạm vi **kiểm tra cá nhân & Ownership Check Cuối kỳ HK261** cho bài toán *Invigilator Assignment Problem (IAP)* với 7 phân mục tích hợp 6 mô phỏng sống:
+- **🗺 Tổng quan & Luồng Repo:** Giải thích đầy đủ bối cảnh IAP, quy trình làm sạch Excel (`*_CBCT`, kiểm chứng `LTK_/DiAn_`, cặp `(MS Ca thi, Cơ sở)`, `Observed-Day Proxy`), cơ chế băm `blake2b` sinh `seed = 687995084` và 3 trọng số `(1.81, 1.45, 1.03)`, kèm **Sơ đồ Pipeline SVG tương tác (`run_all.py` → M1 → M2 → M3 → M4 → M5)**.
+- **⚡ Module 1 (Logic & SAT):** Đặc tả 5 vị từ & 3 luật cứng FOL, so sánh **Direct Tổ hợp vs Bộ đếm tuần tự Sinz (2005)** có thanh trượt trực quan, **Trình kiểm chứng sống Lõi UNSAT tối tiểu 16 nguồn trên ca `S1`** (bấm gỡ bất kỳ 1 nguồn nào → lập tức chuyển `UNSAT → SAT` kèm nghiệm!) và cầu nối Logic → ILP nhị phân.
+- **📊 Module 2 (Quy hoạch Nguyên ILP):** Mô hình toàn khóa 5.038 biến (73×66), tối ưu từ điển 2 vòng (giảm đỉnh `16 → 10`, phạt `627.74 → 297.97`), **Đồ thị SVG minh họa bất đẳng thức siết nguyên $d_i \ge \theta + (1 - 2\theta)(w_i - k)$**, so sánh độ nhạy trọng số và phản ví dụ bỏ luật trùng ca.
+- **🤖 Module 3 (Automata & Regular → ILP):** Nút thắt 161 ngày hỗn hợp & mở rộng 8 token với 2 phép chiếu tách biệt, **Trình kiểm toán sống 4 DFA + đồ thị hiệu tiền tố $\Delta_d$**, thu gọn `1.536 → 404 → 20` & `9.216 → 2.163 → 96`, chứng minh Pumping Lemma, giải thích biến luồng liên tục $f_{ie} \in [0, 1]$ và **Sơ đồ chứng chỉ vô nghiệm `CB002` (22–23/05: cầu 8 > cung tối đa 7)**.
+- **📈 Module 4 (Hệ Động lực Mệt mỏi — Hướng B):** Công thức truy hồi tuần đủ & tuần thiếu 6 ngày ($q = a^{d/7}$), phân tích Jacobian $J = aI$, 3 kịch bản 40 tuần, tối ưu ngưỡng mềm $H = 2F^*$ (`14 → 9` lượt vượt, `6.26 → 4.73`), kèm **Bộ mô phỏng chính xác trên đủ 73 cán bộ thực tế** với thanh trượt $(a, r)$ tái tạo đúng tuần hội tụ (`16 / 30 / 69`) và đáp ứng xung `+1 ca`.
+- **🖥️ Module 5 (Ứng dụng Web Streamlit):** Luồng tương tác mẫu tuần 4 bước, kết quả 4 tuần thực tế (tuần `18 May` tối ưu M2 nhưng bị DFA *Rejected*), **Trình mô phỏng bật/tắt Temporal Enforcement**, cơ chế fallback an toàn ca `Terminal-Night` và kiểm tra mã băm SHA-256 cho `course_reference.json`.
+- **🎯 Ngân hàng 30 Câu Kiểm tra Sở hữu (Ownership-Check MCQs) & Chế độ Thi thử:** Lọc theo từng module, giải thích chi tiết trích đúng tệp nguồn `.py`, lưu bền vững tiến độ vào `localStorage` + đồng bộ với **🌳 Cây Tiến độ** và **✨ Gia sư Gemini AI**.
+
+---
+
+### 4. Tab 4 & 3 Ngăn kéo Tiện ích Song song (Không làm mờ màn hình)
 
 1. **📖 Sổ tay Lý thuyết, Công thức & 36 Dạng bài (`#theory-drawer`):**
    - 9 chương tương ứng 9 Lab, mỗi chương gồm 3 tab: **Hệ thống Lý thuyết**, **Tổng hợp Công thức**, và **4 Dạng bài tập** (Phương pháp + Ví dụ + Lời giải đóng/mở + nút nhảy thẳng sang câu đề thi mẫu ở Tab 2).
@@ -109,7 +125,7 @@ Mỗi phân hệ đều có **preset trích trực tiếp từ Slide, Handout HK
 4. **🎨 Studio Giao diện 4 Trục (`10 Phong cách × 20 Bảng màu`) & 🐾 Góc Trang trí Dễ thương Kéo thả (`cozy-decor.js`):**
    - **10 Phong cách hiển thị rõ nét, không "công nghiệp":** `Hiện đại`, `Hoạt hình`, `Minimalism`, `Tranh vẽ`, `Technical`, **`Thủy tinh mờ (Glassmorphism)`**, **`Retro Win95`**, **`Bảng phấn Lớp học`**, **`Giấy gấp Origami`** và **`Truyện cổ tích (Storybook)`**.
    - **20 Bảng màu (12 mới độc lạ + 8 kinh điển) & 14 Combo 1 chạm:** `🍵 Matcha Kyoto`, `🌸 Hoa Anh Đào`, `☁️ Bầu trời Ghibli`, `🏺 Gốm Đất Nung`, `🪻 Vườn Oải Hương`, `🍋 Chanh & Bạc Hà`, `🌆 Synthwave 80s`, `🌲 Rừng Đom Đóm`, `☕ Cà Phê Đêm Ấm`, `🎓 Bảng Xanh Phấn`, `🌌 Cực Quang Aurora`, `🪸 San Hô Đáy Biển` cùng 8 theme cổ điển.
-   - **6 Widget trang trí dễ thương tắt/mở & kéo thả tự do (lưu vị trí `localStorage`, tự ẩn trong CBT Thi thật):** **🐱 Bé Mèo uống sữa** (click vuốt ve thả tim), **🪴 Chậu cây tưới nước** (click nở hoa 3 giai đoạn), **💌 Quote động lực** (20 câu tiếng Việt), **🧋 Ly Matcha/Trà sữa/Cà phê ấm bốc khói**, **🐰 Thỏ con trên mây**, **⏰ Pomodoro Mini (`25p / 5p / 15p`)**, kèm **5 hiệu ứng nền động dịu nhẹ** (`Anh đào`, `Đom đóm`, `Tuyết rơi`, `Lá thu`, `Bong bóng`).
+   - **7 Widget trang trí dễ thương tắt/mở & kéo thả tự do (lưu vị trí `localStorage`, tự ẩn trong CBT Thi thật):** **🐱 Bé Mèo uống sữa** (click vuốt ve thả tim), **🪴 Chậu cây tưới nước** (click nở hoa 3 giai đoạn), **💌 Quote động lực** (20 câu tiếng Việt), **🧋 Ly Matcha/Trà sữa/Cà phê ấm bốc khói**, **🐰 Thỏ con trên mây**, **⏰ Pomodoro Mini (`25p / 5p / 15p`)**, và **📝 Ghi chú tạm gác (Quick Note / Parking Lot)** gồm danh sách nhắc việc/vướng bận/ý tưởng + tab nháp tự do, thu gọn thành thanh nhỏ, tự lưu `localStorage`, kèm **5 hiệu ứng nền động dịu nhẹ** (`Anh đào`, `Đom đóm`, `Tuyết rơi`, `Lá thu`, `Bong bóng`).
 
 ---
 
@@ -130,30 +146,35 @@ Mỗi phân hệ đều có **preset trích trực tiếp từ Slide, Handout HK
 ├── mm-studio/                          # Toàn bộ mã nguồn ứng dụng web tĩnh (Zero-Build)
 │   ├── index.html                      # Ứng dụng tổng hợp + 11 trang chuyên đề (*.html)
 │   ├── css/
-│   │   ├── style.css                   # Core Layout, 3 Tab, 3 Drawer song song, Anti-Overflow
+│   │   ├── style.css                   # Core Layout, 4 Tab, 3 Drawer song song, Anti-Overflow
 │   │   ├── themes.css                  # Theme Studio 4 trục (10 Styles × 20 Palettes × 6 Fonts)
-│   │   └── cozy-decor.css              # Widget trang trí dễ thương kéo thả & 5 nền động
+│   │   ├── cozy-decor.css              # Widget trang trí dễ thương kéo thả & 5 nền động
+│   │   └── assignment.css              # Giao diện Tab 3 BTL Assignment IAP & 6 mô phỏng tương tác
 │   └── js/
 │       ├── automata-engine.js          # Bộ máy thuần Automata (Regex, NFA→DFA, cl_k, GTG, Pumping, ILP)
 │       ├── automata-renderer.js        # Bộ vẽ SVG Automaton & Đồ thị phân tầng DAG
 │       ├── dynamics-engine.js          # Bộ máy thuần Hệ Động lực (1D/2D rời rạc, ODE 1D/2D, RK4, Jacobian)
 │       ├── dynamics-renderer.js        # Bộ vẽ SVG Cobweb, Orbit, Bifurcation, Phase Line, Phase Plane, Poincaré
 │       ├── exam-bank.js                # Khung Ngân hàng Đề + 66 câu Automata (Slide, Rev 1712, HK171–241)
-│       ├── full-exams-data.js          # 44 câu Hệ Động lực (Lectures 1–4, Quiz 3–4, HK171–241) → 110 câu
+│       ├── full-exams-data.js          # 44 câu Hệ Động lực (Lectures 1–4, Quiz 3–4, HK171–241)
 │       ├── theory-notes-data.js        # Sổ tay Lý thuyết, Công thức & 36 Dạng bài tập (9 chương)
 │       ├── mm-reference-data.js        # Bảng tra cứu 29 công thức & 3 bảng phân loại / Top 10 bẫy thi
 │       ├── gemini-tutor.js             # Gemini BYOK Client, 5-Model Fallback, Offline Markdown+LaTeX
 │       ├── dynamics-labs-ui.js         # UI Controller & SideViz cho 4 Lab Hệ Động lực (Labs 6–9)
 │       ├── lecture-curriculum-part1.js # Giáo trình Từ gốc đến ngọn Phần I: Automata (Bài 1–5)
 │       ├── lecture-curriculum-part2.js # Giáo trình Từ gốc đến ngọn Phần II: Hệ Động lực (Bài 6–9)
-│       ├── visual-tips-data.js         # 18 Mẹo Đọc nhanh & Sơ đồ SVG Trực quan cho 9 chương
-│       ├── math-drills-data.js         # 18 Bài Thực hành Tính nhanh & Bộ chấm tự động (Regex/Số/Tập hợp)
+│       ├── visual-tips-data.js         # 18+1 Mẹo Đọc nhanh & Sơ đồ SVG Trực quan (gồm Mind-Map Động lực)
+│       ├── math-drills-data.js         # 18+6 Bài Thực hành Tính nhanh & Bộ chấm tự động (Regex/Số/Tập hợp)
 │       ├── gemini-mock-exams-data.js   # 2 Đề thi thử Cuối kỳ HK261 do Gemini tạo (50 câu MCQ)
-│       ├── lecture-mode-ui.js          # Phòng Giảng dạy Toàn màn hình (3 chế độ: Giảng / Thực hành / Mẹo)
-│       ├── progress-tree-ui.js         # Cây Tiến độ Học tập SVG CO2011 (4 luồng học + nhảy 1 chạm)
+│       ├── assignment-data.js          # Dữ liệu chuyên sâu BTL IAP (M1–M5, Hanum 2015, Rubric, 73 CBCT)
+│       ├── assignment-quiz-data.js     # Ngân hàng 30+8 câu Kiểm tra Sở hữu BTL IAP (gồm Phụ lục A Brief)
+│       ├── teaching-plan-extensions.js # Mở rộng Teaching Plan HK261 (+10 Cơ bản, +18 Nâng cao, 6 Bài giảng NC & Sân khấu)
+│       ├── lecture-mode-ui.js          # Phòng Giảng dạy Toàn màn hình (9 Cơ bản + 6 🌟 Nâng cao)
+│       ├── assignment-ui.js            # UI Controller & 6 mô phỏng tương tác cho Tab 3 BTL IAP
+│       ├── progress-tree-ui.js         # 2 Thanh Tiến độ Tách biệt (📘 Cơ bản & 🌟 Nâng cao) + Cây SVG
 │       ├── real-exam-ui.js             # Chế độ Thi thật CBT Toàn màn hình + Kho Lưu trữ ExamFlags
 │       ├── cozy-decor.js               # 6 Widget dễ thương kéo thả (Mèo, Cây, Quote, Trà sữa, Thỏ, Pomodoro)
-│       └── app.js                      # Controller trung tâm, AppBridge, 5 Lab Automata, Tab 2/3 & Drawers
+│       └── app.js                      # Controller trung tâm, AppBridge, 5 Lab Automata, Tab 2/4 & Drawers
 ├── Automata/                           # Slide gốc, main-4.tex, bài tập & đề ôn Automata
 ├── Dynamical System/                   # Handout HK261 4 bài giảng & slide MM5 Hệ Động lực
 ├── De thi cac nam/                     # Tập hợp đề thi & lời giải các học kỳ HCMUT

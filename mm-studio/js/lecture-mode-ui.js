@@ -112,17 +112,21 @@
       if (autoPlayTimer) { clearInterval(autoPlayTimer); autoPlayTimer = null; }
     }
 
-    // Populate lesson dropdown grouped by Part I & Part II
+    // Populate lesson dropdown grouped by Part I, Part II & Advanced Extensions
     if (lessonSel) {
       const p1 = lessons.filter(l => l.part === 'I');
       const p2 = lessons.filter(l => l.part === 'II');
+      const adv = lessons.filter(l => l.part === 'ADV');
       lessonSel.innerHTML = `
-        <optgroup label="Phần I — Automata & Ngôn ngữ Hình thức">
+        <optgroup label="📘 Phần I — Automata &amp; Ngôn ngữ Hình thức (Cơ bản)">
           ${p1.map(l => `<option value="${l.id}">${esc(l.title)}</option>`).join('')}
         </optgroup>
-        <optgroup label="Phần II — Hệ Động lực (Rời rạc & Liên tục)">
+        <optgroup label="📘 Phần II — Hệ Động lực Rời rạc &amp; Liên tục (Cơ bản)">
           ${p2.map(l => `<option value="${l.id}">${esc(l.title)}</option>`).join('')}
-        </optgroup>`;
+        </optgroup>
+        ${adv.length ? `<optgroup label="🌟 Phần Nâng cao — Mở rộng Giáo trình &amp; Tài liệu Tham khảo (${adv.length} Chuyên đề)">
+          ${adv.map(l => `<option value="${l.id}">${esc(l.title)}</option>`).join('')}
+        </optgroup>` : ''}`;
       lessonSel.addEventListener('change', () => {
         const idx = lessons.findIndex(l => l.id === lessonSel.value);
         if (idx >= 0) goTo(idx, 0);
@@ -149,23 +153,30 @@
 
     function renderRoadmap() {
       if (!roadmapPanel) return;
-      const totalBeats = lessons.reduce((acc, l) => acc + l.beats.length, 0);
-      const doneBeats = progress.completed.size;
-      const renderPart = (part, heading) => {
+      const basicLessons = lessons.filter(l => l.tier !== 'advanced');
+      const advLessons = lessons.filter(l => l.tier === 'advanced');
+      const basicTotal = basicLessons.reduce((acc, l) => acc + l.beats.length, 0);
+      const basicDone = basicLessons.reduce((acc, l) => acc + l.beats.filter(b => progress.completed.has(b.id)).length, 0);
+      const advTotal = advLessons.reduce((acc, l) => acc + l.beats.length, 0);
+      const advDone = advLessons.reduce((acc, l) => acc + l.beats.filter(b => progress.completed.has(b.id)).length, 0);
+      const renderPart = (part, heading, headingColor) => {
         const list = lessons.filter(l => l.part === part);
+        if (!list.length) return '';
         return `
-          <div class="fw-700 text-sm mt-2 mb-1" style="color:var(--cyan)">${heading}</div>
+          <div class="fw-700 text-sm mt-2 mb-1" style="color:${headingColor || 'var(--cyan)'}">${heading}</div>
           <div class="lt-roadmap-grid">
             ${list.map(l => {
               const lIdx = lessons.indexOf(l);
               const doneCnt = l.beats.filter(b => progress.completed.has(b.id)).length;
               const isDone = doneCnt === l.beats.length;
               const isCur = lIdx === curLessonIdx;
+              const isAdv = l.tier === 'advanced';
+              const numLabel = isAdv ? l.number : `Bài ${l.number}`;
               return `
                 <button type="button" class="lt-roadmap-card ${isCur ? 'active' : ''} ${isDone ? 'completed' : ''}" data-rm-lesson="${lIdx}">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="badge ${isDone ? 'badge-emerald' : (isCur ? 'badge-cyan' : 'badge-violet')}">Bài ${l.number} · ${doneCnt}/${l.beats.length}</span>
-                    ${isDone ? '<span style="color:var(--emerald);font-weight:800">✓ Đã học</span>' : ''}
+                    <span class="badge ${isDone ? 'badge-emerald' : (isCur ? 'badge-cyan' : (isAdv ? 'badge-amber' : 'badge-violet'))}">${esc(numLabel)} · ${doneCnt}/${l.beats.length}</span>
+                    ${isDone ? '<span style="color:var(--emerald);font-weight:800">✓ Đã học</span>' : (isAdv ? '<span class="badge badge-amber">🌟 Nâng cao</span>' : '')}
                   </div>
                   <div class="fw-700" style="font-size:13.5px">${esc(l.shortTitle)}</div>
                   <div class="lt-roadmap-chain">${esc(l.conceptChain)}</div>
@@ -178,13 +189,15 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <div>
             <strong style="font-size:15px">🗺 Bản đồ Kiến thức Liên kết Toàn khóa CO2011 (Từ Gốc đến Ngọn)</strong>
-            <span class="badge badge-emerald" style="margin-left:8px">Tiến độ: ${doneBeats}/${totalBeats} chặng</span>
+            <span class="badge badge-cyan" style="margin-left:8px">📘 Cơ bản: ${basicDone}/${basicTotal}</span>
+            ${advTotal ? `<span class="badge badge-amber" style="margin-left:6px">🌟 Nâng cao: ${advDone}/${advTotal}</span>` : ''}
           </div>
           <button type="button" class="btn btn-sm btn-rose" id="lt-roadmap-close-btn">✕ Đóng bản đồ</button>
         </div>
-        <div class="text-sm text-muted mb-2">Mỗi bài giảng đi theo mạch <strong>Khởi nguồn → Nền tảng → Cơ chế mô phỏng → Định lý &amp; Chứng minh → Kết nối</strong> và nối liền sang bài kế tiếp. Click vào bất kỳ bài nào để nhảy thẳng tới đó!</div>
-        ${renderPart('I', 'PHẦN I — AUTOMATA & NGÔN NGỮ HÌNH THỨC (Bài 1 → Bài 5)')}
-        ${renderPart('II', 'PHẦN II — HỆ ĐỘNG LỰC RỜI RẠC & LIÊN TỤC (Bài 6 → Bài 9)')}`;
+        <div class="text-sm text-muted mb-2">Mỗi bài giảng đi theo mạch <strong>Khởi nguồn → Nền tảng → Cơ chế mô phỏng → Định lý &amp; Chứng minh → Kết nối</strong>. Các chuyên đề gắn nhãn <strong>🌟 Nâng cao</strong> là phần mở rộng từ giáo trình trong Teaching Plan (không bắt buộc trong slide chính khóa).</div>
+        ${renderPart('I', '📘 PHẦN I — AUTOMATA & NGÔN NGỮ HÌNH THỨC (Cơ bản: Bài 1 → Bài 5)', 'var(--cyan)')}
+        ${renderPart('II', '📘 PHẦN II — HỆ ĐỘNG LỰC RỜI RẠC & LIÊN TỤC (Cơ bản: Bài 6 → Bài 9)', 'var(--emerald)')}
+        ${renderPart('ADV', '🌟 PHẦN NÂNG CAO — GIÁO TRÌNH & TÀI LIỆU THAM KHẢO TEACHING PLAN (NC-1 → NC-6)', 'var(--amber)')}`;
 
       $('lt-roadmap-close-btn')?.addEventListener('click', () => roadmapPanel.classList.remove('open'));
       roadmapPanel.querySelectorAll('[data-rm-lesson]').forEach(btn => {
@@ -240,13 +253,16 @@
       const bridgeHtml = beat.bridge ? `
         <div class="lt-bridge-card">${GT.formatMarkdown(beat.bridge)}</div>` : '';
 
+      const isAdv = lesson.tier === 'advanced';
+      const numLabel = isAdv ? lesson.number : `Bài ${lesson.number}`;
       narrativePane.innerHTML = `
         <div class="lt-phase-row">
           <span class="badge ${phaseCls}">${esc(beat.phase)}</span>
-          <span class="badge badge-cyan">Bài ${lesson.number} · Chặng ${curBeatIdx + 1}/${lesson.beats.length}</span>
+          ${isAdv ? '<span class="badge badge-amber">🌟 Nâng cao • Giáo trình</span>' : '<span class="badge badge-emerald">📘 Cơ bản</span>'}
+          <span class="badge badge-cyan">${esc(numLabel)} · Chặng ${curBeatIdx + 1}/${lesson.beats.length}</span>
           <span class="text-sm text-muted">${esc(lesson.shortTitle)}</span>
         </div>
-        <h2 class="lt-beat-title">${esc(beat.title)}</h2>
+        <h2 class="lt-beat-title">${GT.formatInlineMarkdown(beat.title)}</h2>
         ${curBeatIdx === 0 ? `<div class="text-sm text-muted mb-3" style="padding:7px 10px;background:var(--bg-input);border-radius:8px;border:1px solid var(--border)"><strong>🧭 Mạch kiến thức bài này:</strong> ${esc(lesson.conceptChain)}</div>` : ''}
         <div class="lt-narrative-content">${GT.formatMarkdown(beat.narrative)}</div>
         ${theoremHtml}
@@ -269,6 +285,12 @@
       const s = stageState;
       const title = s.title || 'Mô phỏng Trực quan Từng bước';
       notifyLectureCtx();
+
+      // 0. TEACHING PLAN ADVANCED INTERACTIVE STAGES
+      if (s.kind === 'adv-stage' && global.TeachingPlanExtensions && typeof global.TeachingPlanExtensions.renderAdvStage === 'function') {
+        global.TeachingPlanExtensions.renderAdvStage(simPane, s);
+        return;
+      }
 
       // 1. LANGUAGE OPS & WORD SPLITTER
       if (s.kind === 'lang-ops') {
@@ -1223,18 +1245,29 @@
 
       const prevBtn = $('lt-prev-btn');
       const nextBtn = $('lt-next-btn');
+      const labBtn = $('lt-open-lab-btn');
+      if (labBtn) {
+        if (lesson.tier === 'advanced') {
+          labBtn.style.display = lesson.id === 'adv-lp-ilp-theory' ? '' : 'none';
+          if (lesson.id === 'adv-lp-ilp-theory') labBtn.textContent = '📦 BTL M2';
+        } else {
+          labBtn.style.display = '';
+          labBtn.textContent = '🧪 Lab';
+        }
+      }
+      const fmtLessonNum = (l) => (l.tier === 'advanced' ? l.number : `Bài ${l.number}`);
       if (prevBtn) {
         prevBtn.disabled = curLessonIdx === 0 && curBeatIdx === 0 && curMode === 'lesson';
-        prevBtn.textContent = curMode !== 'lesson' ? '◀ Về Bài giảng' : (curBeatIdx > 0 ? '◀ Chặng trước' : (curLessonIdx > 0 ? `◀ Bài ${lessons[curLessonIdx - 1].number}` : '◀ Chặng trước'));
+        prevBtn.textContent = curMode !== 'lesson' ? '◀ Về Bài giảng' : (curBeatIdx > 0 ? '◀ Chặng trước' : (curLessonIdx > 0 ? `◀ ${fmtLessonNum(lessons[curLessonIdx - 1])}` : '◀ Chặng trước'));
       }
       if (nextBtn) {
         const isLastBeat = curBeatIdx >= lesson.beats.length - 1;
         const hasNextLesson = curLessonIdx < lessons.length - 1;
         nextBtn.disabled = curMode === 'lesson' && isLastBeat && !hasNextLesson;
-        if (curMode !== 'lesson') nextBtn.textContent = hasNextLesson ? `Sang Bài ${lessons[curLessonIdx + 1].number} →` : '📖 Về Bài giảng';
+        if (curMode !== 'lesson') nextBtn.textContent = hasNextLesson ? `Sang ${fmtLessonNum(lessons[curLessonIdx + 1])} →` : '📖 Về Bài giảng';
         else if (!isLastBeat) nextBtn.textContent = 'Chặng tiếp theo ▶';
-        else if (hasNextLesson) nextBtn.textContent = `Sang Bài ${lessons[curLessonIdx + 1].number}: ${lessons[curLessonIdx + 1].shortTitle} →`;
-        else nextBtn.textContent = '🏆 Đã hoàn tất 9 Bài giảng!';
+        else if (hasNextLesson) nextBtn.textContent = `Sang ${fmtLessonNum(lessons[curLessonIdx + 1])}: ${lessons[curLessonIdx + 1].shortTitle} →`;
+        else nextBtn.textContent = `🏆 Đã hoàn tất ${lessons.length} Bài giảng!`;
       }
 
       renderRoadmap();
@@ -1321,10 +1354,15 @@
       $('theme-studio-btn')?.click();
     });
     $('lt-open-lab-btn')?.addEventListener('click', () => {
-      const id = getCurLesson().id;
+      const lesson = getCurLesson();
       closeLecture();
+      if (lesson.id === 'adv-lp-ilp-theory') {
+        if (global.AppBridge?.switchMainTab) global.AppBridge.switchMainTab('assignment');
+        if (global.AssignmentUI?.openSubtab) global.AssignmentUI.openSubtab('m2');
+        return;
+      }
       if (global.AppBridge?.switchMainTab) global.AppBridge.switchMainTab('theory');
-      if (global.AppBridge?.switchSubTab) global.AppBridge.switchSubTab(id);
+      if (global.AppBridge?.switchSubTab) global.AppBridge.switchSubTab(lesson.id);
     });
     $('lt-goto-exam-btn')?.addEventListener('click', () => {
       const id = getCurLesson().id;
@@ -1347,8 +1385,7 @@
       else if (curLessonIdx < lessons.length - 1) goTo(curLessonIdx + 1, 0);
     });
 
-    // External Launchers (Header button + Tab 1 Handbook Bar button)
-    $('lecture-open-header-btn')?.addEventListener('click', () => openLecture());
+    // External Launcher (Tab 1 Handbook Bar button)
     $('lecture-open-bar-btn')?.addEventListener('click', () => openLecture(global.AppBridge?.activeSubTab));
 
     // Keyboard shortcuts inside Full-Screen Lecture Theatre

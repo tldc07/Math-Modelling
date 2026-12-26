@@ -1,20 +1,22 @@
 /* ==========================================================================
    Math Modelling Visual Studio — Cute Draggable Cozy Widgets & Ambient FX
-   6 independent toggleable & draggable widgets:
+   7 independent toggleable & draggable widgets:
      1. cat-milk       : Bé Mèo uống sữa (animated SVG, click to pet!)
      2. watering-plant : Chậu cây đang được tưới nước (3 growth stages!)
      3. quote-card     : Quote động lực (20 curated Vietnamese quotes)
      4. boba-steam     : Ly nước ấm bốc khói (Matcha / Trà sữa / Cà phê)
      5. sleepy-bunny   : Thỏ con trên mây (Đọc sách / Ngủ mơ điểm 10)
      6. focus-timer    : Đồng hồ Pomodoro Mini (25 / 5 / 15 phút)
+     7. quick-note     : Ghi chú tạm gác / Quick Note (Parking Lot + Nháp tự do)
    + 5 Ambient Particle Layers (sakura, fireflies, snow, leaves, bubbles)
-   Persists all toggles, positions, scale, opacity & ambient in localStorage.
+   Persists all toggles, positions, scale, opacity, notes & ambient in localStorage.
    Zero-build, 100% file:// safe IIFE exposing window.CozyDecorUI.
    ========================================================================== */
 (function (global) {
   'use strict';
 
   const STORAGE_KEY = 'hcmut_mm_cozy_decor_v1';
+  const NOTES_STORAGE_KEY = 'hcmut_mm_quick_notes_v1';
 
   const QUOTES = [
     { text: 'Mỗi bài toán khó chỉ là vài định nghĩa dễ đứng cạnh nhau thôi.', author: 'Từ gốc tới ngọn' },
@@ -45,7 +47,27 @@
     { id: 'quote-card',     icon: '💌', name: 'Quote động lực' },
     { id: 'boba-steam',     icon: '🧋', name: 'Trà sữa ấm' },
     { id: 'sleepy-bunny',   icon: '🐰', name: 'Thỏ đọc sách' },
-    { id: 'focus-timer',    icon: '⏰', name: 'Pomodoro mini' }
+    { id: 'focus-timer',    icon: '⏰', name: 'Pomodoro mini' },
+    { id: 'quick-note',     icon: '📝', name: 'Ghi chú tạm gác' }
+  ];
+
+  const NOTE_TAGS = [
+    { id: 'worry',  icon: '💭', label: 'Vướng bận', short: 'Vướng bận' },
+    { id: 'remind', icon: '⏳', label: 'Nhắc việc', short: 'Nhắc việc' },
+    { id: 'idea',   icon: '💡', label: 'Hỏi / Ý tưởng', short: 'Ý tưởng' }
+  ];
+
+  const PARK_MESSAGES = [
+    'Đã cất gọn rồi! Yên tâm học tiếp nha 🌿',
+    'Tạm gác khỏi đầu, tập trung 100% nhé ✨',
+    'Ghi lại an toàn rồi, xong buổi học xử lý sau 💛',
+    'Đầu nhẹ hẳn đi đúng không? Tiếp tục nào!'
+  ];
+
+  const DONE_MESSAGES = [
+    'Gỡ xong 1 vướng bận — nhẹ đầu quá! 🎉',
+    'Giỏi lắm, thêm 1 việc hoàn tất ⭐',
+    'Xử lý gọn gàng luôn nè ✨'
   ];
 
   const AMBIENT_META = [
@@ -84,9 +106,10 @@
       'cat-milk':       { x: 18, y: Math.max(82, vh - 198) },
       'watering-plant': { x: 164, y: Math.max(82, vh - 198) },
       'quote-card':     { x: Math.max(16, vw - 238), y: 84 },
-      'boba-steam':     { x: Math.max(16, vw - 148), y: Math.max(82, vh - 270) },
+      'boba-steam':     { x: 18, y: Math.min(Math.max(82, vh - 332), 312) },
       'sleepy-bunny':   { x: 18, y: 158 },
-      'focus-timer':    { x: Math.max(16, vw - 198), y: 222 }
+      'focus-timer':    { x: Math.max(16, vw - 198), y: 218 },
+      'quick-note':     { x: Math.max(16, vw - 272), y: Math.max(82, vh - 446) }
     };
   }
 
@@ -99,7 +122,8 @@
         'quote-card': wide,
         'boba-steam': false,
         'sleepy-bunny': false,
-        'focus-timer': false
+        'focus-timer': false,
+        'quick-note': wide
       },
       positions: defaultPositions(),
       ambient: 'none',
@@ -108,8 +132,51 @@
       quoteIdx: 0,
       plantStage: 1,
       drinkIdx: 0,
-      bunnySleep: false
+      bunnySleep: false,
+      noteCollapsed: false,
+      noteMode: 'list', // 'list' | 'pad'
+      noteTag: 'worry',
+      noteFilter: 'active' // 'all' | 'active' | 'done'
     };
+  }
+
+  function loadNotes() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(NOTES_STORAGE_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        const items = Array.isArray(raw.items)
+          ? raw.items.filter(x => x && typeof x.text === 'string' && x.text.trim()).map(x => ({
+              id: String(x.id || ('n_' + Math.random().toString(36).slice(2, 9))),
+              text: String(x.text).slice(0, 240),
+              tag: NOTE_TAGS.some(t => t.id === x.tag) ? x.tag : 'worry',
+              done: !!x.done,
+              time: String(x.time || '')
+            }))
+          : [];
+        return {
+          items,
+          scratchpad: typeof raw.scratchpad === 'string' ? raw.scratchpad : ''
+        };
+      }
+    } catch (_) {}
+    return { items: [], scratchpad: '' };
+  }
+
+  function saveNotes(data) {
+    try { localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
+  }
+
+  function escHtml(s) {
+    return String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatNowHHMM() {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   }
 
   function loadState() {
@@ -137,6 +204,10 @@
         if (Number.isInteger(saved.plantStage)) base.plantStage = Math.max(0, Math.min(2, saved.plantStage));
         if (Number.isInteger(saved.drinkIdx)) base.drinkIdx = Math.max(0, Math.min(DRINKS.length - 1, saved.drinkIdx));
         if (typeof saved.bunnySleep === 'boolean') base.bunnySleep = saved.bunnySleep;
+        if (typeof saved.noteCollapsed === 'boolean') base.noteCollapsed = saved.noteCollapsed;
+        if (['list', 'pad'].includes(saved.noteMode)) base.noteMode = saved.noteMode;
+        if (NOTE_TAGS.some(t => t.id === saved.noteTag)) base.noteTag = saved.noteTag;
+        if (['all', 'active', 'done'].includes(saved.noteFilter)) base.noteFilter = saved.noteFilter;
       }
     } catch (_) {}
     return base;
@@ -441,7 +512,7 @@
       let startX = 0, startY = 0, origX = 0, origY = 0;
 
       el.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('button')) return;
+        if (e.target.closest('button, input, textarea, select, label, [data-no-drag]')) return;
         dragging = true;
         moved = false;
         startX = e.clientX;
@@ -478,7 +549,7 @@
       return el;
     }
 
-    // 3. Build all 6 cute widgets!
+    // 3. Build all 7 cute widgets!
     // Widget 1: Cat drinking milk
     makeWidget('cat-milk', `
       <div class="cozy-widget-inner">
@@ -647,6 +718,267 @@
       }
     });
 
+    // Widget 7: Quick Note / Parking Lot ("Ghi chú tạm gác để tập trung học")
+    const notesData = loadNotes();
+    const noteEl = makeWidget('quick-note', `<div class="cozy-note-host" data-note-host></div>`, () => {
+      // Only fires on true click (not after dragging!)
+      if (state.noteCollapsed) {
+        state.noteCollapsed = false;
+        saveState(state);
+        renderQuickNote();
+        requestAnimationFrame(() => clampWidget('quick-note'));
+      }
+    });
+    noteEl.classList.add('cozy-widget-note');
+
+    // Prevent typing inside Quick Note from triggering global shortcuts (e.g. Lecture arrows/Esc)
+    noteEl.addEventListener('keydown', (e) => {
+      if (e.target.closest('input, textarea')) {
+        e.stopPropagation();
+        if (e.key === 'Escape') {
+          e.target.blur();
+        }
+      }
+    });
+
+    function tagMeta(id) {
+      return NOTE_TAGS.find(t => t.id === id) || NOTE_TAGS[0];
+    }
+
+    function renderQuickNote() {
+      const host = noteEl.querySelector('[data-note-host]');
+      if (!host) return;
+      const activeCount = notesData.items.filter(x => !x.done).length;
+      const doneCount = notesData.items.length - activeCount;
+
+      if (state.noteCollapsed) {
+        host.innerHTML = `
+          <div class="cozy-note-pill" data-note-expand-bar title="Click để mở • Giữ chuột để kéo">
+            <span class="cozy-note-pill-title">📝 Tạm gác</span>
+            <span class="cozy-note-badge ${activeCount > 0 ? 'has-items' : ''}">${activeCount}</span>
+            <button type="button" class="cozy-note-icon-btn" data-note-toggle-collapse title="Mở rộng ghi chú tạm gác">▾</button>
+            <button type="button" class="cozy-close-btn" title="Ẩn ghi chú tạm gác (bật lại trong Giao diện)">×</button>
+          </div>`;
+        noteEl.classList.add('is-collapsed');
+        return;
+      }
+      noteEl.classList.remove('is-collapsed');
+
+      const filteredItems = notesData.items.filter(item => {
+        if (state.noteFilter === 'active') return !item.done;
+        if (state.noteFilter === 'done') return item.done;
+        return true;
+      });
+
+      const listBody = state.noteMode === 'list'
+        ? `
+          <form class="cozy-note-form" data-note-form data-no-drag>
+            <input type="text" class="cozy-note-input" data-note-input maxlength="240"
+              placeholder="Ghi điều vướng bận rồi gác qua học tiếp..." aria-label="Ghi chú tạm gác">
+            <button type="submit" class="cozy-note-add-btn" title="Cất vào danh sách tạm gác (Enter)">Gác</button>
+          </form>
+          <div class="cozy-note-tags" data-no-drag>
+            ${NOTE_TAGS.map(t => `
+              <button type="button" class="cozy-note-tag-btn ${state.noteTag === t.id ? 'active' : ''}" data-note-tag="${t.id}" title="Gắn nhãn ${t.label}">
+                ${t.icon} ${t.short}
+              </button>`).join('')}
+          </div>
+          <div class="cozy-note-filter-row" data-no-drag>
+            <button type="button" class="cozy-note-filter-btn ${state.noteFilter === 'active' ? 'active' : ''}" data-note-filter="active">Đang gác (${activeCount})</button>
+            <button type="button" class="cozy-note-filter-btn ${state.noteFilter === 'done' ? 'active' : ''}" data-note-filter="done">Đã xong (${doneCount})</button>
+            <button type="button" class="cozy-note-filter-btn ${state.noteFilter === 'all' ? 'active' : ''}" data-note-filter="all">Tất cả</button>
+          </div>
+          <div class="cozy-note-list" data-no-drag>
+            ${filteredItems.length
+              ? filteredItems.map(item => {
+                  const tm = tagMeta(item.tag);
+                  return `
+                    <div class="cozy-note-item tag-${item.tag} ${item.done ? 'is-done' : ''}" data-note-id="${escHtml(item.id)}">
+                      <button type="button" class="cozy-note-check" data-note-check="${escHtml(item.id)}" aria-label="${item.done ? 'Đánh dấu chưa xong' : 'Đánh dấu đã xử lý'}" title="${item.done ? 'Chuyển về đang gác' : 'Đã giải quyết xong!'}">${item.done ? '✓' : ''}</button>
+                      <div class="cozy-note-body">
+                        <div class="cozy-note-text">${escHtml(item.text)}</div>
+                        <div class="cozy-note-meta">${tm.icon} ${tm.short}${item.time ? ` · ${escHtml(item.time)}` : ''}</div>
+                      </div>
+                      <button type="button" class="cozy-note-del" data-note-del="${escHtml(item.id)}" title="Xóa ghi chú này" aria-label="Xóa">×</button>
+                    </div>`;
+                }).join('')
+              : `<div class="cozy-note-empty">${
+                  state.noteFilter === 'done'
+                    ? 'Chưa có mục nào đánh dấu xong.'
+                    : (notesData.items.length === 0
+                      ? 'Đầu óc thông thoáng rồi! Có điều gì đang vướng bận hay nhắc việc, cứ gác tạm vào đây rồi học tiếp nhé 🌿'
+                      : 'Tất cả điều vướng bận đã xử lý xong! Giỏi quá 🎉')
+                }</div>`}
+          </div>
+          <div class="cozy-note-foot" data-no-drag>
+            <span>💾 Tự lưu cục bộ</span>
+            ${doneCount > 0 ? `<button type="button" class="cozy-note-clear-btn" data-note-clear-done>Dọn đã xong (${doneCount})</button>` : '<span>Giữ đầu thanh thản</span>'}
+          </div>`
+        : `
+          <div class="cozy-note-pad-wrap" data-no-drag>
+            <textarea class="cozy-note-textarea" data-note-pad rows="6" placeholder="Viết nhanh mọi suy nghĩ, nhắc nhở, link cần xem sau hoặc câu muốn hỏi thầy...&#10;Gõ đến đâu tự lưu đến đó!">${escHtml(notesData.scratchpad)}</textarea>
+            <div class="cozy-note-foot">
+              <span data-note-pad-count>${notesData.scratchpad.length} ký tự · Tự lưu</span>
+              ${notesData.scratchpad ? `<button type="button" class="cozy-note-clear-btn" data-note-pad-clear>Xóa nháp</button>` : ''}
+            </div>
+          </div>`;
+
+      host.innerHTML = `
+        <div class="cozy-note-card">
+          <div class="cozy-note-header">
+            <div class="cozy-note-title-wrap">
+              <span class="cozy-note-title">📝 Ghi chú tạm gác</span>
+              <span class="cozy-note-badge ${activeCount > 0 ? 'has-items' : ''}" data-note-count>${activeCount}</span>
+            </div>
+            <div class="cozy-note-head-actions">
+              <button type="button" class="cozy-note-icon-btn" data-note-toggle-collapse title="Thu gọn thành thanh nhỏ">—</button>
+              <button type="button" class="cozy-note-icon-btn cozy-note-hide-btn" data-note-hide title="Ẩn ghi chú tạm gác (bật lại trong Giao diện)">×</button>
+            </div>
+          </div>
+          <div class="cozy-note-tabs" data-no-drag>
+            <button type="button" class="cozy-note-tab ${state.noteMode === 'list' ? 'active' : ''}" data-note-mode="list">📌 Nhắc việc (${activeCount})</button>
+            <button type="button" class="cozy-note-tab ${state.noteMode === 'pad' ? 'active' : ''}" data-note-mode="pad">🗒 Nháp tự do</button>
+          </div>
+          ${listBody}
+        </div>`;
+
+      const form = host.querySelector('[data-note-form]');
+      if (form) {
+        form.addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const inp = host.querySelector('[data-note-input]');
+          const text = (inp ? inp.value : '').trim();
+          if (!text) return;
+          notesData.items.unshift({
+            id: 'n_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+            text,
+            tag: state.noteTag,
+            done: false,
+            time: formatNowHHMM()
+          });
+          if (state.noteFilter === 'done') state.noteFilter = 'active';
+          saveNotes(notesData);
+          saveState(state);
+          renderQuickNote();
+          requestAnimationFrame(() => {
+            clampWidget('quick-note');
+            host.querySelector('[data-note-input]')?.focus();
+          });
+          showBubble(noteEl, PARK_MESSAGES[Math.floor(Math.random() * PARK_MESSAGES.length)]);
+          burstEmoji(noteEl, ['📌', '🌿', '✨']);
+        });
+      }
+
+      const pad = host.querySelector('[data-note-pad]');
+      if (pad) {
+        pad.addEventListener('input', () => {
+          notesData.scratchpad = pad.value;
+          saveNotes(notesData);
+          const cnt = host.querySelector('[data-note-pad-count]');
+          if (cnt) cnt.textContent = `${notesData.scratchpad.length} ký tự · Tự lưu`;
+          const hadClear = !!host.querySelector('[data-note-pad-clear]');
+          if (Boolean(notesData.scratchpad) !== hadClear) {
+            const foot = host.querySelector('.cozy-note-pad-wrap .cozy-note-foot');
+            if (foot) {
+              foot.innerHTML = `<span data-note-pad-count>${notesData.scratchpad.length} ký tự · Tự lưu</span>${notesData.scratchpad ? `<button type="button" class="cozy-note-clear-btn" data-note-pad-clear>Xóa nháp</button>` : ''}`;
+            }
+          }
+        });
+      }
+    }
+
+    noteEl.addEventListener('click', (e) => {
+      if (e.target.closest('[data-note-hide]')) {
+        e.stopPropagation();
+        state.enabled['quick-note'] = false;
+        saveState(state);
+        applyAll();
+        syncStudioUI();
+        return;
+      }
+      if (e.target.closest('[data-note-toggle-collapse]')) {
+        e.stopPropagation();
+        state.noteCollapsed = !state.noteCollapsed;
+        saveState(state);
+        renderQuickNote();
+        requestAnimationFrame(() => clampWidget('quick-note'));
+        return;
+      }
+      const modeBtn = e.target.closest('[data-note-mode]');
+      if (modeBtn) {
+        e.stopPropagation();
+        state.noteMode = modeBtn.dataset.noteMode;
+        saveState(state);
+        renderQuickNote();
+        requestAnimationFrame(() => clampWidget('quick-note'));
+        return;
+      }
+      const tagBtn = e.target.closest('[data-note-tag]');
+      if (tagBtn) {
+        e.stopPropagation();
+        state.noteTag = tagBtn.dataset.noteTag;
+        saveState(state);
+        const inp = noteEl.querySelector('[data-note-input]');
+        const keepVal = inp ? inp.value : '';
+        renderQuickNote();
+        const nextInp = noteEl.querySelector('[data-note-input]');
+        if (nextInp) { nextInp.value = keepVal; nextInp.focus(); }
+        return;
+      }
+      const filterBtn = e.target.closest('[data-note-filter]');
+      if (filterBtn) {
+        e.stopPropagation();
+        state.noteFilter = filterBtn.dataset.noteFilter;
+        saveState(state);
+        renderQuickNote();
+        requestAnimationFrame(() => clampWidget('quick-note'));
+        return;
+      }
+      const checkBtn = e.target.closest('[data-note-check]');
+      if (checkBtn) {
+        e.stopPropagation();
+        const target = notesData.items.find(x => x.id === checkBtn.dataset.noteCheck);
+        if (target) {
+          target.done = !target.done;
+          saveNotes(notesData);
+          renderQuickNote();
+          requestAnimationFrame(() => clampWidget('quick-note'));
+          if (target.done) {
+            showBubble(noteEl, DONE_MESSAGES[Math.floor(Math.random() * DONE_MESSAGES.length)]);
+            burstEmoji(noteEl, ['✓', '⭐', '✨']);
+          }
+        }
+        return;
+      }
+      const delBtn = e.target.closest('[data-note-del]');
+      if (delBtn) {
+        e.stopPropagation();
+        notesData.items = notesData.items.filter(x => x.id !== delBtn.dataset.noteDel);
+        saveNotes(notesData);
+        renderQuickNote();
+        requestAnimationFrame(() => clampWidget('quick-note'));
+        return;
+      }
+      if (e.target.closest('[data-note-clear-done]')) {
+        e.stopPropagation();
+        notesData.items = notesData.items.filter(x => !x.done);
+        saveNotes(notesData);
+        renderQuickNote();
+        requestAnimationFrame(() => clampWidget('quick-note'));
+        showBubble(noteEl, 'Đã dọn sạch việc xong rồi 🧹✨');
+        return;
+      }
+      if (e.target.closest('[data-note-pad-clear]')) {
+        e.stopPropagation();
+        notesData.scratchpad = '';
+        saveNotes(notesData);
+        renderQuickNote();
+        showBubble(noteEl, 'Trang nháp mới tinh! 🗒');
+      }
+    });
+
+    renderQuickNote();
+
     function applyAll() {
       const sc = scaleFactor(state.scale);
       Object.keys(els).forEach(id => {
@@ -734,7 +1066,7 @@
         </div>
 
         <div class="text-sm text-muted" style="padding:8px 10px;border-radius:8px;background:var(--bg-input);border:1px solid var(--border)">
-          💡 <strong>Mẹo nhỏ:</strong> Giữ chuột (hoặc ngón tay) kéo bất kỳ món nào tới góc bạn thích. Bấm vào <strong>mèo</strong> để vuốt ve, bấm <strong>chậu cây</strong> để cây nở hoa, bấm <strong>quote</strong> để đổi câu động viên! Khi vào <em>Chế độ Thi thật CBT</em>, trang trí tự ẩn để bạn tập trung 100%.
+          💡 <strong>Mẹo nhỏ:</strong> Giữ chuột (hoặc ngón tay) kéo bất kỳ món nào tới góc bạn thích. Có điều gì đang vướng bận hay nhắc việc, cứ ghi vào <strong>📝 Ghi chú tạm gác</strong> (tự lưu cục bộ, thu gọn được thành thanh nhỏ) rồi yên tâm tập trung học! Khi vào <em>Chế độ Thi thật CBT</em>, mọi widget tự ẩn để bạn tập trung 100%.
         </div>`;
 
       studioContainer.querySelectorAll('[data-decor-toggle]').forEach(btn => {
@@ -769,7 +1101,7 @@
         syncStudioUI();
       });
       document.getElementById('ts-decor-preset-cozy')?.addEventListener('click', () => {
-        state.enabled = { 'cat-milk': true, 'watering-plant': true, 'quote-card': true, 'boba-steam': false, 'sleepy-bunny': false, 'focus-timer': false };
+        state.enabled = { 'cat-milk': true, 'watering-plant': true, 'quote-card': true, 'boba-steam': false, 'sleepy-bunny': false, 'focus-timer': false, 'quick-note': true };
         state.ambient = 'sakura';
         saveState(state);
         applyAll();
@@ -821,8 +1153,10 @@
         saveState(state);
         applyAll();
       },
+      getNotes: () => notesData,
       WIDGET_META,
-      AMBIENT_META
+      AMBIENT_META,
+      NOTES_STORAGE_KEY
     };
   }
 

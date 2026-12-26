@@ -263,15 +263,15 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
     '\\langle': '⟨', '\\rangle': '⟩', '\\mid': '|', '\\parallel': '∥',
     '\\infty': '∞', '\\sum': '∑', '\\prod': '∏', '\\int': '∫', '\\sqrt': '√', '\\partial': '∂',
     '\\ll': '≪', '\\gg': '≫', '\\oplus': '⊕', '\\otimes': '⊗', '\\triangle': '△',
-    '\\land': '∧', '\\wedge': '∧', '\\lor': '∨', '\\vee': '∨', '\\lnot': '¬', '\\neg': '¬',
+    '\\land': '∧', '\\wedge': '∧', '\\bigwedge': '⋀', '\\lor': '∨', '\\vee': '∨', '\\bigvee': '⋁', '\\lnot': '¬', '\\neg': '¬', '\\ell': 'ℓ',
     '\\in': '∈', '\\notin': '∉', '\\subset': '⊂', '\\subseteq': '⊆', '\\subsetneq': '⊊',
     '\\supset': '⊃', '\\supseteq': '⊇', '\\supsetneq': '⊋',
     '\\cup': '∪', '\\bigcup': '⋃', '\\cap': '∩', '\\bigcap': '⋂', '\\setminus': '∖', '\\emptyset': '∅',
     '\\forall': '∀', '\\exists': '∃', '\\dots': '…', '\\ldots': '…', '\\cdots': '⋯',
-    '\\alpha': 'α', '\\beta': 'β', '\\gamma': 'γ', '\\delta': 'δ', '\\Delta': 'Δ',
+    '\\alpha': 'α', '\\beta': 'β', '\\gamma': 'γ', '\\Gamma': 'Γ', '\\delta': 'δ', '\\Delta': 'Δ',
     '\\epsilon': 'ε', '\\varepsilon': 'ε', '\\theta': 'θ', '\\lambda': 'λ', '\\mu': 'μ',
     '\\pi': 'π', '\\sigma': 'σ', '\\Sigma': 'Σ', '\\tau': 'τ', '\\phi': 'φ', '\\Phi': 'Φ',
-    '\\omega': 'ω', '\\Omega': 'Ω', '\\rho': 'ρ', '\\eta': 'η', '\\kappa': 'κ', '\\nu': 'ν', '\\xi': 'ξ', '\\zeta': 'ζ', '\\psi': 'ψ', '\\chi': 'χ',
+    '\\omega': 'ω', '\\Omega': 'Ω', '\\rho': 'ρ', '\\eta': 'η', '\\kappa': 'κ', '\\nu': 'ν', '\\xi': 'ξ', '\\zeta': 'ζ', '\\psi': 'ψ', '\\chi': 'χ', '\\aleph': 'ℵ',
     '\\circ': '∘', '\\bullet': '•', '\\star': '★', '\\succ': '≻', '\\prec': '≺',
     '\\downarrow': '↓', '\\uparrow': '↑', '\\circlearrowleft': '↺', '\\nabla': '∇',
     '\\quad': ' ', '\\qquad': '  ', '\\;': ' ', '\\:': ' ', '\\,': ' ', '\\ ': ' ', '\\!': '',
@@ -427,8 +427,8 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
             continue;
           }
         }
-        // \textbf / \textit / \texttt / \text / \mathbb / \mathcal / \mathbf (LONG BEFORE SHORT!)
-        const textMatch = tex.slice(i).match(/^\\(textbf|textit|texttt|text|mathrm|mathbf|mathit|operatorname|mathcal|mathbb)\b\s*/);
+        // \textbf / \textit / \texttt / \text / \mathbb / \mathcal / \mathbf / \boldsymbol (LONG BEFORE SHORT!)
+        const textMatch = tex.slice(i).match(/^\\(textbf|textit|texttt|text|mathrm|mathbf|boldsymbol|mathit|operatorname|mathcal|mathbb)\b\s*/);
         if (textMatch) {
           const g = extractBraceGroup(tex, i + textMatch[0].length);
           if (g) {
@@ -436,7 +436,7 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
             if (cmd === 'mathbb' || cmd === 'mathcal') {
               const mapped = g.content.trim().split('').map(c => BLACKBOARD_MAP[c] || c).join('');
               out += `<span class="math-text">${escapeHtml(mapped)}</span>`;
-            } else if (cmd === 'textbf' || cmd === 'mathbf') {
+            } else if (cmd === 'textbf' || cmd === 'mathbf' || cmd === 'boldsymbol') {
               out += `<strong>${convertTexSegment(g.content)}</strong>`;
             } else if (cmd === 'textit' || cmd === 'mathit') {
               out += `<em>${convertTexSegment(g.content)}</em>`;
@@ -456,7 +456,7 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
           const full = cmdMatch[0];
           if (full in LATEX_SYMBOLS) {
             out += LATEX_SYMBOLS[full];
-          } else if (['\\log', '\\ln', '\\max', '\\min', '\\mod', '\\bmod', '\\sin', '\\cos', '\\tan', '\\lim', '\\det', '\\gcd', '\\text'].includes(full)) {
+          } else if (['\\log', '\\ln', '\\max', '\\min', '\\mod', '\\bmod', '\\sin', '\\cos', '\\tan', '\\arctan', '\\lim', '\\det', '\\gcd', '\\text'].includes(full)) {
             out += `<span class="math-text">${full.replace(/^\\b?/, '')}</span>`;
           } else if (full === '\\pmod') {
             const g = extractBraceGroup(tex, i + full.length);
@@ -803,6 +803,11 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
     if (simContext && !isQuizReq && (q.includes('màn hình') || q.includes('bên phải') || q.includes('sổ tay') || q.includes('chưa rõ') || q.includes('công thức này') || q.includes('bước này') || q.includes('hiển thị') || q.includes('bài giảng') || q.includes('chặng'))) {
       res = {
         cleanText: `**[Chế độ Demo — Đã đồng bộ trực tiếp màn hình hiện tại!]**\n\nNgữ cảnh mình đang đọc được từ màn hình của bạn:\n\`\`\`\n${simContext.slice(0, 950)}${simContext.length > 950 ? '\n...(rút gọn)' : ''}\n\`\`\`\nHãy dán **Gemini API Key** (miễn phí tại Google AI Studio) ở thanh trên để Gemini giải thích chi tiết đúng câu hỏi *"${userMessage}"* theo ngữ cảnh này!`,
+        action: null
+      };
+    } else if (q.includes('assignment') || q.includes('btl') || q.includes('iap') || q.includes('cb002') || q.includes('sinz') || q.includes('687995084') || q.includes('streamlit') || q.includes('fatigue')) {
+      res = {
+        cleanText: `**[Chế độ Demo — Ôn tập Bài tập lớn IAP (\`CO2011-261-CC-2353284\`, seed \`687995084\`)]**\n\nTóm tắt 5 mốc kiến thức dễ hỏi nhất trong phần **Ownership Check cuối kỳ**:\n1. **M1 (Logic & SAT):** Dùng bộ đếm tuần tự **Sinz (2005)** ($(n-1)k$ biến phụ, $(2k+1)n - 4k$ mệnh đề) thay cho tổ hợp trực tiếp; lõi UNSAT trên ca \`S1\` gồm đúng **16 nguồn ngữ nghĩa** (1 \`capacity\` + 8 \`availability\` + 7 \`perturbation_busy\`), chứng minh *subset-minimal* (không khẳng định *minimum-cardinality*).\n2. **M2 (ILP 2 vòng):** Tải đỉnh giảm \`16 → 10\` (chạm cận dưới $\\lceil 716/73\\rceil = 10$), phạt giảm \`627.74 → 297.97\`; thêm bất đẳng thức siết nguyên $d_i \\ge \\theta + (1-2\\theta)(w_i - k)$ để nâng cận dưới LP relaxation.\n3. **M3 (Automata):** Tích 3 DFA thời gian thu gọn \`1.536 → 404 → 20\` (4 luật: \`9.216 → 2.163 → 96\`); 161 ngày hỗn hợp xử lý bằng **8 token & 2 phép chiếu tách biệt**; Temporal ILP chứng minh **INFEASIBLE** do nút thắt \`CB002\` ngày 22–23/05 (**cầu 8 > cung tối đa 7**).\n4. **M4 (Dynamics — Hướng B):** $a=0.5, r=0.1 \\implies b=0.713687, F^*=2.542872, H=5.085743$; Jacobian $J=aI$ làm phương sai giảm 4 lần/tuần dưới đầu vào chung; tối ưu ngưỡng giảm lượt vượt \`14 → 9\` và tổng vượt \`6.26 → 4.73\` mà vẫn giữ nguyên đỉnh 10 và phạt M2 \`297.97\`!\n5. **M5 (Streamlit):** 4/4 tuần mẫu đều SAT, tuần \`18 May\` bị DFA *Rejected*; ca \`Terminal-Night\` fallback an toàn về lịch gắn nhãn \`M2\`; kiểm tra **SHA-256 + seed** trước khi nạp \`course_reference.json\`.\n\n*(Dán Gemini API Key miễn phí để hỏi sâu bất kỳ hàm Python hoặc chứng minh nào trong repo!)*`,
         action: null
       };
     } else if (q.includes('pumping') || q.includes('bổ đề bơm') || q.includes('regex')) {
