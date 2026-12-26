@@ -1569,6 +1569,8 @@
 
       const flagEntry = (window.ExamFlags && window.ExamFlags.get(q.id)) || null;
       const isArchived = !!flagEntry;
+      const filtered = getFiltered();
+      const curIdx = filtered.findIndex(x => x.id === q.id);
       const isAdv = q.tier === 'advanced';
       const cleanSrcCard = isAdv ? String(q.source || '').replace(/^🌟\s*Nâng cao\s*·\s*/i, '') : q.source;
       const advLessonObj = isAdv && window.LectureCurriculum && Array.isArray(window.LectureCurriculum.LESSONS)
@@ -1612,6 +1614,12 @@
             <div class="mt-2">${GT.formatMarkdown(q.explanation)}</div>
           </div>
         ` : `<div class="text-muted text-sm mt-2">💡 Mẹo: Hãy xem cửa sổ mô phỏng trực quan ngay bên phải để tự kiểm chứng trước khi chọn đáp án!</div>`}
+        ${filtered.length > 0 ? `
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-4" style="padding-top:12px;border-top:1px solid var(--border)">
+            <button type="button" class="btn btn-sm" id="exam-prev-btn" ${curIdx <= 0 ? 'disabled' : ''}>← Câu trước</button>
+            <span class="text-sm text-muted">Câu <strong>${curIdx + 1}</strong> / ${filtered.length}</span>
+            <button type="button" class="btn btn-sm btn-primary" id="exam-next-btn" ${curIdx < 0 || curIdx >= filtered.length - 1 ? 'disabled' : ''}>Câu tiếp →</button>
+          </div>` : ''}
       `;
 
       $('exam-question-card').querySelectorAll('[data-choice]').forEach(btn => {
@@ -1621,6 +1629,17 @@
         });
       });
 
+      const goExamOffset = (delta) => {
+        const nextIdx = curIdx + delta;
+        if (nextIdx < 0 || nextIdx >= filtered.length) return;
+        selectedId = filtered[nextIdx].id;
+        renderList();
+        renderQuestion();
+        $('exam-list')?.querySelector(`[data-qid="${selectedId}"]`)?.scrollIntoView({ block: 'nearest' });
+        $('exam-question-card')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      };
+      $('exam-prev-btn')?.addEventListener('click', () => goExamOffset(-1));
+      $('exam-next-btn')?.addEventListener('click', () => goExamOffset(1));
       $('exam-toggle-title-btn')?.addEventListener('click', () => {
         setTitlesHidden(!isTitlesHidden());
       });
