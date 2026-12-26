@@ -32,7 +32,7 @@
     mortgage:   { name: '📖 Vay mua nhà 500tr (0.5%/tháng, trả 5tr/tháng)', r: 1.005, b: -5, a0: 500, steps: 24, target: 0 },
     quiz3_loan: { name: '🎯 Quiz 3 HK233 — Vay $1000, lãi 2%/tháng, trả $25/tháng', r: 1.02, b: -25, a0: 1000, steps: 15, target: '' },
     deprec:     { name: '📝 Đề HK241 — Khấu hao xe giảm 15%/năm (a₀=500tr)', r: 0.85, b: 0, a0: 500, steps: 12, target: 250 },
-    citi_debt:  { name: '🎯 Quiz 3 — Nợ xấu CITI: aₙ₊₁ = 0.8 aₙ + 12 (a₀=100)', r: 0.8, b: 12, a0: 100, steps: 15, target: '' },
+    citi_debt:  { name: '🎯 Quiz 3 — Nợ xấu CITI: a(n+1) = 0.8 a(n) + 12 (a₀=100)', r: 0.8, b: 12, a0: 100, steps: 15, target: '' },
     rabbits:    { name: '📖 Bài toán Thỏ — tăng 20%/kỳ, săn 30 con (a₀=200)', r: 1.2, b: -30, a0: 200, steps: 12, target: '' }
   };
 
@@ -42,7 +42,7 @@
     cycle2:     { name: '🔁 Logistic r=2.2 (Chu kỳ 2 — Mất ổn định vì f\'(1) = -1.2)', expr: 'x + r*x*(1-x)', r: 2.2, a0: 0.2, steps: 26, xMin: 0, xMax: 1.4 },
     cycle4:     { name: '🔀 Logistic r=2.5 (Chu kỳ 4 — Nhân đôi chu kỳ)', expr: 'x + r*x*(1-x)', r: 2.5, a0: 0.2, steps: 30, xMin: 0, xMax: 1.45 },
     chaos:      { name: '🔥 Logistic r=2.8 (Hỗn loạn / Chaos — r > 2.57!)', expr: 'x + r*x*(1-x)', r: 2.8, a0: 0.2, steps: 36, xMin: 0, xMax: 1.45 },
-    mm5_quad:   { name: '📝 MM5 / HK233 — Ánh xạ xₙ₊₁ = r·x(1-x) với r=3.2', expr: 'r*x*(1-x)', r: 3.2, a0: 0.25, steps: 24, xMin: 0, xMax: 1.05 }
+    mm5_quad:   { name: '📝 MM5 / HK233 — Ánh xạ x(n+1) = r·x(1-x) với r=3.2', expr: 'r*x*(1-x)', r: 3.2, a0: 0.25, steps: 24, xMin: 0, xMax: 1.05 }
   };
 
   const D2_MARKOV_PRESETS = {
@@ -243,7 +243,7 @@
       const wtEl = $('d1-walkthrough');
 
       if (state.mode === 'linear') {
-        if ($('d1-result-title')) $('d1-result-title').textContent = '📈 Hệ Sai phân 1D Tuyến tính: aₙ₊₁ = r·aₙ + b';
+        if ($('d1-result-title')) $('d1-result-title').innerHTML = '📈 Hệ Sai phân 1D Tuyến tính: a<sub>n+1</sub> = r·a<sub>n</sub> + b';
         const res = DE.solveLinear1D({ r: state.r, b: state.b, a0: state.a0, steps: state.steps, targetVal: state.targetVal });
         const last = res.orbit[res.orbit.length - 1];
         const eqStr = res.equilibrium !== null ? DE.fmt(res.equilibrium, 4) : 'Không tồn tại (r=1)';
@@ -263,7 +263,7 @@
           <div class="mm-svg-wrap mb-3">${orbitSvg}</div>
           <div class="md-table-wrap">
             <table class="mm-table">
-              <thead><tr><th>Bước n</th><th>Giá trị aₙ</th><th>Độ biến thiên Δaₙ</th></tr></thead>
+              <thead><tr><th>Bước n</th><th>Giá trị a<sub>n</sub></th><th>Độ biến thiên Δa<sub>n</sub></th></tr></thead>
               <tbody>${tableRows}</tbody>
             </table>
           </div>
@@ -296,7 +296,7 @@
         });
       } else {
         if ($('d1-result-title')) $('d1-result-title').textContent = '🕸 Hệ Sai phân 1D Phi tuyến: Cobweb, Ổn định & Phân nhánh Chaos';
-        const sim = DE.simulateNonlinear1D({ expr: state.expr, r: state.nlR, a0: state.nlA0, steps: state.nlSteps, xMin: state.xMin, xMax: state.xMax });
+        const sim = DE.simulateNonlinear1D({ expr: state.expr, params: { r: state.nlR }, r: state.nlR, a0: state.nlA0, steps: state.nlSteps, xMin: state.xMin, xMax: state.xMax });
         const last = sim.orbit[sim.orbit.length - 1];
         const eqSummary = sim.equilibria.map(e => `x*=${DE.fmt(e.x, 3)} (${e.status})`).join(' · ') || 'Không có trong miền';
 
@@ -315,7 +315,7 @@
         visEl.innerHTML = `
           <div class="mm-dual-grid">
             <div><div class="text-sm fw-700 mb-1">1. Đồ thị Mạng nhện (Cobweb)</div><div class="mm-svg-wrap">${cobSvg}</div></div>
-            <div><div class="text-sm fw-700 mb-1">2. Quỹ đạo theo thời gian xₙ</div><div class="mm-svg-wrap">${orbSvg}</div></div>
+            <div><div class="text-sm fw-700 mb-1">2. Quỹ đạo theo thời gian x<sub>n</sub></div><div class="mm-svg-wrap">${orbSvg}</div></div>
           </div>
           ${bifHtml}
         `;
@@ -344,7 +344,7 @@
           summary: `Lab 6 (Sai phân 1D Tuyến tính): a_{n+1} = ${state.r}*a_n + (${state.b}), a_0 = ${state.a0}, steps = ${state.steps}. Điểm cân bằng a* = ${res.equilibrium}, ổn định: ${res.stability}. a_${state.steps} = ${DE.fmt(res.orbit[res.orbit.length - 1], 4)}.`
         };
       }
-      const sim = DE.simulateNonlinear1D({ expr: state.expr, r: state.nlR, a0: state.nlA0, steps: state.nlSteps, xMin: state.xMin, xMax: state.xMax });
+      const sim = DE.simulateNonlinear1D({ expr: state.expr, params: { r: state.nlR }, r: state.nlR, a0: state.nlA0, steps: state.nlSteps, xMin: state.xMin, xMax: state.xMax });
       return {
         badge: `Cobweb 1D • f(x)=${state.expr} (r=${state.nlR})`,
         summary: `Lab 6 (Sai phân 1D Phi tuyến & Cobweb): f(x) = ${state.expr}, r = ${state.nlR}, x_0 = ${state.nlA0}. Chế độ: ${sim.regime}. Điểm cân bằng: ${sim.equilibria.map(e => `x*=${DE.fmt(e.x, 3)} (f'=${DE.fmt(e.derivative, 3)}, ${e.status})`).join('; ')}.`
@@ -472,7 +472,7 @@
         });
 
       } else if (state.mode === 'sir') {
-        if ($('d2-result-title')) $('d2-result-title').textContent = '🦠 Dịch bệnh SIR Rời rạc (Sₙ, Iₙ, Rₙ)';
+        if ($('d2-result-title')) $('d2-result-title').innerHTML = '🦠 Dịch bệnh SIR Rời rạc (S<sub>n</sub>, I<sub>n</sub>, R<sub>n</sub>)';
         const res = DE.simulateDiscreteSIR({ S0: state.S0, I0: state.I0, R0: state.R0, a: state.a, r: state.r, steps: state.sirSteps });
 
         kpiEl.innerHTML = `
@@ -700,7 +700,7 @@
 
         visEl.innerHTML = `
           <div class="mm-svg-wrap mb-3">${svg}</div>
-          <div class="md-table-wrap"><table class="mm-table"><thead><tr><th>n</th><th>tₙ</th><th>Euler O(h)</th><th>Heun O(h²)</th><th>RK4 O(h⁴)</th>${res.hasExact ? '<th>Chính xác</th>' : ''}</tr></thead><tbody>${rowsHtml}</tbody></table></div>
+          <div class="md-table-wrap"><table class="mm-table"><thead><tr><th>n</th><th>t<sub>n</sub></th><th>Euler O(h)</th><th>Heun O(h²)</th><th>RK4 O(h⁴)</th>${res.hasExact ? '<th>Chính xác</th>' : ''}</tr></thead><tbody>${rowsHtml}</tbody></table></div>
         `;
 
         const step1 = res.rows[1];
@@ -878,12 +878,12 @@
           </div>
           <div class="mm-svg-wrap mb-2">${DR.renderOrbitSVG([{ name: 'aₙ', color: '#38bdf8', points: res.orbit.map((v, n) => ({ t: n, v })) }], { height: 215, xLabel: 'n', yLabel: 'aₙ', refLines })}</div>
           <div class="callout" style="padding:7px 10px;font-size:12.5px">
-            <strong>Công thức:</strong> <code>aₙ₊₁ = ${res.r}·aₙ + (${res.b})</code>, <code>a₀ = ${res.a0}</code>
+            <strong>Công thức:</strong> <code>a<sub>n+1</sub> = ${res.r}·a<sub>n</sub> + (${res.b})</code>, <code>a<sub>0</sub> = ${res.a0}</code>
             ${res.exactN !== null ? ` · <strong>Đạt đích (${state.targetVal}) tại n ≈ ${DE.fmt(res.exactN, 2)}</strong>` : ''}
           </div>`;
       } else {
         const sim = DE.simulateNonlinear1D({
-          expr: state.expr || 'x + r*x*(1-x)', r: state.r ?? 1.5, a0: state.a0 ?? 0.2,
+          expr: state.expr || 'x + r*x*(1-x)', params: { r: state.r ?? 1.5 }, r: state.r ?? 1.5, a0: state.a0 ?? 0.2,
           steps: state.steps ?? 20, xMin: state.xMin ?? 0, xMax: state.xMax ?? 1.4
         });
         body.innerHTML = `

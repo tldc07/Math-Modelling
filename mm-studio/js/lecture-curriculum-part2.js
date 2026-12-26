@@ -18,7 +18,7 @@
       title: 'Bài 6: Hệ Sai phân 1D — Từ Tuyến tính, Đồ thị Cobweb đến Hỗn loạn (Chaos)',
       shortTitle: '6. Sai phân 1D & Cobweb',
       tagline: 'Định nghĩa hệ động lực rời rạc, chứng minh nghiệm đóng tuyến tính, tiêu chuẩn ổn định |f\'(x*)| < 1 và cơ chế sinh ra hỗn loạn',
-      conceptChain: 'Hệ Động lực & Sai phân Δa_n → Tuyến tính a_{n+1}=r·a_n+b → Nghiệm đóng & Cân bằng → Phi tuyến & Cobweb → Taylor ⇒ |f\'(x*)|<1 → Phân nhánh & Chaos (r>2.57)',
+      conceptChain: 'Hệ Động lực & Sai phân Δaₙ → Tuyến tính aₙ₊₁=r·aₙ+b → Nghiệm đóng & Cân bằng → Phi tuyến & Cobweb → Taylor ⇒ |f\'(x*)|<1 → Phân nhánh & Chaos (r>2.57)',
       prereq: 'Khởi đầu Học phần II (Hệ Động lực)',
       leadsTo: 'Bài 7: Hệ Sai phân 2D (Ma trận Markov & Dịch bệnh SIR)',
       beats: [
@@ -142,7 +142,7 @@ Sai lệch nhỏ $\\varepsilon_n$ hành xử **giống hệt hệ tuyến tính 
       title: 'Bài 7: Hệ Sai phân 2D — Ma trận Markov, Trị riêng & Dịch bệnh SIR',
       shortTitle: '7. Markov 2D & SIR',
       tagline: 'Từ hệ sai phân hai biến tuyến tính đến Ma trận Markov theo cột, trị riêng λ₁ = 1 và ngưỡng bùng phát dịch bệnh R₀',
-      conceptChain: 'Hệ sai phân 2D x_{n+1} = A x_n → Ma trận Markov theo CỘT → Trị riêng λ₁ = 1 & Trạng thái dừng → Tốc độ hội tụ λ₂ → Mô hình dịch bệnh SIR → Ngưỡng bùng phát R₀ = aS₀/r',
+      conceptChain: 'Hệ sai phân 2D xₙ₊₁ = A xₙ → Ma trận Markov theo CỘT → Trị riêng λ₁ = 1 & Trạng thái dừng → Tốc độ hội tụ λ₂ → Mô hình dịch bệnh SIR → Ngưỡng bùng phát R₀ = aS₀/r',
       prereq: 'Bài 6: Hệ sai phân 1D, điểm cân bằng và sự hội tụ',
       leadsTo: 'Bài 8: Chuyển bước thời gian Δt → 0 sang Phương trình Vi phân Liên tục (ODE 1D)',
       beats: [

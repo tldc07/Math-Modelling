@@ -210,14 +210,14 @@
 
         <rect x="178" y="26" width="142" height="66" rx="10" fill="${C.card}" stroke="${C.cyan}" stroke-width="1.8"/>
         <text x="249" y="50" text-anchor="middle" fill="${C.cyan}" font-size="11.5" font-weight="800">1. ĐI CUNG NHÃN a</text>
-        <text x="249" y="72" text-anchor="middle" fill="${C.text}" font-size="11.5" font-family="var(--font-mono)">M = move(Sᵢ, a)</text>
+        <text x="249" y="72" text-anchor="middle" fill="${C.text}" font-size="11.5" font-family="var(--font-mono)">M = move(S<tspan dy="2.8" font-size="0.72em">i</tspan><tspan dy="-2.8">&#8203;</tspan>, a)</text>
 
         <line x1="322" y1="59" x2="362" y2="59" stroke="${C.emerald}" stroke-width="2.2" marker-end="url(#t2b-em)"/>
         <text x="342" y="48" text-anchor="middle" fill="${C.emerald}" font-size="11" font-weight="800" font-family="var(--font-mono)">lan ε</text>
 
         <rect x="366" y="26" width="216" height="66" rx="10" fill="${C.card}" stroke="${C.violet}" stroke-width="1.8"/>
         <text x="474" y="50" text-anchor="middle" fill="${C.violet}" font-size="11.5" font-weight="800">2. BAO ĐÓNG RỖNG NGAY</text>
-        <text x="474" y="72" text-anchor="middle" fill="${C.text}" font-size="11.5" font-family="var(--font-mono)">Sᵢ₊₁ = ε-cl(M)  (luôn chứa M!)</text>
+        <text x="474" y="72" text-anchor="middle" fill="${C.text}" font-size="11.5" font-family="var(--font-mono)">S<tspan dy="2.8" font-size="0.72em">i+1</tspan><tspan dy="-2.8">&#8203;</tspan> = ε-cl(M)  (luôn chứa M!)</text>
 
         <rect x="16" y="112" width="566" height="48" rx="10" fill="#17233a" stroke="${C.amber}" stroke-width="1.4"/>
         <text x="299" y="132" text-anchor="middle" fill="${C.amber}" font-size="11.5" font-weight="800">★ Ghi nhớ vàng: ε-closure(q) LUÔN CHỨA CHÍNH q (vì được phép đi 0 bước ε)!</text>
@@ -507,7 +507,7 @@
     {
       id: 'tip-d1-2',
       lessonId: 'discrete-1d',
-      title: 'Bản đồ 4 Mốc Tham số r của Mô hình Logistic Rời rạc u_{n+1} = u_n + r·u_n(1 − u_n)',
+      title: 'Bản đồ 4 Mốc Tham số r của Mô hình Logistic Rời rạc $u_{n+1} = u_n + r u_n(1 - u_n)$',
       badge: 'Thuộc trong 5 giây',
       summary: 'Đề thi CO2011 rất hay cho một giá trị r cụ thể (như r = 0.8, 1.5, 2.2, 2.8) rồi hỏi hành vi của quần thể. Nhớ đúng 4 mốc 1 – 2 – 2.45 – 2.57!',
       svg: () => svgWrap(600, 174, 'Bốn mốc chế độ của ánh xạ Logistic rời rạc theo tham số r', `

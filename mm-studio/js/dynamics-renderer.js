@@ -13,6 +13,31 @@
 (function (global) {
   'use strict';
 
+  const SVG_COLOR_MAP = {
+    'var(--cyan)': 'var(--svg-cyan)',
+    'var(--emerald)': 'var(--svg-emerald)',
+    'var(--amber)': 'var(--svg-amber)',
+    'var(--rose)': 'var(--svg-rose)',
+    'var(--text-primary)': 'var(--svg-text)',
+    'var(--text-secondary)': 'var(--svg-text-sec)',
+    'var(--text-muted)': 'var(--svg-text-muted)',
+    'var(--border)': 'var(--svg-grid)',
+    'var(--bg-surface)': 'var(--svg-node-bg)'
+  };
+  function sc(c) { return SVG_COLOR_MAP[c] || c; }
+
+  const UNI_SUB_MAP = {
+    '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9',
+    '₊':'+','₋':'-','ₐ':'a','ₑ':'e','ₒ':'o','ₓ':'x','ₕ':'h','ₖ':'k','ₗ':'l','ₘ':'m',
+    'ₙ':'n','ₚ':'p','ₛ':'s','ₜ':'t','ᵢ':'i','ⱼ':'j'
+  };
+  function fmtSvgSub(str, dy = 2.6) {
+    return esc(str).replace(/([₀₁₂₃₄₅₆₇₈₉₊₋ₐₑₒₓₕₖₗₘₙₚₛₜᵢⱼ]+)/g, (run) => {
+      const ascii = [...run].map(ch => UNI_SUB_MAP[ch] || ch).join('');
+      return `<tspan dy="${dy}" font-size="0.72em">${ascii}</tspan><tspan dy="${-dy}">&#8203;</tspan>`;
+    });
+  }
+
   function esc(s) {
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
@@ -55,27 +80,27 @@
     for (let i = 0; i <= ticks; i++) {
       const xv = xMin + (i / ticks) * (xMax - xMin);
       const px = map.sx(xv);
-      s += `<line x1="${px.toFixed(1)}" y1="${pad.t}" x2="${px.toFixed(1)}" y2="${H - pad.b}" stroke="var(--border)" stroke-width="0.7" stroke-dasharray="3,3" />`;
-      s += `<text x="${px.toFixed(1)}" y="${H - pad.b + 15}" text-anchor="middle" font-size="10" fill="var(--text-muted)" font-family="var(--font-mono)">${fmtShort(xv)}</text>`;
+      s += `<line x1="${px.toFixed(1)}" y1="${pad.t}" x2="${px.toFixed(1)}" y2="${H - pad.b}" stroke="var(--svg-grid)" stroke-width="0.7" stroke-dasharray="3,3" />`;
+      s += `<text x="${px.toFixed(1)}" y="${H - pad.b + 15}" text-anchor="middle" font-size="10" fill="var(--svg-text-muted)" font-family="var(--font-mono)">${fmtShort(xv)}</text>`;
 
       const yv = yMin + (i / ticks) * (yMax - yMin);
       const py = map.sy(yv);
-      s += `<line x1="${pad.l}" y1="${py.toFixed(1)}" x2="${W - pad.r}" y2="${py.toFixed(1)}" stroke="var(--border)" stroke-width="0.7" stroke-dasharray="3,3" />`;
-      s += `<text x="${pad.l - 6}" y="${(py + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--text-muted)" font-family="var(--font-mono)">${fmtShort(yv)}</text>`;
+      s += `<line x1="${pad.l}" y1="${py.toFixed(1)}" x2="${W - pad.r}" y2="${py.toFixed(1)}" stroke="var(--svg-grid)" stroke-width="0.7" stroke-dasharray="3,3" />`;
+      s += `<text x="${pad.l - 6}" y="${(py + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--svg-text-muted)" font-family="var(--font-mono)">${fmtShort(yv)}</text>`;
     }
     // Zero axes if inside range
     if (xMin <= 0 && xMax >= 0) {
       const zx = map.sx(0);
-      s += `<line x1="${zx.toFixed(1)}" y1="${pad.t}" x2="${zx.toFixed(1)}" y2="${H - pad.b}" stroke="var(--text-muted)" stroke-width="1.2" />`;
+      s += `<line x1="${zx.toFixed(1)}" y1="${pad.t}" x2="${zx.toFixed(1)}" y2="${H - pad.b}" stroke="var(--svg-text-muted)" stroke-width="1.2" />`;
     }
     if (yMin <= 0 && yMax >= 0) {
       const zy = map.sy(0);
-      s += `<line x1="${pad.l}" y1="${zy.toFixed(1)}" x2="${W - pad.r}" y2="${zy.toFixed(1)}" stroke="var(--text-muted)" stroke-width="1.2" />`;
+      s += `<line x1="${pad.l}" y1="${zy.toFixed(1)}" x2="${W - pad.r}" y2="${zy.toFixed(1)}" stroke="var(--svg-text-muted)" stroke-width="1.2" />`;
     }
     // Border frame
-    s += `<rect x="${pad.l}" y="${pad.t}" width="${W - pad.l - pad.r}" height="${H - pad.t - pad.b}" fill="none" stroke="var(--border)" stroke-width="1" />`;
-    if (xLabel) s += `<text x="${(pad.l + W - pad.r) / 2}" y="${H - 5}" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--text-secondary)">${esc(xLabel)}</text>`;
-    if (yLabel) s += `<text x="11" y="${(pad.t + H - pad.b) / 2}" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--text-secondary)" transform="rotate(-90 11 ${(pad.t + H - pad.b) / 2})">${esc(yLabel)}</text>`;
+    s += `<rect x="${pad.l}" y="${pad.t}" width="${W - pad.l - pad.r}" height="${H - pad.t - pad.b}" fill="none" stroke="var(--svg-grid)" stroke-width="1" />`;
+    if (xLabel) s += `<text x="${(pad.l + W - pad.r) / 2}" y="${H - 5}" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--svg-text-sec)">${fmtSvgSub(xLabel)}</text>`;
+    if (yLabel) s += `<text x="11" y="${(pad.t + H - pad.b) / 2}" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--svg-text-sec)" transform="rotate(-90 11 ${(pad.t + H - pad.b) / 2})">${fmtSvgSub(yLabel)}</text>`;
     return s;
   }
 
@@ -103,22 +128,22 @@
 
     let body = '';
     // Diagonal y = x
-    body += `<line x1="${map.sx(xMin).toFixed(1)}" y1="${map.sy(xMin).toFixed(1)}" x2="${map.sx(xMax).toFixed(1)}" y2="${map.sy(xMax).toFixed(1)}" stroke="var(--text-muted)" stroke-width="1.4" stroke-dasharray="5,4" />`;
+    body += `<line x1="${map.sx(xMin).toFixed(1)}" y1="${map.sy(xMin).toFixed(1)}" x2="${map.sx(xMax).toFixed(1)}" y2="${map.sy(xMax).toFixed(1)}" stroke="var(--svg-text-muted)" stroke-width="1.4" stroke-dasharray="5,4" />`;
 
     // Curve y = f(x)
     if (sim.curve && sim.curve.length > 1) {
       const d = sim.curve.map((p, i) => `${i === 0 ? 'M' : 'L'} ${map.sx(p.x).toFixed(1)} ${map.sy(p.y).toFixed(1)}`).join(' ');
-      body += `<path d="${d}" fill="none" stroke="var(--cyan)" stroke-width="2.4" />`;
+      body += `<path d="${d}" fill="none" stroke="var(--svg-cyan)" stroke-width="2.4" />`;
     } else if (sim.r !== undefined && sim.b !== undefined) {
       const y1 = sim.r * xMin + sim.b, y2 = sim.r * xMax + sim.b;
-      body += `<line x1="${map.sx(xMin).toFixed(1)}" y1="${map.sy(y1).toFixed(1)}" x2="${map.sx(xMax).toFixed(1)}" y2="${map.sy(y2).toFixed(1)}" stroke="var(--cyan)" stroke-width="2.4" />`;
+      body += `<line x1="${map.sx(xMin).toFixed(1)}" y1="${map.sy(y1).toFixed(1)}" x2="${map.sx(xMax).toFixed(1)}" y2="${map.sy(y2).toFixed(1)}" stroke="var(--svg-cyan)" stroke-width="2.4" />`;
     }
 
     // Cobweb segments up to maxStep
     const segs = (sim.cobweb || []).slice(0, maxStep);
     segs.forEach((sg, idx) => {
       const isLast = idx === segs.length - 1;
-      body += `<line x1="${map.sx(sg.x1).toFixed(1)}" y1="${map.sy(sg.y1).toFixed(1)}" x2="${map.sx(sg.x2).toFixed(1)}" y2="${map.sy(sg.y2).toFixed(1)}" stroke="${isLast ? 'var(--amber)' : 'var(--rose)'}" stroke-width="${isLast ? 2.4 : 1.5}" stroke-opacity="${isLast ? 1 : 0.8}" />`;
+      body += `<line x1="${map.sx(sg.x1).toFixed(1)}" y1="${map.sy(sg.y1).toFixed(1)}" x2="${map.sx(sg.x2).toFixed(1)}" y2="${map.sy(sg.y2).toFixed(1)}" stroke="${isLast ? 'var(--svg-amber)' : 'var(--svg-rose)'}" stroke-width="${isLast ? 2.4 : 1.5}" stroke-opacity="${isLast ? 1 : 0.8}" />`;
     });
 
     // Equilibria markers
@@ -127,11 +152,11 @@
     for (const eq of eqList) {
       const cx = map.sx(eq.x), cy = map.sy(eq.x);
       const isStable = eq.tone === 'ok';
-      body += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5.5" fill="${isStable ? 'var(--emerald)' : 'var(--bg-surface)'}" stroke="${isStable ? 'var(--emerald)' : 'var(--rose)'}" stroke-width="2.2" />`;
+      body += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5.5" fill="${isStable ? 'var(--svg-emerald)' : 'var(--svg-node-bg)'}" stroke="${isStable ? 'var(--svg-emerald)' : 'var(--svg-rose)'}" stroke-width="2.2" />`;
     }
 
     // Start dot a_0
-    body += `<circle cx="${map.sx(sim.a0).toFixed(1)}" cy="${map.sy(0).toFixed(1)}" r="4.5" fill="var(--amber)" />`;
+    body += `<circle cx="${map.sx(sim.a0).toFixed(1)}" cy="${map.sy(0).toFixed(1)}" r="4.5" fill="var(--svg-amber)" />`;
 
     svg += `<g clip-path="url(#${clipId})">${body}</g></svg>`;
     return svg;
@@ -176,8 +201,9 @@
     (opts.refLines || []).forEach(rl => {
       if (rl.y >= vMin && rl.y <= vMax) {
         const py = map.sy(rl.y);
-        svg += `<line x1="${pad.l}" y1="${py.toFixed(1)}" x2="${W - pad.r}" y2="${py.toFixed(1)}" stroke="${rl.color || 'var(--emerald)'}" stroke-width="1.3" stroke-dasharray="5,4" />`;
-        svg += `<text x="${W - pad.r - 4}" y="${(py - 4).toFixed(1)}" text-anchor="end" font-size="10" font-weight="700" fill="${rl.color || 'var(--emerald)'}">${esc(rl.label || '')}</text>`;
+        const rc = sc(rl.color || 'var(--svg-emerald)');
+        svg += `<line x1="${pad.l}" y1="${py.toFixed(1)}" x2="${W - pad.r}" y2="${py.toFixed(1)}" stroke="${rc}" stroke-width="1.3" stroke-dasharray="5,4" />`;
+        svg += `<text x="${W - pad.r - 4}" y="${(py - 4).toFixed(1)}" text-anchor="end" font-size="10" font-weight="700" fill="${rc}">${fmtSvgSub(rl.label || '', 2.3)}</text>`;
       }
     });
 
@@ -185,11 +211,12 @@
     seriesList.forEach(sr => {
       const pts = sr.points.filter(p => Number.isFinite(p.v));
       if (pts.length === 0) return;
+      const col = sc(sr.color);
       const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${map.sx(p.t).toFixed(1)} ${map.sy(p.v).toFixed(1)}`).join(' ');
-      svg += `<path d="${d}" fill="none" stroke="${sr.color}" stroke-width="2.2" ${sr.dashed ? 'stroke-dasharray="5,3"' : ''} />`;
+      svg += `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" ${sr.dashed ? 'stroke-dasharray="5,3"' : ''} />`;
       if (pts.length <= 36) {
         pts.forEach(p => {
-          svg += `<circle cx="${map.sx(p.t).toFixed(1)}" cy="${map.sy(p.v).toFixed(1)}" r="2.8" fill="${sr.color}" />`;
+          svg += `<circle cx="${map.sx(p.t).toFixed(1)}" cy="${map.sy(p.v).toFixed(1)}" r="2.8" fill="${col}" />`;
         });
       }
     });
@@ -197,8 +224,8 @@
     // Auto-wrapped Legend
     legendItems.forEach(it => {
       const y = 6 + it.row * 16;
-      svg += `<rect x="${it.x.toFixed(1)}" y="${y}" width="9" height="9" rx="2" fill="${it.sr.color}" />`;
-      svg += `<text x="${(it.x + 13).toFixed(1)}" y="${y + 8.5}" font-size="9.8" font-weight="700" fill="var(--text-primary)">${esc(it.sr.name)}</text>`;
+      svg += `<rect x="${it.x.toFixed(1)}" y="${y}" width="9" height="9" rx="2" fill="${sc(it.sr.color)}" />`;
+      svg += `<text x="${(it.x + 13).toFixed(1)}" y="${y + 8.5}" font-size="9.8" font-weight="700" fill="var(--svg-text)">${fmtSvgSub(it.sr.name, 2.3)}</text>`;
     });
 
     svg += '</svg>';
@@ -222,17 +249,17 @@
     markers.forEach(mk => {
       if (mk.rb >= bif.rMin && mk.rb <= bif.rMax) {
         const px = map.sx(mk.rb);
-        svg += `<line x1="${px.toFixed(1)}" y1="${pad.t}" x2="${px.toFixed(1)}" y2="${H - pad.b}" stroke="var(--amber)" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.65" />`;
-        svg += `<line x1="${px.toFixed(1)}" y1="${pad.t - 3}" x2="${px.toFixed(1)}" y2="${pad.t}" stroke="var(--amber)" stroke-width="1.2" />`;
-        svg += `<text x="${(px + mk.dx).toFixed(1)}" y="${pad.t + mk.dy}" text-anchor="${mk.anchor}" font-size="9.5" font-weight="700" fill="var(--amber)">${mk.lbl}</text>`;
+        svg += `<line x1="${px.toFixed(1)}" y1="${pad.t}" x2="${px.toFixed(1)}" y2="${H - pad.b}" stroke="var(--svg-amber)" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.7" />`;
+        svg += `<line x1="${px.toFixed(1)}" y1="${pad.t - 3}" x2="${px.toFixed(1)}" y2="${pad.t}" stroke="var(--svg-amber)" stroke-width="1.2" />`;
+        svg += `<text x="${(px + mk.dx).toFixed(1)}" y="${pad.t + mk.dy}" text-anchor="${mk.anchor}" font-size="9.5" font-weight="700" fill="var(--svg-amber)">${mk.lbl}</text>`;
       }
     });
     if (currentR !== null && currentR >= bif.rMin && currentR <= bif.rMax) {
       const cx = map.sx(currentR);
-      svg += `<line x1="${cx.toFixed(1)}" y1="${pad.t}" x2="${cx.toFixed(1)}" y2="${H - pad.b}" stroke="var(--rose)" stroke-width="1.8" />`;
+      svg += `<line x1="${cx.toFixed(1)}" y1="${pad.t}" x2="${cx.toFixed(1)}" y2="${H - pad.b}" stroke="var(--svg-rose)" stroke-width="1.8" />`;
     }
     for (const pt of bif.points) {
-      svg += `<circle cx="${map.sx(pt.r).toFixed(1)}" cy="${map.sy(pt.u).toFixed(1)}" r="1.2" fill="var(--cyan)" fill-opacity="0.72" />`;
+      svg += `<circle cx="${map.sx(pt.r).toFixed(1)}" cy="${map.sy(pt.u).toFixed(1)}" r="1.2" fill="var(--svg-cyan)" fill-opacity="0.82" />`;
     }
     svg += '</svg>';
     return svg;
@@ -251,22 +278,22 @@
 
     let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <marker id="pl-r-${uid}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--emerald)" /></marker>
-        <marker id="pl-l-${uid}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--rose)" /></marker>
+        <marker id="pl-r-${uid}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-emerald)" /></marker>
+        <marker id="pl-l-${uid}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-rose)" /></marker>
       </defs>`;
     svg += drawAxesGrid(odeRes.xMin, odeRes.xMax, yMin, yMax, map, pad, W, H, '', 'f(x) = dx/dt');
 
     // f(x) curve
     if (odeRes.curve.length > 1) {
       const d = odeRes.curve.map((p, i) => `${i === 0 ? 'M' : 'L'} ${map.sx(p.x).toFixed(1)} ${map.sy(p.y).toFixed(1)}`).join(' ');
-      svg += `<path d="${d}" fill="none" stroke="var(--cyan)" stroke-width="2.4" />`;
+      svg += `<path d="${d}" fill="none" stroke="var(--svg-cyan)" stroke-width="2.4" />`;
     }
 
     // Zero points on f(x)
     const yZero = map.sy(0);
     const phaseY = H - 40;
-    svg += `<text x="${pad.l}" y="${phaseY - 16}" font-size="11" font-weight="800" fill="var(--amber)">Đường pha (Phase Line) — Chiều biến thiên của x(t):</text>`;
-    svg += `<line x1="${pad.l}" y1="${phaseY}" x2="${W - pad.r}" y2="${phaseY}" stroke="var(--text-secondary)" stroke-width="2.2" />`;
+    svg += `<text x="${pad.l}" y="${phaseY - 16}" font-size="11" font-weight="800" fill="var(--svg-amber)">Đường pha (Phase Line) — Chiều biến thiên của x(t):</text>`;
+    svg += `<line x1="${pad.l}" y1="${phaseY}" x2="${W - pad.r}" y2="${phaseY}" stroke="var(--svg-text-sec)" stroke-width="2.2" />`;
 
     const placedLabels = [];
     // Flow arrows on each interval
@@ -276,17 +303,17 @@
       const midX = (px1 + px2) / 2;
       const half = Math.min(20, (px2 - px1) * 0.28);
       if (iv.dir > 0) {
-        svg += `<line x1="${(midX - half).toFixed(1)}" y1="${phaseY}" x2="${(midX + half).toFixed(1)}" y2="${phaseY}" stroke="var(--emerald)" stroke-width="2.6" marker-end="url(#pl-r-${uid})" />`;
+        svg += `<line x1="${(midX - half).toFixed(1)}" y1="${phaseY}" x2="${(midX + half).toFixed(1)}" y2="${phaseY}" stroke="var(--svg-emerald)" stroke-width="2.6" marker-end="url(#pl-r-${uid})" />`;
         const lblW = 54;
         if (px2 - px1 >= 44) {
-          svg += `<text x="${midX.toFixed(1)}" y="${phaseY + 17}" text-anchor="middle" font-size="9.6" font-weight="700" fill="var(--emerald)">f &gt; 0 (↑)</text>`;
+          svg += `<text x="${midX.toFixed(1)}" y="${phaseY + 17}" text-anchor="middle" font-size="9.6" font-weight="700" fill="var(--svg-emerald)">f &gt; 0 (↑)</text>`;
           placedLabels.push({ x1: midX - lblW / 2, x2: midX + lblW / 2, y1: phaseY + 8, y2: phaseY + 20 });
         }
       } else if (iv.dir < 0) {
-        svg += `<line x1="${(midX + half).toFixed(1)}" y1="${phaseY}" x2="${(midX - half).toFixed(1)}" y2="${phaseY}" stroke="var(--rose)" stroke-width="2.6" marker-end="url(#pl-l-${uid})" />`;
+        svg += `<line x1="${(midX + half).toFixed(1)}" y1="${phaseY}" x2="${(midX - half).toFixed(1)}" y2="${phaseY}" stroke="var(--svg-rose)" stroke-width="2.6" marker-end="url(#pl-l-${uid})" />`;
         const lblW = 54;
         if (px2 - px1 >= 44) {
-          svg += `<text x="${midX.toFixed(1)}" y="${phaseY + 17}" text-anchor="middle" font-size="9.6" font-weight="700" fill="var(--rose)">f &lt; 0 (↓)</text>`;
+          svg += `<text x="${midX.toFixed(1)}" y="${phaseY + 17}" text-anchor="middle" font-size="9.6" font-weight="700" fill="var(--svg-rose)">f &lt; 0 (↓)</text>`;
           placedLabels.push({ x1: midX - lblW / 2, x2: midX + lblW / 2, y1: phaseY + 8, y2: phaseY + 20 });
         }
       }
@@ -295,9 +322,9 @@
     // Equilibria dots on BOTH f(x)=0 and Phase Line with anti-overlap staggering
     for (const eq of odeRes.equilibria) {
       const px = map.sx(eq.x);
-      svg += `<line x1="${px.toFixed(1)}" y1="${yZero.toFixed(1)}" x2="${px.toFixed(1)}" y2="${phaseY}" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3" />`;
-      const fill = eq.kind === 'stable' ? 'var(--emerald)' : (eq.kind === 'unstable' ? 'var(--bg-surface)' : 'var(--amber)');
-      const stroke = eq.kind === 'stable' ? 'var(--emerald)' : (eq.kind === 'unstable' ? 'var(--rose)' : 'var(--amber)');
+      svg += `<line x1="${px.toFixed(1)}" y1="${yZero.toFixed(1)}" x2="${px.toFixed(1)}" y2="${phaseY}" stroke="var(--svg-grid)" stroke-width="1" stroke-dasharray="3,3" />`;
+      const fill = eq.kind === 'stable' ? 'var(--svg-emerald)' : (eq.kind === 'unstable' ? 'var(--svg-node-bg)' : 'var(--svg-amber)');
+      const stroke = eq.kind === 'stable' ? 'var(--svg-emerald)' : (eq.kind === 'unstable' ? 'var(--svg-rose)' : 'var(--svg-amber)');
       svg += `<circle cx="${px.toFixed(1)}" cy="${yZero.toFixed(1)}" r="5" fill="${fill}" stroke="${stroke}" stroke-width="2.2" />`;
       svg += `<circle cx="${px.toFixed(1)}" cy="${phaseY}" r="6" fill="${fill}" stroke="${stroke}" stroke-width="2.4" />`;
 
@@ -338,7 +365,7 @@
     let svg = `<svg class="mm-svg-clickable" data-pp-xmin="${res.xMin}" data-pp-xmax="${res.xMax}" data-pp-ymin="${res.yMin}" data-pp-ymax="${res.yMax}" data-pp-padl="${pad.l}" data-pp-padr="${pad.r}" data-pp-padt="${pad.t}" data-pp-padb="${pad.b}" data-pp-w="${W}" data-pp-h="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <clipPath id="${clipId}"><rect x="${pad.l}" y="${pad.t}" width="${W - pad.l - pad.r}" height="${H - pad.t - pad.b}" /></clipPath>
-        <marker id="vf-${uid}" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M 0 1 L 7 4 L 0 7 z" fill="var(--text-muted)" fill-opacity="0.7" /></marker>
+        <marker id="vf-${uid}" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M 0 1 L 7 4 L 0 7 z" fill="var(--svg-text-muted)" fill-opacity="0.82" /></marker>
       </defs>`;
     svg += drawAxesGrid(res.xMin, res.xMax, res.yMin, res.yMax, map, pad, W, H, opts.xLabel || 'x', opts.yLabel || 'y');
 
@@ -350,7 +377,7 @@
       // Note SVG y is inverted relative to math y
       const sx1 = px - v.vx * arrowLen * 0.45, sy1 = py + v.vy * arrowLen * 0.45;
       const sx2 = px + v.vx * arrowLen * 0.55, sy2 = py - v.vy * arrowLen * 0.55;
-      body += `<line x1="${sx1.toFixed(1)}" y1="${sy1.toFixed(1)}" x2="${sx2.toFixed(1)}" y2="${sy2.toFixed(1)}" stroke="var(--text-muted)" stroke-width="1" stroke-opacity="0.45" marker-end="url(#vf-${uid})" />`;
+      body += `<line x1="${sx1.toFixed(1)}" y1="${sy1.toFixed(1)}" x2="${sx2.toFixed(1)}" y2="${sy2.toFixed(1)}" stroke="var(--svg-text-muted)" stroke-width="1" stroke-opacity="0.58" marker-end="url(#vf-${uid})" />`;
     }
 
     // Nullclines (f=0 cyan dashed, g=0 amber dashed)
@@ -379,8 +406,8 @@
     res.equilibria.forEach((eq, idx) => {
       const px = map.sx(eq.x), py = map.sy(eq.y);
       const isSelected = opts.selectedEqIdx === idx;
-      const col = eq.tone === 'ok' ? 'var(--emerald)' : (eq.tone === 'warn' ? 'var(--rose)' : 'var(--amber)');
-      const fill = eq.tone === 'ok' ? 'var(--emerald)' : 'var(--bg-surface)';
+      const col = eq.tone === 'ok' ? 'var(--svg-emerald)' : (eq.tone === 'warn' ? 'var(--svg-rose)' : 'var(--svg-amber)');
+      const fill = eq.tone === 'ok' ? 'var(--svg-emerald)' : 'var(--svg-node-bg)';
       const fullLbl = `E${idx + 1}(${fmtShort(eq.x)},${fmtShort(eq.y)})`;
       const showLbl = denseLine ? `E${idx + 1}` : fullLbl;
       body += `<g><title>${esc(fullLbl)}</title><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${isSelected ? 8 : 6}" fill="${fill}" stroke="${col}" stroke-width="${isSelected ? 3 : 2.2}" /></g>`;
@@ -417,7 +444,7 @@
     const compactLegend = W < 500;
     svg += `<text x="${pad.l}" y="14" font-size="${compactLegend ? 9.5 : 10.2}" font-weight="700" fill="#38bdf8">--- x-nullcline (f=0)</text>`;
     svg += `<text x="${pad.l + (compactLegend ? 114 : 132)}" y="14" font-size="${compactLegend ? 9.5 : 10.2}" font-weight="700" fill="#f59e0b">--- y-nullcline (g=0)</text>`;
-    svg += `<text x="${W - pad.r}" y="14" text-anchor="end" font-size="${compactLegend ? 9.2 : 9.8}" fill="var(--text-muted)">${compactLegend ? 'Click để thả quỹ đạo' : 'Click bất kỳ để thả quỹ đạo mới'}</text>`;
+    svg += `<text x="${W - pad.r}" y="14" text-anchor="end" font-size="${compactLegend ? 9.2 : 9.8}" fill="var(--svg-text-muted)">${compactLegend ? 'Click để thả quỹ đạo' : 'Click bất kỳ để thả quỹ đạo mới'}</text>`;
     svg += '</svg>';
     return svg;
   }
@@ -435,9 +462,9 @@
     let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
     // Axes
     const zx = map.sx(0), zy = map.sy(0);
-    svg += `<rect x="${pad.l}" y="${pad.t}" width="${W - pad.l - pad.r}" height="${H - pad.t - pad.b}" fill="none" stroke="var(--border)" stroke-width="1" />`;
-    svg += `<line x1="${pad.l}" y1="${zy.toFixed(1)}" x2="${W - pad.r}" y2="${zy.toFixed(1)}" stroke="var(--text-muted)" stroke-width="1.3" />`;
-    svg += `<line x1="${zx.toFixed(1)}" y1="${pad.t}" x2="${zx.toFixed(1)}" y2="${H - pad.b}" stroke="var(--text-muted)" stroke-width="1.3" />`;
+    svg += `<rect x="${pad.l}" y="${pad.t}" width="${W - pad.l - pad.r}" height="${H - pad.t - pad.b}" fill="none" stroke="var(--svg-grid)" stroke-width="1" />`;
+    svg += `<line x1="${pad.l}" y1="${zy.toFixed(1)}" x2="${W - pad.r}" y2="${zy.toFixed(1)}" stroke="var(--svg-text-muted)" stroke-width="1.3" />`;
+    svg += `<line x1="${zx.toFixed(1)}" y1="${pad.t}" x2="${zx.toFixed(1)}" y2="${H - pad.b}" stroke="var(--svg-text-muted)" stroke-width="1.3" />`;
 
     // Parabola Δ = τ² / 4
     let pd = '';
@@ -447,11 +474,11 @@
       if (d > dMax) continue;
       pd += `${pd ? 'L' : 'M'} ${map.sx(t).toFixed(1)} ${map.sy(d).toFixed(1)} `;
     }
-    svg += `<path d="${pd}" fill="none" stroke="var(--cyan)" stroke-width="1.8" stroke-dasharray="4,3" />`;
+    svg += `<path d="${pd}" fill="none" stroke="var(--svg-cyan)" stroke-width="1.8" stroke-dasharray="4,3" />`;
 
     // Axis titles placed cleanly OUTSIDE/EDGE of regions so ZERO overlap with quadrant text
-    svg += `<text x="${zx.toFixed(1)}" y="${pad.t - 6}" text-anchor="middle" font-size="9.8" font-weight="700" fill="var(--text-secondary)">Δ = det(J)</text>`;
-    svg += `<text x="${W - pad.r - 4}" y="${(zy + 13).toFixed(1)}" text-anchor="end" font-size="9.6" font-weight="700" fill="var(--text-secondary)">τ = tr(J)</text>`;
+    svg += `<text x="${zx.toFixed(1)}" y="${pad.t - 6}" text-anchor="middle" font-size="9.8" font-weight="700" fill="var(--svg-text-sec)">Δ = det(J)</text>`;
+    svg += `<text x="${W - pad.r - 4}" y="${(zy + 13).toFixed(1)}" text-anchor="end" font-size="9.6" font-weight="700" fill="var(--svg-text-sec)">τ = tr(J)</text>`;
 
     // Region labels (tracked so equilibrium badges never collide with them!)
     const regionBoxes = [];
@@ -461,11 +488,11 @@
       regionBoxes.push({ x1, x2: x1 + w, y1: y - fs, y2: y + 2 });
       svg += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" font-size="${fs}" font-weight="700" fill="${color}">${text}</text>`;
     };
-    addRegion((pad.l + zx) / 2, pad.t + 16, 'Xoáy ổn định', 'var(--emerald)', 9.0);
-    addRegion((zx + W - pad.r) / 2, pad.t + 16, 'Xoáy KÔĐ', 'var(--rose)', 9.0);
-    addRegion(pad.l + 6, zy - 10, 'Nút ÔĐ', 'var(--emerald)', 8.8, 'start');
-    addRegion(W - pad.r - 6, zy - 10, 'Nút KÔĐ', 'var(--rose)', 8.8, 'end');
-    addRegion(pad.l + 6, H - pad.b - 6, 'Yên ngựa (Δ < 0)', 'var(--rose)', 9.0, 'start');
+    addRegion((pad.l + zx) / 2, pad.t + 16, 'Xoáy ổn định', 'var(--svg-emerald)', 9.0);
+    addRegion((zx + W - pad.r) / 2, pad.t + 16, 'Xoáy KÔĐ', 'var(--svg-rose)', 9.0);
+    addRegion(pad.l + 6, zy - 10, 'Nút ÔĐ', 'var(--svg-emerald)', 8.8, 'start');
+    addRegion(W - pad.r - 6, zy - 10, 'Nút KÔĐ', 'var(--svg-rose)', 8.8, 'end');
+    addRegion(pad.l + 6, H - pad.b - 6, 'Yên ngựa (Δ < 0)', 'var(--svg-rose)', 9.0, 'start');
 
     // Group nearby equilibria dots (e.g., SIR equilibrium line along Δ = 0)
     const groups = [];
@@ -480,7 +507,7 @@
     const placedBoxes = [...regionBoxes];
     groups.forEach(g => {
       const isSel = g.indices.includes(selectedIdx);
-      const col = g.eq.tone === 'ok' ? 'var(--emerald)' : (g.eq.tone === 'warn' ? 'var(--rose)' : 'var(--amber)');
+      const col = g.eq.tone === 'ok' ? 'var(--svg-emerald)' : (g.eq.tone === 'warn' ? 'var(--svg-rose)' : 'var(--svg-amber)');
       const lbl = g.indices.length > 2
         ? `E${g.indices[0] + 1}–${g.indices[g.indices.length - 1] + 1}`
         : g.indices.map(i => `E${i + 1}`).join(',');

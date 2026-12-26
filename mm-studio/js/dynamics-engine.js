@@ -199,7 +199,9 @@
 
   function simulateNonlinear1D(opts = {}) {
     const expr = opts.expr || 'x + r * x * (1 - x)';
-    const params = opts.params || { r: 1.5 };
+    const params = opts.params ? { ...opts.params } : {};
+    if (opts.r !== undefined && params.r === undefined) params.r = Number(opts.r);
+    if (params.r === undefined) params.r = 1.5;
     const a0 = Number(opts.a0 ?? 0.2);
     const steps = Math.max(1, Math.min(120, parseInt(opts.steps ?? 25, 10)));
     const xMin = Number(opts.xMin ?? 0);
@@ -257,15 +259,19 @@
     if (!diverged && orbit.length >= 16) {
       const tail = orbit.slice(-12);
       const spread = Math.max(...tail) - Math.min(...tail);
+      const last = tail[tail.length - 1], prev1 = tail[tail.length - 2], prev2 = tail[tail.length - 3], prev3 = tail[tail.length - 4], prev4 = tail[tail.length - 5];
       if (spread < 1e-3) {
-        regime = `Hội tụ về điểm cân bằng a* ≈ ${fmt(tail[tail.length - 1], 4)}`;
-      } else if (Math.abs(tail[tail.length - 1] - tail[tail.length - 3]) < 2e-3 &&
-                 Math.abs(tail[tail.length - 2] - tail[tail.length - 4]) < 2e-3) {
-        const u1 = Math.min(tail[tail.length - 1], tail[tail.length - 2]);
-        const u2 = Math.max(tail[tail.length - 1], tail[tail.length - 2]);
+        regime = `Hội tụ về điểm cân bằng a* ≈ ${fmt(last, 4)}`;
+      } else if (Math.abs(last - prev1) > 1e-2 &&
+                 Math.abs(last - prev2) < 5e-3 &&
+                 Math.abs(prev1 - prev3) < 5e-3) {
+        const u1 = Math.min(last, prev1);
+        const u2 = Math.max(last, prev1);
         regime = `Chu kỳ 2 (2-cycle): {${fmt(u1, 4)}, ${fmt(u2, 4)}}`;
-      } else if (Math.abs(tail[tail.length - 1] - tail[tail.length - 5]) < 3e-3) {
+      } else if (Math.abs(last - prev2) > 1e-2 && Math.abs(last - prev4) < 8e-3) {
         regime = 'Chu kỳ 4 (4-cycle — nhân đôi chu kỳ)';
+      } else if (spread < 0.08 && equilibria.some(e => Math.abs(e.derivative) < 1 && Math.abs(last - e.x) < 0.05)) {
+        regime = `Đang hội tụ tắt dần về a* ≈ ${fmt(last, 4)}`;
       } else {
         regime = 'Dao động bậc cao / Hỗn loạn (Chaos)';
       }

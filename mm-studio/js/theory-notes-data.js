@@ -254,7 +254,7 @@ $$p \\equiv_{k} q \\iff p \\equiv_{k-1} q \\;\\land\\; \\forall a \\in \\Sigma,\
 ### Định lý Tính duy nhất & Các công thức đếm nhanh
 - **Myhill–Nerode:** Số trạng thái của minDFA bằng đúng số lớp tương đương của quan hệ bất biến phải $\\equiv_L$.
 - **Bù của minDFA:** Nếu $M$ là minDFA đầy đủ của $L$, đảo $F \\to Q \\setminus F$ vẫn là **minDFA** của $\\overline{L}$.
-- **Frobenius Coin $(a, b)$ cho $(1^a + 1^b)^*$ ($\gcd(a,b)=1$):** Độ dài lớn nhất không ghép được là $g = ab - a - b \\implies$ minDFA có $g + 2 = ab - a - b + 2$ trạng thái! (VD: $(111+11111)^* \\implies 3\\cdot 5 - 3 - 5 + 2 = \\mathbf{9}$ trạng thái!).`,
+- **Frobenius Coin $(a, b)$ cho $(1^a + 1^b)^*$ ($\\gcd(a,b)=1$):** Độ dài lớn nhất không ghép được là $g = ab - a - b \\implies$ minDFA có $g + 2 = ab - a - b + 2$ trạng thái! (VD: $(111+11111)^* \\implies 3\\cdot 5 - 3 - 5 + 2 = \\mathbf{9}$ trạng thái!).`,
       exerciseTypes: [
         {
           id: 'md-t1', name: 'Dạng 1: Tối tiểu hóa DFA nhiều trạng thái (6–10 trạng thái) bằng bảng cl_k',

@@ -92,7 +92,7 @@
       difficulty: 'Cơ bản',
       kind: 'regex',
       prompt: 'Trên bảng chữ cái $\\Sigma = \\{a, b\\}$, hãy nhập một **Biểu thức Chính quy** $E$ biểu diễn tập hợp tất cả các chuỗi **kết thúc bằng chuỗi con `ab`** (ví dụ: `ab`, `aab`, `bab`, `bbab` thuộc $L(E)$; còn `a`, `ba`, `aba` không thuộc).',
-      placeholder: 'VD: (a+b)*ab',
+      placeholder: 'Nhập Regex (dùng + cho hợp, * cho Kleene star, ghép liền cho nối)...',
       expectedRegex: '(a+b)*ab',
       sampleSolution: '(a+b)*ab',
       hint: 'Phần tiền tố trước `ab` có thể là bất kỳ chuỗi nào trên $\\{a, b\\}$ (kể cả chuỗi rỗng $\\varepsilon$), sau đó nối trực tiếp với `ab`.',
@@ -105,7 +105,7 @@
       difficulty: 'Trung bình',
       kind: 'regex',
       prompt: 'Hãy viết dạng **rút gọn** (hoặc bất kỳ biểu thức chính quy nào tương đương) của biểu thức:\n$$E = b + ab^* + aa^*b + aa^*ab^*$$\n*(Gợi ý: hãy nhóm các số hạng có cùng phần đuôi `b` và cùng phần đuôi `ab*`!)*',
-      placeholder: 'VD: a*(b+ab*)',
+      placeholder: 'Nhập Regex (dùng + cho hợp, * cho Kleene star, ghép liền cho nối)...',
       expectedRegex: 'a*(b+ab*)',
       sampleSolution: 'a*(b+ab*)',
       hint: 'Dùng đồng nhất thức $\\varepsilon + aa^* = a^*$ cho từng cặp: $b + aa^*b = a^*b$ và $ab^* + aa^*ab^* = a^*ab^*$.',
@@ -120,7 +120,7 @@
       difficulty: 'Cơ bản',
       kind: 'set',
       prompt: 'Xét $\\varepsilon$-NFA Slide 4.44 gồm các trạng thái $\\{0, 1, 2, 3, 4\\}$ với các cung rỗng: `0 —ε→ 1`, `0 —ε→ 3`, `2 —ε→ 4` (và các cung ký tự `1 —a→ 2`, `2 —b→ 1`, `3 —b→ 4`). Hãy nhập tập trạng thái **$S_0 = \\varepsilon\\text{-closure}(\\{0\\})$**.',
-      placeholder: 'VD: {0, 1, 3} hoặc 0, 1, 3',
+      placeholder: 'Nhập các nhãn trạng thái cách nhau bởi dấu phẩy (có thể bọc { })...',
       expectedSet: ['0', '1', '3'],
       sampleSolution: '{0, 1, 3}',
       hint: 'Nhớ rằng $\\varepsilon\\text{-closure}(0)$ luôn chứa chính trạng thái `0` cùng tất cả các nút đi tới được từ `0` chỉ bằng cung $\\varepsilon$.',
@@ -133,7 +133,7 @@
       difficulty: 'Trung bình',
       kind: 'set',
       prompt: 'Tiếp tục với $\\varepsilon$-NFA Slide 4.44 ở bài trên ($S_0 = \\{0, 1, 3\\}$, cung `1 —a→ 2` và cung `2 —ε→ 4`). Sau khi đọc đúng một ký tự **`a`**, tập trạng thái đang hoạt động **$S_1 = \\varepsilon\\text{-closure}(\\text{move}(S_0, a))$** bằng bao nhiêu?',
-      placeholder: 'VD: {2, 4}',
+      placeholder: 'Nhập các nhãn trạng thái cách nhau bởi dấu phẩy (có thể bọc { })...',
       expectedSet: ['2', '4'],
       sampleSolution: '{2, 4}',
       hint: 'Bước 1 tìm $\\text{move}(\\{0, 1, 3\\}, a)$ trước; Bước 2 đừng quên lan tiếp cung $\\varepsilon$ đi ra từ nút đích!',
@@ -162,7 +162,7 @@
       difficulty: 'Trung bình',
       kind: 'set',
       prompt: 'Cho NFA có bảng chuyển: `0 —a→ {0, 1}`, `0 —b→ {0}`, `1 —b→ {2}`, `2` không có cung đi ra. Khi đang ở trạng thái tập con **$S = \\{0, 1\\}$** của DFA, hãy tính trạng thái kế tiếp **$\\delta_D(\\{0, 1\\}, b)$**.',
-      placeholder: 'VD: {0, 2}',
+      placeholder: 'Nhập các nhãn trạng thái cách nhau bởi dấu phẩy (có thể bọc { })...',
       expectedSet: ['0', '2'],
       sampleSolution: '{0, 2}',
       hint: 'Áp dụng mẹo gộp hàng: $\\delta_D(\\{0, 1\\}, b) = \\delta_N(0, b) \\cup \\delta_N(1, b)$.',
@@ -207,7 +207,7 @@
       difficulty: 'Cơ bản',
       kind: 'regex',
       prompt: 'Áp dụng **Bổ đề Arden**, hãy tìm nghiệm duy nhất $X$ của phương trình ngôn ngữ:\n$$X = (a + b)X + ab$$\n*(Nhập nghiệm dưới dạng Biểu thức Chính quy — hệ thống sẽ kiểm tra tương đương tự động!)*',
-      placeholder: 'VD: (a+b)*ab',
+      placeholder: 'Nhập Regex (dùng + cho hợp, * cho Kleene star, ghép liền cho nối)...',
       expectedRegex: '(a+b)*ab',
       sampleSolution: '(a+b)*ab',
       hint: 'Đối chiếu với dạng chuẩn $X = A X + B$ (với $A = a + b$ không chứa $\\varepsilon$, và $B = ab$). Nghiệm duy nhất là $X = A^* B$.',
@@ -240,7 +240,7 @@
       difficulty: 'Cơ bản',
       kind: 'number',
       prompt: 'Lượng thuốc Digoxin trong máu tuân theo phương trình sai phân tuyến tính:\n$$a_{n+1} = 0.7\\, a_n + 2.25, \\qquad a_0 = 0$$\nHãy tính **giá trị cân bằng dài hạn $a^* = \\lim_{n \\to \\infty} a_n$** (đơn vị mg).',
-      placeholder: 'Nhập số thập phân (VD: 7.5)...',
+      placeholder: 'Nhập giá trị số hoặc phân số (dạng a/b)...',
       expectedNumber: 7.5,
       tol: 0.02,
       sampleSolution: '7.5',
@@ -254,7 +254,7 @@
       difficulty: 'Trung bình',
       kind: 'number',
       prompt: 'Xét mô hình Logistic rời rạc $u_{n+1} = f(u_n) = u_n + r\\, u_n(1 - u_n)$ với **$r = 1.6$**. Hãy tính chính xác giá trị đạo hàm **$f\'(1)$** tại điểm cân bằng $u^* = 1$.',
-      placeholder: 'Nhập số thực (VD: -0.6)...',
+      placeholder: 'Nhập giá trị số hoặc phân số (dạng a/b)...',
       expectedNumber: -0.6,
       tol: 0.01,
       sampleSolution: '-0.6',
@@ -270,7 +270,7 @@
       difficulty: 'Cơ bản',
       kind: 'pair',
       prompt: 'Một hãng thuê xe có $N = 1400$ xe ở Hà Nội ($x_n$) và Sài Gòn ($y_n$) với ma trận chuyển theo cột:\n$$A = \\begin{pmatrix} 0.7 & 0.4 \\\\ 0.3 & 0.6 \\end{pmatrix}$$\nHãy nhập cặp tọa độ **trạng thái dừng $(x^*, y^*)$** dài hạn của hai thành phố.',
-      placeholder: 'VD: 800, 600 hoặc (800, 600)',
+      placeholder: 'Nhập cặp x*, y* cách nhau bởi dấu phẩy (có thể bọc ngoặc đơn)...',
       expectedPair: [800, 600],
       tol: 0.5,
       sampleSolution: '(800, 600)',
@@ -284,7 +284,7 @@
       difficulty: 'Trung bình',
       kind: 'number',
       prompt: 'Trong mô hình SIR rời rạc có $S_0 = 500$ người dễ nhiễm, hệ số lây truyền $a = 0.0012$ và thời gian hồi phục trung bình là **$4$ ngày** (tức $r = 1/4 = 0.25$). Hãy tính **hệ số lây nhiễm cơ bản $R_0 = \\frac{a S_0}{r}$**.',
-      placeholder: 'Nhập số thực (VD: 2.4)...',
+      placeholder: 'Nhập giá trị số hoặc phân số (dạng a/b)...',
       expectedNumber: 2.4,
       tol: 0.02,
       sampleSolution: '2.4',
@@ -300,7 +300,7 @@
       difficulty: 'Cơ bản',
       kind: 'number',
       prompt: 'Một quần thể cá tuân theo phương trình đánh bắt Logistic:\n$$\\frac{dP}{dt} = 0.6\\, P\\left(1 - \\frac{P}{2000}\\right) - h$$\nHãy tính **sản lượng đánh bắt tới hạn $h_c$** (tấn/năm) — nếu đánh bắt vượt quá ngưỡng này đàn cá sẽ tuyệt chủng.',
-      placeholder: 'Nhập 1 số (VD: 300)...',
+      placeholder: 'Nhập giá trị số hoặc phân số (dạng a/b)...',
       expectedNumber: 300,
       tol: 0.1,
       sampleSolution: '300',
@@ -314,7 +314,7 @@
       difficulty: 'Trung bình',
       kind: 'number',
       prompt: 'Cho bài toán giá trị ban đầu $\\dot{x} = f(x) = 0.5\\, x(1 - x/100)$ với $x(0) = 10$ (Bài tập 3.3 Lecture 3). Sử dụng **phương pháp Euler** với bước nhảy **$h = 1$**, hãy tính giá trị xấp xỉ **$x_1 \\approx x(1)$**.',
-      placeholder: 'Nhập số thập phân (VD: 14.5)...',
+      placeholder: 'Nhập giá trị số hoặc phân số (dạng a/b)...',
       expectedNumber: 14.5,
       tol: 0.02,
       sampleSolution: '14.5',
@@ -330,7 +330,7 @@
       difficulty: 'Cơ bản',
       kind: 'pair',
       prompt: 'Cho hệ Lotka–Volterra $\\dot{x} = x(2 - y)$, $\\dot{y} = y(-1 + x)$ với điểm cân bằng nội $(x^*, y^*) = (1, 2)$. Hãy tính **Vết $\\tau = \\text{tr } J(1, 2)$** và **Định thức $\\Delta = \\det J(1, 2)$**, nhập dưới dạng cặp `τ, Δ`.',
-      placeholder: 'VD: 0, 2 hoặc (0, 2)',
+      placeholder: 'Nhập cặp τ, Δ cách nhau bởi dấu phẩy (có thể bọc ngoặc đơn)...',
       expectedPair: [0, 2],
       tol: 0.01,
       sampleSolution: '(0, 2)',
@@ -407,7 +407,7 @@
     if (drill.kind === 'number') {
       const val = parseNumberExpr(userInput);
       if (!Number.isFinite(val)) {
-        return { ok: false, message: 'Hãy nhập một con số hợp lệ (có thể viết số thập phân như `7.5` hoặc phân số như `15/2`).' };
+        return { ok: false, message: 'Hãy nhập một con số hợp lệ (hỗ trợ số nguyên, số thập phân dùng dấu chấm `.` hoặc phân số dạng `a/b`).' };
       }
       const tol = drill.tol ?? 0.01;
       if (Math.abs(val - drill.expectedNumber) <= tol + 1e-9) {
@@ -423,7 +423,7 @@
     if (drill.kind === 'pair') {
       const pair = parsePairExpr(userInput);
       if (!pair) {
-        return { ok: false, message: 'Hãy nhập đúng định dạng 2 số cách nhau bằng dấu phẩy, ví dụ `(800, 600)` hoặc `0, 2`.' };
+        return { ok: false, message: 'Hãy nhập đúng định dạng 2 giá trị số cách nhau bởi dấu phẩy (có thể viết `(a, b)` hoặc `a, b`).' };
       }
       const tol = drill.tol ?? 0.05;
       const ok = Math.abs(pair[0] - drill.expectedPair[0]) <= tol + 1e-9 &&

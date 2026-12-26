@@ -337,7 +337,7 @@
       if (!p1 || !p2) continue;
       const label = syms.join(', ');
       const isFired = firedSet.has(k);
-      const stroke = isFired ? 'var(--cyan)' : 'var(--text-secondary)';
+      const stroke = isFired ? 'var(--svg-cyan)' : 'var(--svg-text-sec)';
       const strokeW = isFired ? 2.6 : 1.65;
       const marker = isFired ? `url(#arr-active-${uid})` : `url(#arr-${uid})`;
       const pillH = 20;
@@ -374,8 +374,8 @@
 
         edgesSvg += `<path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="${strokeW}" marker-end="${marker}" />`;
         placedPills.push({ x1: cp.x - pillW / 2, x2: cp.x + pillW / 2, y1: cp.y - pillH / 2, y2: cp.y + pillH / 2 });
-        edgeLabelsSvg += `<rect x="${(cp.x - pillW / 2).toFixed(1)}" y="${(cp.y - pillH / 2).toFixed(1)}" width="${pillW.toFixed(1)}" height="${pillH}" rx="6" fill="var(--bg-surface)" stroke="${isFired ? 'var(--cyan)' : 'var(--border)'}" stroke-width="1" />`;
-        edgeLabelsSvg += `<text x="${cp.x.toFixed(1)}" y="${(cp.y + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" font-family="var(--font-mono)" fill="${isFired ? 'var(--cyan)' : 'var(--amber)'}">${esc(label)}</text>`;
+        edgeLabelsSvg += `<rect x="${(cp.x - pillW / 2).toFixed(1)}" y="${(cp.y - pillH / 2).toFixed(1)}" width="${pillW.toFixed(1)}" height="${pillH}" rx="6" fill="var(--svg-node-bg)" stroke="${isFired ? 'var(--svg-cyan)' : 'var(--svg-node-border)'}" stroke-width="1" />`;
+        edgeLabelsSvg += `<text x="${cp.x.toFixed(1)}" y="${(cp.y + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" font-family="var(--font-mono)" fill="${isFired ? 'var(--svg-cyan)' : 'var(--svg-amber)'}">${esc(label)}</text>`;
       } else {
         const hasReverse = edgeMap.has(`${to}\0${from}`);
         const dx = p2.x - p1.x, dy = p2.y - p1.y;
@@ -431,8 +431,8 @@
           best = clampPill(pt.x + nx * (hasReverse ? 18 : 16), pt.y + ny * (hasReverse ? 18 : 16), pillW, pillH);
         }
         placedPills.push({ x1: best.x - pillW / 2, x2: best.x + pillW / 2, y1: best.y - pillH / 2, y2: best.y + pillH / 2 });
-        edgeLabelsSvg += `<rect x="${(best.x - pillW / 2).toFixed(1)}" y="${(best.y - pillH / 2).toFixed(1)}" width="${pillW.toFixed(1)}" height="${pillH}" rx="6" fill="var(--bg-surface)" stroke="${isFired ? 'var(--cyan)' : 'var(--border)'}" stroke-width="1" />`;
-        edgeLabelsSvg += `<text x="${best.x.toFixed(1)}" y="${(best.y + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" font-family="var(--font-mono)" fill="${isFired ? 'var(--cyan)' : 'var(--amber)'}">${esc(label)}</text>`;
+        edgeLabelsSvg += `<rect x="${(best.x - pillW / 2).toFixed(1)}" y="${(best.y - pillH / 2).toFixed(1)}" width="${pillW.toFixed(1)}" height="${pillH}" rx="6" fill="var(--svg-node-bg)" stroke="${isFired ? 'var(--svg-cyan)' : 'var(--svg-node-border)'}" stroke-width="1" />`;
+        edgeLabelsSvg += `<text x="${best.x.toFixed(1)}" y="${(best.y + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" font-family="var(--font-mono)" fill="${isFired ? 'var(--svg-cyan)' : 'var(--svg-amber)'}">${esc(label)}</text>`;
       }
     }
 
@@ -448,15 +448,15 @@
       if (isStart) {
         const ax1 = Math.max(6, p.x - nodeR - 32);
         const ax2 = p.x - nodeR - 4;
-        nodesSvg += `<line x1="${ax1.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${ax2.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="var(--emerald)" stroke-width="2.5" marker-end="url(#arr-start-${uid})" />`;
+        nodesSvg += `<line x1="${ax1.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${ax2.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="var(--svg-emerald)" stroke-width="2.5" marker-end="url(#arr-start-${uid})" />`;
       }
 
       const fill = isHi
-        ? 'var(--rose-dim)'
-        : (isActive ? (isAccept ? 'var(--emerald-dim)' : 'var(--cyan-dim)') : 'var(--bg-surface)');
+        ? 'var(--svg-rose-dim)'
+        : (isActive ? (isAccept ? 'var(--svg-emerald-dim)' : 'var(--svg-cyan-dim)') : 'var(--svg-node-bg)');
       const stroke = isHi
-        ? 'var(--rose)'
-        : (isActive ? (isAccept ? 'var(--emerald)' : 'var(--cyan)') : (isAccept ? 'var(--emerald)' : 'var(--border-bright, var(--border))'));
+        ? 'var(--svg-rose)'
+        : (isActive ? (isAccept ? 'var(--svg-emerald)' : 'var(--svg-cyan)') : (isAccept ? 'var(--svg-emerald)' : 'var(--svg-node-border)'));
       const sw = isActive || isHi ? 3 : 2;
 
       const rawStr = String(s);
@@ -471,20 +471,20 @@
       if (isAccept) {
         nodesSvg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${nodeR - 4.5}" fill="none" stroke="${stroke}" stroke-width="1.6" />`;
       }
-      nodesSvg += `<text x="${p.x.toFixed(1)}" y="${(p.y + 4).toFixed(1)}" text-anchor="middle" font-size="${fontSize}" font-weight="800" font-family="var(--font-mono)" fill="var(--text-primary)">${esc(displayStr)}</text>`;
+      nodesSvg += `<text x="${p.x.toFixed(1)}" y="${(p.y + 4).toFixed(1)}" text-anchor="middle" font-size="${fontSize}" font-weight="800" font-family="var(--font-mono)" fill="var(--svg-text)">${esc(displayStr)}</text>`;
       nodesSvg += `</g>`;
     }
 
     return `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(fa.name || 'Automaton')}">
       <defs>
         <marker id="arr-${uid}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--text-secondary)" />
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-text-sec)" />
         </marker>
         <marker id="arr-active-${uid}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--cyan)" />
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-cyan)" />
         </marker>
         <marker id="arr-start-${uid}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--emerald)" />
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-emerald)" />
         </marker>
       </defs>
       ${edgesSvg}
@@ -520,14 +520,14 @@
     let svg = `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <marker id="dag-arr-${uid}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--cyan)" />
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-cyan)" />
         </marker>
       </defs>`;
 
     for (let t = 0; t <= T; t++) {
       const x = padX + t * colW;
-      svg += `<line x1="${x}" y1="22" x2="${x}" y2="${height - 14}" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1" />`;
-      svg += `<text x="${x}" y="15" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--font-mono)" fill="var(--text-muted)">t=${t}</text>`;
+      svg += `<line x1="${x}" y1="22" x2="${x}" y2="${height - 14}" stroke="var(--svg-grid)" stroke-dasharray="3,3" stroke-width="1" />`;
+      svg += `<text x="${x}" y="15" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--font-mono)" fill="var(--svg-text-muted)">t=${t}</text>`;
     }
 
     const r = 15;
@@ -539,7 +539,7 @@
       const dx = p2.x - p1.x, dy = p2.y - p1.y, dist = Math.hypot(dx, dy) || 1;
       const sx = p1.x + (dx / dist) * r, sy = p1.y + (dy / dist) * r;
       const ex = p2.x - (dx / dist) * (r + 2), ey = p2.y - (dy / dist) * (r + 2);
-      svg += `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="var(--cyan)" stroke-width="1.6" stroke-opacity="0.78" marker-end="url(#dag-arr-${uid})" />`;
+      svg += `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="var(--svg-cyan)" stroke-width="1.6" stroke-opacity="0.82" marker-end="url(#dag-arr-${uid})" />`;
       const isFlat = Math.abs(dy) < 6;
       const tCands = [0.32, 0.68, 0.48, 0.22, 0.78];
       let chosen = { x: sx + (ex - sx) * 0.4, y: sy + (ey - sy) * 0.4 - 6 };
@@ -553,8 +553,8 @@
           break;
         }
       }
-      svg += `<rect x="${(chosen.x - 6.5).toFixed(1)}" y="${(chosen.y - 7.5).toFixed(1)}" width="13" height="12" rx="3" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="0.6" opacity="0.92" />`;
-      svg += `<text x="${chosen.x.toFixed(1)}" y="${(chosen.y + 2).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" font-family="var(--font-mono)" fill="var(--amber)">${esc(arc.symbol)}</text>`;
+      svg += `<rect x="${(chosen.x - 6.5).toFixed(1)}" y="${(chosen.y - 7.5).toFixed(1)}" width="13" height="12" rx="3" fill="var(--svg-node-bg)" stroke="var(--svg-node-border)" stroke-width="0.6" opacity="0.94" />`;
+      svg += `<text x="${chosen.x.toFixed(1)}" y="${(chosen.y + 2).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" font-family="var(--font-mono)" fill="var(--svg-amber)">${esc(arc.symbol)}</text>`;
     }
 
     const activeNodeKeys = new Set();
@@ -567,10 +567,10 @@
         const isAlive = activeNodeKeys.has(key);
         const isGoal = t === T && acceptSet.has(s);
         const isStart = t === 0 && s === ilpRes.dfa.start;
-        const fill = isGoal ? 'var(--emerald-dim)' : (isStart ? 'var(--cyan-dim)' : 'var(--bg-surface)');
-        const stroke = isGoal ? 'var(--emerald)' : (isAlive ? 'var(--cyan)' : 'var(--border)');
+        const fill = isGoal ? 'var(--svg-emerald-dim)' : (isStart ? 'var(--svg-cyan-dim)' : 'var(--svg-node-bg)');
+        const stroke = isGoal ? 'var(--svg-emerald)' : (isAlive ? 'var(--svg-cyan)' : 'var(--svg-node-border)');
         svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${isAlive ? 2 : 1.2}" opacity="${isAlive ? 1 : 0.45}" />`;
-        svg += `<text x="${p.x.toFixed(1)}" y="${(p.y + 3.5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" font-family="var(--font-mono)" fill="var(--text-primary)" opacity="${isAlive ? 1 : 0.5}">${esc(s)}</text>`;
+        svg += `<text x="${p.x.toFixed(1)}" y="${(p.y + 3.5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" font-family="var(--font-mono)" fill="var(--svg-text)" opacity="${isAlive ? 1 : 0.55}">${esc(s)}</text>`;
       }
     }
 

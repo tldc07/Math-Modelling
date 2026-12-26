@@ -562,8 +562,8 @@
               <circle cx="${sx(wbar)}" cy="${sy(cutAtMean)}" r="4.5" fill="var(--amber)"/>
               <text x="${sx(wbar)}" y="${sy(cutAtMean) - 10}" text-anchor="middle" fill="var(--amber)" font-size="10.5" font-weight="700">+${cutAtMean.toFixed(3)}</text>
               ${intPts}
-              <text x="${W - padR}" y="${H - 6}" text-anchor="end" fill="var(--text-muted)" font-size="10.5">Khối lượng wᵢ</text>
-              <text x="${padL + 6}" y="${padT + 10}" fill="var(--text-muted)" font-size="10.5">Độ lệch dᵢ</text>
+              <text x="${W - padR}" y="${H - 6}" text-anchor="end" fill="var(--text-muted)" font-size="10.5">Khối lượng w<tspan dy="2.5" font-size="0.72em">i</tspan><tspan dy="-2.5">&#8203;</tspan></text>
+              <text x="${padL + 6}" y="${padT + 10}" fill="var(--text-muted)" font-size="10.5">Độ lệch d<tspan dy="2.5" font-size="0.72em">i</tspan><tspan dy="-2.5">&#8203;</tspan></text>
             </svg>
             <div class="callout mt-2">
               <strong>Vùng tô hồng</strong> chính là phần nghiệm phân số phi thực tế bị bất đẳng thức siết cắt bỏ: tại ${mdInline(`$w_i = \\bar{w} = ${wbar.toFixed(3)}$`)}, cận dưới nới lỏng LP được nâng vọt từ <strong>0.000</strong> lên <strong>${cutAtMean.toFixed(4)}</strong> (${mdInline('$2\\theta(1-\\theta)$')}), trong khi mọi chấm xanh nguyên (${mdInline('$w_i = 8, 9, 10, 11$')}) đều nằm nguyên trên hoặc phía trên đường đỏ!

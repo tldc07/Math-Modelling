@@ -296,6 +296,7 @@
       return `
         <g class="pt-tree-node ${nd.clickable ? 'is-clickable' : ''} ${isSel ? 'is-selected' : ''}" ${nd.clickable ? `data-pt-node="${esc(nd.key)}" tabindex="0" role="button" aria-label="Xem tiến độ ${esc(nd.label)}: ${nd.pct}%"` : ''}>
           ${isSel ? `<circle cx="${nd.x}" cy="${nd.y}" r="${ringR + 4}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 2"/>` : ''}
+          ${nd.clickable ? `<title>${esc(nd.label)}: ${nd.pct}% — Click để xem thẻ tiến độ · Double-click để mở Lab</title>` : ''}
           <circle cx="${nd.x}" cy="${nd.y}" r="${ringR}" fill="none" stroke="#475569" stroke-width="3" opacity="0.4"/>
           ${nd.pct > 0 ? `<circle cx="${nd.x}" cy="${nd.y}" r="${ringR}" fill="none" stroke="${ringColor}" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="${ringC.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" transform="rotate(-90 ${nd.x} ${nd.y})"/>` : ''}
           <circle cx="${nd.x}" cy="${nd.y}" r="${nd.r}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
@@ -355,7 +356,7 @@
         return `
           <div class="pt-module-card ${isAdv ? 'is-advanced' : ''} ${isSel ? 'is-selected' : ''} ${isDone ? 'is-done' : ''}" id="pt-card-${esc(m.id)}">
             <div class="pt-mod-head">
-              <strong class="pt-mod-title">${icon} ${esc(m.shortTitle)}</strong>
+              <button type="button" class="pt-mod-title-btn" data-pt-go="${isAdv ? 'lesson' : 'lab'}" data-pt-mod="${esc(m.id)}" title="${isAdv ? 'Mở bài giảng nâng cao' : 'Mở thẳng tab Lab của bài này'}">${icon} ${esc(m.shortTitle)} <span class="pt-open-arrow">↗</span></button>
               <div class="flex items-center gap-1" style="flex-shrink:0">
                 <span class="badge ${isAdv ? 'badge-amber' : 'badge-violet'}">${partTag}</span>
                 <span class="badge ${isDone ? 'badge-emerald' : (isAdv ? 'badge-amber' : 'badge-cyan')} mono">${m.pct}%</span>
@@ -363,6 +364,11 @@
             </div>
             <div class="pt-bar-track pt-mod-track"><div class="pt-bar-fill" style="width:${m.pct}%;background:${accentColor}"></div></div>
             <div class="pt-mini-list">
+              ${isAdv ? '' : `<div class="pt-mini-row pt-lab-shortcut">
+                <span class="pt-mini-label">🧪 Tab Lab</span>
+                <span class="text-sm text-muted" style="flex:1">Mở tab thực hành tương tác</span>
+                <button type="button" class="btn btn-sm btn-primary pt-jump-btn" data-pt-go="lab" data-pt-mod="${esc(m.id)}">Mở tab</button>
+              </div>`}
               ${miniBarRow('📖', 'Bài giảng', m.beats.done, m.beats.total, isAdv ? 'var(--amber)' : 'var(--cyan)', '', 'Học', `data-pt-go="lesson" data-pt-mod="${esc(m.id)}"`)}
               ${miniBarRow('🧮', 'Thực hành tính', m.drills.done, m.drills.total, 'var(--emerald)', '', 'Làm', `data-pt-go="drills" data-pt-mod="${esc(m.id)}"`)}
               ${miniBarRow('📝', isAdv ? 'Trắc nghiệm NC' : 'Đề thi & Slide', m.exam.done, m.exam.total, 'var(--violet)', `(${m.exam.correct}✓)`, 'Đề', `data-pt-go="exam" data-pt-mod="${esc(m.id)}"`)}
@@ -476,7 +482,7 @@
 
         <div class="pt-svg-wrap">
           <div class="pt-svg-head">
-            <span>🌳 Cây Tri thức Cơ bản CO2011 (Click nút để xem chi tiết)</span>
+            <span>🌳 Cây Tri thức Cơ bản CO2011 (Click xem thẻ · Double-click mở Lab)</span>
           </div>
           <div class="mm-svg-wrap" id="pt-tree-svg">${renderSkillTreeSVG(snap, selectedModId)}</div>
         </div>
@@ -544,22 +550,36 @@
           if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
         };
         el.addEventListener('click', activate);
+        el.addEventListener('dblclick', () => {
+          const modId = el.dataset.ptNode;
+          setOpen(false);
+          openModuleTarget('lab', modId);
+        });
         el.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
         });
       });
+
+      function openModuleTarget(target, modId) {
+        if (!global.AppBridge) return;
+        if (target === 'lab') {
+          if (global.AppBridge.closeLecture) global.AppBridge.closeLecture();
+          if (global.AppBridge.switchMainTab) global.AppBridge.switchMainTab('theory');
+          if (modId && global.AppBridge.switchSubTab) global.AppBridge.switchSubTab(modId);
+        } else if (target === 'exam') {
+          if (global.AppBridge.closeLecture) global.AppBridge.closeLecture();
+          if (global.AppBridge.openExamTopic) global.AppBridge.openExamTopic(modId || 'all');
+        } else if (global.AppBridge.openLecture) {
+          global.AppBridge.openLecture(modId, 0, target);
+        }
+      }
 
       bodyEl.querySelectorAll('[data-pt-go]').forEach(btn => {
         btn.addEventListener('click', () => {
           const target = btn.dataset.ptGo;
           const modId = btn.dataset.ptMod;
           setOpen(false);
-          if (target === 'exam') {
-            if (global.AppBridge && global.AppBridge.closeLecture) global.AppBridge.closeLecture();
-            if (global.AppBridge && global.AppBridge.openExamTopic) global.AppBridge.openExamTopic(modId || 'all');
-          } else if (global.AppBridge && global.AppBridge.openLecture) {
-            global.AppBridge.openLecture(modId, 0, target);
-          }
+          openModuleTarget(target, modId);
         });
       });
     }

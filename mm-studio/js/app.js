@@ -18,6 +18,17 @@
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  const UNI_SUB_MAP = {
+    '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9',
+    '₊':'+','₋':'-','ₐ':'a','ₑ':'e','ₒ':'o','ₓ':'x','ₕ':'h','ₖ':'k','ₗ':'l','ₘ':'m',
+    'ₙ':'n','ₚ':'p','ₛ':'s','ₜ':'t','ᵢ':'i','ⱼ':'j'
+  };
+  function escSub(s) {
+    return esc(s).replace(/([₀₁₂₃₄₅₆₇₈₉₊₋ₐₑₒₓₕₖₗₘₙₚₛₜᵢⱼ]+)/g, run =>
+      `<sub>${[...run].map(c => UNI_SUB_MAP[c] || c).join('')}</sub>`
+    );
+  }
+  function escAttr(s) { return esc(s).replace(/"/g, '&quot;'); }
 
   const EXAM_ANS_STORAGE_KEY = 'hcmut_mm_exam_answers_v1';
   function loadSavedExamAnswers() {
@@ -175,7 +186,7 @@
         return `
           <div class="wt-step${cls}">
             <div class="wt-step-head">
-              <span>${esc(st.title)}</span>
+              <span>${escSub(st.title)}</span>
               ${st.badge ? `<span class="badge ${st.badgeCls || 'badge-cyan'}">${esc(st.badge)}</span>` : ''}
             </div>
             <div class="wt-step-body">${GT.formatMarkdown(st.body)}</div>
@@ -1102,7 +1113,7 @@
       const wt = $('md-walkthrough');
 
       if (state.mode === 'min') {
-        $('md-result-title').textContent = '📉 Tối tiểu hóa DFA (Bảng phân lớp cl₀ → clₙ chuẩn HCMUT)';
+        $('md-result-title').innerHTML = '📉 Tối tiểu hóa DFA (Bảng phân lớp cl<sub>0</sub> → cl<sub>n</sub> chuẩn HCMUT)';
         const res = AE.minimizeDFA(state.dfa);
         kpis.innerHTML = `
           <div class="mm-kpi"><div class="mm-kpi-label">Đầu vào (đến được)</div><div class="mm-kpi-val">${res.inputDFA.states.length} (${res.reachable.length})</div></div>
@@ -1417,6 +1428,36 @@
     let currentFilter = 'all';
     let searchQuery = '';
     let selectedId = EB.QUESTIONS[0]?.id || null;
+    const HIDE_TITLES_KEY = 'hcmut_mm_hide_q_titles_v1';
+    function isTitlesHidden() {
+      try { return localStorage.getItem(HIDE_TITLES_KEY) !== '0'; } catch (_) { return true; }
+    }
+    function setTitlesHidden(hide) {
+      try { localStorage.setItem(HIDE_TITLES_KEY, hide ? '1' : '0'); } catch (_) {}
+      syncTitleToggleBtn();
+      renderList();
+      renderQuestion();
+    }
+    function syncTitleToggleBtn() {
+      const btn = $('exam-hide-titles-btn');
+      if (!btn) return;
+      const hidden = isTitlesHidden();
+      btn.classList.toggle('btn-amber', !hidden);
+      btn.textContent = hidden ? '👁 Hiện tên câu' : '🙈 Ẩn tên câu';
+      btn.title = hidden
+        ? 'Hiện tên câu hỏi trong danh sách và thẻ đề bài'
+        : 'Che tên câu hỏi để tránh lộ định hướng giải';
+    }
+    const resetBtnEl = $('exam-reset-btn');
+    if (resetBtnEl && resetBtnEl.parentElement && !$('exam-hide-titles-btn')) {
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.id = 'exam-hide-titles-btn';
+      toggleBtn.className = 'btn btn-sm';
+      toggleBtn.addEventListener('click', () => setTitlesHidden(!isTitlesHidden()));
+      resetBtnEl.parentElement.insertBefore(toggleBtn, resetBtnEl);
+      syncTitleToggleBtn();
+    }
 
     const basicCount = EB.QUESTIONS.filter(q => q.tier !== 'advanced').length;
     const advCount = EB.QUESTIONS.filter(q => q.tier === 'advanced').length;
@@ -1505,7 +1546,9 @@
                 ${chosen !== undefined ? (chosen === q.answer ? '<span class="badge badge-emerald">✓ Đúng</span>' : '<span class="badge badge-rose">✕ Sai</span>') : ''}
               </div>
             </div>
-            <div class="fw-700" style="font-size:13px">${i + 1}. ${GT.formatInlineMarkdown(q.title)}</div>
+            <div class="fw-700" style="font-size:13px">${isTitlesHidden()
+              ? `Câu ${i + 1} <span class="text-muted" style="font-weight:500;font-size:11.5px">· đã ẩn tên</span>`
+              : `${i + 1}. ${GT.formatInlineMarkdown(q.title)}`}</div>
           </div>`;
       }).join('');
 
@@ -1539,13 +1582,14 @@
             <span class="badge badge-violet">${esc(cleanSrcCard)}</span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="btn btn-sm ${isTitlesHidden() ? '' : 'btn-amber'}" id="exam-toggle-title-btn" title="${isTitlesHidden() ? 'Hiện tên câu hỏi' : 'Che tên câu hỏi để tránh lộ định hướng giải'}">${isTitlesHidden() ? '👁 Hiện tên câu' : '🙈 Ẩn tên câu'}</button>
             <button type="button" class="btn btn-sm exam-flag-btn ${isArchived ? 'is-flagged' : ''}" id="exam-flag-toggle-btn" title="${isArchived ? 'Gỡ khỏi Kho lưu trữ câu cần lưu ý' : 'Đánh dấu lưu ý & đưa vào Kho lưu trữ để ôn lại'}">${isArchived ? '🚩 Đã lưu (Archive)' : '⚐ Đánh dấu lưu ý'}</button>
             ${isAdv && q.topic ? `<button type="button" class="btn btn-sm btn-primary" id="exam-open-adv-lecture-btn">🎓 Mở Bài giảng ${esc(advLessonObj ? advLessonObj.shortTitle : 'Nâng cao')}</button>` : ''}
             ${q.vizConfig ? '<button class="btn btn-sm btn-emerald" id="exam-sync-viz-btn">🔄 Đồng bộ lại mô phỏng bên phải</button>' : ''}
           </div>
         </div>
         ${isArchived ? `<div class="exam-flag-note-wrap mb-2"><input type="text" class="exam-flag-note-input" id="exam-flag-note-input" value="${esc(flagEntry.note || '')}" placeholder="📝 Ghi chú cá nhân cho câu này (tự lưu vào Kho lưu trữ)..."></div>` : ''}
-        <h3 style="font-size:15.5px;margin-bottom:10px">${GT.formatInlineMarkdown(q.title)}</h3>
+        ${isTitlesHidden() ? '' : `<h3 style="font-size:15.5px;margin-bottom:10px">${GT.formatInlineMarkdown(q.title)}</h3>`}
         <div style="margin-bottom:10px;line-height:1.65">${GT.formatMarkdown(q.question)}</div>
         ${inlineSvg}
         <div>
@@ -1577,6 +1621,9 @@
         });
       });
 
+      $('exam-toggle-title-btn')?.addEventListener('click', () => {
+        setTitlesHidden(!isTitlesHidden());
+      });
       $('exam-flag-toggle-btn')?.addEventListener('click', () => {
         if (!window.ExamFlags) return;
         window.ExamFlags.toggle(q, 'quiz');
@@ -1653,7 +1700,7 @@
       currentSet = 'all'; searchQuery = '';
       if (setSel) setSel.value = 'all';
       if ($('exam-search-input')) $('exam-search-input').value = '';
-      const isAdvTopic = typeof topic === 'string' && topic.startsWith('adv-');
+      const isAdvTopic = typeof topic === 'string' && (topic === 'advanced-all' || topic.startsWith('adv-'));
       if (isAdvTopic) {
         currentTier = 'advanced';
         currentFilter = topic;
@@ -2529,7 +2576,7 @@
       const filtered = source.filter(item => {
         if (activeCat !== 'all' && item.cat !== activeCat) return false;
         if (q) {
-          const hay = `${item.name} ${item.formula} ${item.desc} ${item.cat}`.toLowerCase();
+          const hay = `${item.name} ${item.formula} ${item.desc} ${item.cat} ${item.keywords || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -2541,23 +2588,24 @@
         return;
       }
 
-      bodyEl.innerHTML = filtered.map(item => `
+      bodyEl.innerHTML = filtered.map(item => {
+        const copyText = (item.copyFormula || item.formula).replace(/^\$\$|\$\$$/g, '').trim();
+        return `
         <div class="mr-inst-card">
           <div class="mr-inst-top">
             <div class="mr-inst-left">
-              <span class="mr-name" style="font-weight:700;color:var(--text-primary)">${esc(item.name)}</span>
+              <span class="mr-name" style="font-weight:700;color:var(--text-primary)">${GT.formatInlineMarkdown(item.name)}</span>
               <span class="badge badge-cyan">${esc(item.cat.toUpperCase())}</span>
             </div>
             <div class="flex flex-wrap items-center gap-1">
-              ${item.tryAction ? `<button class="btn btn-sm btn-emerald" data-mr-try="${esc(item.tryAction.subTab)}">▶ ${esc(item.tryAction.label)}</button>` : ''}
-              <button class="btn btn-sm" data-mr-copy="${esc(item.formula)}">📋 Copy</button>
+              ${item.tryAction ? `<button class="btn btn-sm btn-emerald" data-mr-try="${escAttr(item.tryAction.subTab)}">▶ ${esc(item.tryAction.label)}</button>` : ''}
+              <button class="btn btn-sm" data-mr-copy="${escAttr(copyText)}">📋 Copy</button>
             </div>
           </div>
-          <div class="mr-code-row">
-            <span class="mr-syntax-pill" style="flex:1">${esc(item.formula)}</span>
-          </div>
-          <div class="mr-desc">${esc(item.desc)}</div>
-        </div>`).join('');
+          <div class="mr-formula-box">${GT.formatMarkdown(item.formula)}</div>
+          <div class="mr-desc">${GT.formatInlineMarkdown(item.desc)}</div>
+        </div>`;
+      }).join('');
 
       bodyEl.querySelectorAll('[data-mr-try]').forEach(btn => {
         btn.addEventListener('click', () => {

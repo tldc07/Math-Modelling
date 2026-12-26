@@ -19,6 +19,16 @@
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  const UNI_SUB_MAP = {
+    '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9',
+    '₊':'+','₋':'-','ₐ':'a','ₑ':'e','ₒ':'o','ₓ':'x','ₕ':'h','ₖ':'k','ₗ':'l','ₘ':'m',
+    'ₙ':'n','ₚ':'p','ₛ':'s','ₜ':'t','ᵢ':'i','ⱼ':'j'
+  };
+  function escSub(s) {
+    return esc(s).replace(/([₀₁₂₃₄₅₆₇₈₉₊₋ₐₑₒₓₕₖₗₘₙₚₛₜᵢⱼ]+)/g, run =>
+      `<sub>${[...run].map(c => UNI_SUB_MAP[c] || c).join('')}</sub>`
+    );
+  }
 
   const EXTRA_FA = {
     slide444_enfa: {
@@ -95,6 +105,9 @@
     let curTipIdx = 0;
     const tipModes = {};
     const drillResults = {};
+    const drillAiResults = {};
+    const drillAiWork = {};
+    const drillAiBusy = {};
     const drillHintsOpen = {};
     const drillSolOpen = {};
     let stageState = {};
@@ -179,7 +192,7 @@
                     ${isDone ? '<span style="color:var(--emerald);font-weight:800">✓ Đã học</span>' : (isAdv ? '<span class="badge badge-amber">🌟 Nâng cao</span>' : '')}
                   </div>
                   <div class="fw-700" style="font-size:13.5px">${esc(l.shortTitle)}</div>
-                  <div class="lt-roadmap-chain">${esc(l.conceptChain)}</div>
+                  <div class="lt-roadmap-chain">${escSub(l.conceptChain)}</div>
                 </button>`;
             }).join('')}
           </div>`;
@@ -215,7 +228,7 @@
 
       const theoremHtml = beat.theorem ? `
         <div class="lt-theorem-box">
-          <div class="lt-theorem-label">${esc(beat.theorem.title)}</div>
+          <div class="lt-theorem-label">${escSub(beat.theorem.title)}</div>
           <div>${GT.formatMarkdown(beat.theorem.body)}</div>
         </div>` : '';
 
@@ -263,7 +276,7 @@
           <span class="text-sm text-muted">${esc(lesson.shortTitle)}</span>
         </div>
         <h2 class="lt-beat-title">${GT.formatInlineMarkdown(beat.title)}</h2>
-        ${curBeatIdx === 0 ? `<div class="text-sm text-muted mb-3" style="padding:7px 10px;background:var(--bg-input);border-radius:8px;border:1px solid var(--border)"><strong>🧭 Mạch kiến thức bài này:</strong> ${esc(lesson.conceptChain)}</div>` : ''}
+        ${curBeatIdx === 0 ? `<div class="text-sm text-muted mb-3" style="padding:7px 10px;background:var(--bg-input);border-radius:8px;border:1px solid var(--border)"><strong>🧭 Mạch kiến thức bài này:</strong> ${escSub(lesson.conceptChain)}</div>` : ''}
         <div class="lt-narrative-content">${GT.formatMarkdown(beat.narrative)}</div>
         ${theoremHtml}
         ${lookHtml}
@@ -614,7 +627,7 @@
 
         simPane.innerHTML = `
           <div class="lt-sim-card">
-            <div class="lt-sim-head"><div class="lt-sim-title">🔄 ${esc(title)}</div><span class="badge badge-violet">${esc(cur.title)}</span></div>
+            <div class="lt-sim-head"><div class="lt-sim-title">🔄 ${escSub(title)}</div><span class="badge badge-violet">${esc(cur.title)}</span></div>
             <div class="lt-sim-toolbar">
               <button type="button" class="btn btn-sm" id="lt-gtg-prev" ${s.gtgStep <= 0 ? 'disabled' : ''}>◀ Bước trước</button>
               <span class="badge badge-cyan">Bước ${s.gtgStep + 1} / ${res.steps.length}</span>
@@ -719,7 +732,7 @@
         ];
         simPane.innerHTML = `
           <div class="lt-sim-card">
-            <div class="lt-sim-head"><div class="lt-sim-title">📊 ${esc(title)}</div><span class="badge ${res.stabilityTone === 'ok' ? 'badge-emerald' : 'badge-rose'}">${esc(res.stability)}</span></div>
+            <div class="lt-sim-head"><div class="lt-sim-title">📊 ${escSub(title)}</div><span class="badge ${res.stabilityTone === 'ok' ? 'badge-emerald' : 'badge-rose'}">${esc(res.stability)}</span></div>
             <div class="flex flex-wrap gap-2 mb-2">
               ${scenarios.map((sc, i) => `<button type="button" class="btn btn-sm ${Math.abs(s.r - sc.r) < 1e-6 && s.b === sc.b ? 'btn-primary' : ''}" data-lt-l1s="${i}">${esc(sc.label)}</button>`).join('')}
             </div>
@@ -747,7 +760,7 @@
       // 11. DISCRETE 1D NONLINEAR COBWEB + BIFURCATION + BUTTERFLY EFFECT
       if (s.kind === 'cobweb-chaos') {
         const rVal = s.r ?? 1.5;
-        const sim = DE.simulateNonlinear1D({ expr: s.expr || 'x + r*x*(1-x)', r: rVal, a0: s.a0 ?? 0.2, steps: s.steps ?? 24, xMin: 0, xMax: 1.45 });
+        const sim = DE.simulateNonlinear1D({ expr: s.expr || 'x + r*x*(1-x)', params: { r: rVal }, r: rVal, a0: s.a0 ?? 0.2, steps: s.steps ?? 24, xMin: 0, xMax: 1.45 });
         const regimes = [
           { label: 'r=0.8 Đơn điệu', r: 0.8 },
           { label: 'r=1.5 Tắt dần', r: 1.5 },
@@ -757,7 +770,7 @@
         ];
         const series = [{ name: `x₀=${s.a0 ?? 0.2}`, color: '#f59e0b', points: sim.orbit.map((v, n) => ({ t: n, v })) }];
         if (s.showSensitivity) {
-          const sim2 = DE.simulateNonlinear1D({ expr: s.expr || 'x + r*x*(1-x)', r: rVal, a0: (s.a0 ?? 0.2) + 0.001, steps: s.steps ?? 24, xMin: 0, xMax: 1.45 });
+          const sim2 = DE.simulateNonlinear1D({ expr: s.expr || 'x + r*x*(1-x)', params: { r: rVal }, r: rVal, a0: (s.a0 ?? 0.2) + 0.001, steps: s.steps ?? 24, xMin: 0, xMax: 1.45 });
           series.push({ name: `x₀=${((s.a0 ?? 0.2) + 0.001).toFixed(3)} (+0.001)`, color: '#38bdf8', dashed: true, points: sim2.orbit.map((v, n) => ({ t: n, v })) });
         }
         const fPrime1 = 1 - rVal;
@@ -826,7 +839,7 @@
         const herdThresh = s.r / Math.max(1e-9, s.a);
         simPane.innerHTML = `
           <div class="lt-sim-card">
-            <div class="lt-sim-head"><div class="lt-sim-title">🦠 ${esc(title)}</div><span class="badge ${res.outbreak ? 'badge-rose' : 'badge-emerald'}">R₀ = ${DE.fmt(res.r0Number, 2)} ${res.outbreak ? '(BÙNG PHÁT!)' : '(Tự tắt)'}</span></div>
+            <div class="lt-sim-head"><div class="lt-sim-title">🦠 ${escSub(title)}</div><span class="badge ${res.outbreak ? 'badge-rose' : 'badge-emerald'}">R₀ = ${DE.fmt(res.r0Number, 2)} ${res.outbreak ? '(BÙNG PHÁT!)' : '(Tự tắt)'}</span></div>
             <div class="mm-form-grid mb-2">
               <div><label class="text-sm text-muted">Lây nhiễm a = <strong>${s.a.toFixed(4)}</strong></label><input type="range" id="lt-sir-a" min="0.0001" max="0.006" step="0.0001" value="${s.a}" class="w-full"></div>
               <div><label class="text-sm text-muted">Hồi phục r = <strong>${s.r.toFixed(2)}</strong></label><input type="range" id="lt-sir-r" min="0.05" max="0.6" step="0.05" value="${s.r}" class="w-full"></div>
@@ -979,11 +992,11 @@
         <button type="button" class="lt-mode-btn ${curMode === 'lesson' ? 'active' : ''}" data-lt-mode="lesson" role="tab" aria-selected="${curMode === 'lesson'}">
           📖 Bài giảng <span class="badge ${bDone === lesson.beats.length ? 'badge-emerald' : 'badge-cyan'}">${bDone}/${lesson.beats.length}</span>
         </button>
-        <button type="button" class="lt-mode-btn ${curMode === 'drills' ? 'active' : ''}" data-lt-mode="drills" role="tab" aria-selected="${curMode === 'drills'}">
-          🧮 Thực hành tính <span class="badge ${dDone === drills.length && drills.length > 0 ? 'badge-emerald' : 'badge-violet'}">${dDone}/${drills.length}</span>
-        </button>
         <button type="button" class="lt-mode-btn ${curMode === 'tips' ? 'active' : ''}" data-lt-mode="tips" role="tab" aria-selected="${curMode === 'tips'}">
           💡 Mẹo trực quan <span class="badge ${tDone === tips.length && tips.length > 0 ? 'badge-emerald' : 'badge-amber'}">${tDone}/${tips.length}</span>
+        </button>
+        <button type="button" class="lt-mode-btn ${curMode === 'drills' ? 'active' : ''}" data-lt-mode="drills" role="tab" aria-selected="${curMode === 'drills'}">
+          🧮 Thực hành tính <span class="badge ${dDone === drills.length && drills.length > 0 ? 'badge-emerald' : 'badge-violet'}">${dDone}/${drills.length}</span>
         </button>`;
       modeBarEl.querySelectorAll('[data-lt-mode]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1030,13 +1043,51 @@
           </div>`;
       }
 
+      const HIDE_TITLES_KEY = 'hcmut_mm_hide_q_titles_v1';
+      let hideDrillTitles = true;
+      try { hideDrillTitles = localStorage.getItem(HIDE_TITLES_KEY) !== '0'; } catch (_) {}
+
+      const isNumericDrill = d.kind === 'number' || d.kind === 'pair';
+      const aiRes = drillAiResults[d.id] || null;
+      const aiBusy = !!drillAiBusy[d.id];
+      const aiModels = (isNumericDrill && GT && GT.getModelOptions) ? GT.getModelOptions() : [];
+      const aiCurModel = (isNumericDrill && GT && GT.getSavedModel) ? GT.getSavedModel() : 'gemini-3.5-flash-lite';
+      const aiModelOpts = aiModels.length ? [...aiModels] : [{ id: aiCurModel }];
+      if (isNumericDrill && !aiModelOpts.some(m => m.id === aiCurModel)) {
+        aiModelOpts.unshift({ id: aiCurModel });
+      }
+      const aiGradePanelHtml = isNumericDrill ? `
+        <div class="lt-ai-grade-bar mt-3">
+          <div class="lt-ai-grade-head">
+            <span class="fw-700 text-sm" style="color:var(--cyan)">✨ Chấm bằng Gemini</span>
+            <select id="lt-drill-ai-model" class="lt-ai-model-select" title="Chọn model Gemini dùng để chấm bài điền số">
+              ${aiModelOpts.map(m => `<option value="${esc(m.id)}" ${m.id === aiCurModel ? 'selected' : ''}>${esc(m.id)}${m.id === (GT?.DEFAULT_MODEL || 'gemini-3.5-flash-lite') ? ' (Khuyên dùng)' : ''}</option>`).join('')}
+            </select>
+            <button type="button" class="btn btn-sm" id="lt-drill-ai-fetch" title="Tải toàn bộ danh sách model khả dụng từ Gemini API Key">🔄 Tải đủ</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 mt-2">
+            <input type="text" id="lt-drill-ai-work" class="w-full" style="flex:1 1 220px;min-width:0;font-size:12.5px" value="${esc(drillAiWork[d.id] || '')}" placeholder="Biểu thức / bước giải (tùy chọn — để Gemini chấm từng bước)...">
+            <button type="button" class="btn btn-sm btn-primary" id="lt-drill-ai-grade-btn" ${aiBusy ? 'disabled' : ''}>${aiBusy ? '⏳ Đang chấm...' : '✨ Chấm bằng Gemini'}</button>
+          </div>
+          ${aiRes ? `
+            <div class="callout ${aiRes.tone === 'emerald' ? 'callout-emerald' : (aiRes.tone === 'amber' ? 'callout-amber' : (aiRes.tone === 'rose' ? 'callout-rose' : ''))} mt-2" style="padding:9px 12px">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <strong>${esc(aiRes.heading)}</strong>
+                ${aiRes.model ? `<span class="badge badge-cyan mono">${esc(aiRes.model)}</span>` : ''}
+              </div>
+              ${aiRes.notice ? `<div class="text-sm mt-1" style="color:var(--amber)">${esc(aiRes.notice)}</div>` : ''}
+              <div class="mt-1">${GT.formatMarkdown(aiRes.body)}</div>
+            </div>` : ''}
+        </div>` : '';
+
       narrativePane.innerHTML = `
         <div class="lt-phase-row">
           <span class="badge badge-emerald">🧮 Thực hành Tính nhanh · Bài ${curDrillIdx + 1}/${drills.length}</span>
           <span class="badge badge-violet">${esc(d.difficulty)}</span>
           ${isSolved ? '<span class="badge badge-emerald">✓ ĐÃ ĐẠT</span>' : ''}
+          <button type="button" class="btn btn-sm ${hideDrillTitles ? '' : 'btn-amber'}" id="lt-drill-title-toggle" style="margin-left:auto" title="${hideDrillTitles ? 'Hiện tên bài tập' : 'Che tên bài tập để tránh lộ định hướng giải'}">${hideDrillTitles ? '👁 Hiện tên bài' : '🙈 Ẩn tên bài'}</button>
         </div>
-        <h2 class="lt-beat-title">${esc(d.title)}</h2>
+        <h2 class="lt-beat-title">${hideDrillTitles ? `Bài ${curDrillIdx + 1}` : GT.formatInlineMarkdown(d.title)}</h2>
         <div class="lt-narrative-content">${GT.formatMarkdown(d.prompt)}</div>
         ${inputHtml}
         <div class="flex flex-wrap items-center gap-2 mt-3">
@@ -1045,6 +1096,7 @@
           <button type="button" class="btn btn-sm" id="lt-drill-sol-btn">${solOpen ? '🙈 Ẩn lời giải' : '👁 Lời giải mẫu'}</button>
           <span class="text-sm text-muted">Nhấn <code>Enter</code> để chấm nhanh</span>
         </div>
+        ${aiGradePanelHtml}
         ${lastRes ? `
           <div class="callout ${lastRes.ok ? 'callout-emerald' : 'callout-rose'} mt-3">
             <strong>${lastRes.ok ? '✅ PASS — Chính xác!' : '❌ Chưa khớp — Thử lại nhé!'}</strong>
@@ -1059,7 +1111,12 @@
           <div class="lt-theorem-box mt-3">
             <div class="lt-theorem-label">✅ Đáp án chuẩn: ${esc(d.sampleSolution)}</div>
             <div>${GT.formatMarkdown(d.explanation)}</div>
-          </div>` : ''}`;
+          </div>` : ''}
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-4" style="padding-top:12px;border-top:1px solid var(--border)">
+          <button type="button" class="btn btn-sm" id="lt-drill-prev-btn" ${curDrillIdx === 0 ? 'disabled' : ''}>← Câu trước</button>
+          <span class="text-sm text-muted">Câu <strong>${curDrillIdx + 1}</strong> / ${drills.length}</span>
+          <button type="button" class="btn btn-sm btn-primary" id="lt-drill-next-btn" ${curDrillIdx >= drills.length - 1 ? 'disabled' : ''}>Câu tiếp →</button>
+        </div>`;
 
       // Right pane: Drill checklist + live regex minDFA preview + navigation
       let previewHtml = '';
@@ -1087,7 +1144,7 @@
               return `
                 <button type="button" class="lt-drill-item ${i === curDrillIdx ? 'active' : ''} ${ok ? 'is-done' : ''}" data-lt-drill-idx="${i}">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="fw-700">Bài ${i + 1}: ${esc(item.title)}</span>
+                    <span class="fw-700">${hideDrillTitles ? `Bài ${i + 1}` : `Bài ${i + 1}: ${GT.formatInlineMarkdown(item.title)}`}</span>
                     <span class="badge ${ok ? 'badge-emerald' : 'badge-cyan'}">${ok ? '✓ PASS' : esc(item.difficulty)}</span>
                   </div>
                 </button>`;
@@ -1121,7 +1178,177 @@
           renderDrillsMode(lesson);
         });
       });
+      $('lt-drill-title-toggle')?.addEventListener('click', () => {
+        try { localStorage.setItem(HIDE_TITLES_KEY, hideDrillTitles ? '0' : '1'); } catch (_) {}
+        renderDrillsMode(lesson);
+      });
+      $('lt-drill-prev-btn')?.addEventListener('click', () => {
+        if (curDrillIdx > 0) { curDrillIdx--; renderDrillsMode(lesson); notifyLectureCtx(); }
+      });
+      $('lt-drill-next-btn')?.addEventListener('click', () => {
+        if (curDrillIdx < drills.length - 1) { curDrillIdx++; renderDrillsMode(lesson); notifyLectureCtx(); }
+      });
       $('lt-drill-check-btn')?.addEventListener('click', runCheck);
+      if (isNumericDrill && GT) {
+        const modelSel = $('lt-drill-ai-model');
+        const fetchBtn = $('lt-drill-ai-fetch');
+        const workInp = $('lt-drill-ai-work');
+        const aiBtn = $('lt-drill-ai-grade-btn');
+
+        modelSel?.addEventListener('change', () => {
+          GT.saveModel(modelSel.value);
+          if (global.AppBridge && global.AppBridge.notifyKeyChanged) global.AppBridge.notifyKeyChanged();
+        });
+        workInp?.addEventListener('input', (e) => {
+          drillAiWork[d.id] = e.target.value;
+        });
+        fetchBtn?.addEventListener('click', async () => {
+          const apiKey = GT.getSavedKey();
+          if (!apiKey) {
+            drillAiResults[d.id] = {
+              tone: 'amber',
+              heading: '⚠️ Chưa có Gemini API Key',
+              model: '',
+              notice: '',
+              body: 'Hãy dán và lưu Gemini API Key ở **Tab 4 (Gia sư AI)** hoặc mở nút **Hỏi Gemini** góc dưới bên phải rồi bấm `🔄 Tải đủ`.'
+            };
+            renderDrillsMode(lesson);
+            return;
+          }
+          fetchBtn.disabled = true;
+          fetchBtn.textContent = '⏳...';
+          try {
+            const models = await GT.listAvailableModels(apiKey);
+            if (models.length > 0) {
+              const prev = GT.getSavedModel();
+              if (!models.some(m => m.id === prev)) {
+                GT.saveModel(models.some(m => m.id === GT.DEFAULT_MODEL) ? GT.DEFAULT_MODEL : models[0].id);
+              }
+              if (global.AppBridge && global.AppBridge.notifyKeyChanged) global.AppBridge.notifyKeyChanged();
+              drillAiResults[d.id] = {
+                tone: 'emerald',
+                heading: `✓ Đã tải đủ ${models.length} model khả dụng`,
+                model: GT.getSavedModel(),
+                notice: '',
+                body: `Đã cập nhật danh sách model chấm bài và đồng bộ với toàn hệ thống.`
+              };
+            }
+          } catch (err) {
+            drillAiResults[d.id] = {
+              tone: 'rose',
+              heading: '✕ Không thể tải danh sách model',
+              model: GT.getSavedModel(),
+              notice: '',
+              body: `Lỗi: \`${err.message}\``
+            };
+          } finally {
+            renderDrillsMode(lesson);
+          }
+        });
+        aiBtn?.addEventListener('click', async () => {
+          const val = ($('lt-drill-input')?.value ?? '').trim();
+          const work = (drillAiWork[d.id] || $('lt-drill-ai-work')?.value || '').trim();
+          MD.saveDraft(d.id, val);
+          drillAiWork[d.id] = work;
+          if (!val && !work) {
+            drillAiResults[d.id] = {
+              tone: 'amber',
+              heading: '⚠️ Hãy nhập đáp án hoặc biểu thức trước khi chấm',
+              model: modelSel?.value || GT.getSavedModel(),
+              notice: '',
+              body: 'Nhập kết quả số (hoặc biểu thức tương đương như `20*ln(2)/ln(3)`, `15/2`) rồi bấm **✨ Chấm bằng Gemini**.'
+            };
+            renderDrillsMode(lesson);
+            return;
+          }
+          const apiKey = GT.getSavedKey();
+          const chosenModel = modelSel?.value || GT.getSavedModel();
+          if (chosenModel) GT.saveModel(chosenModel);
+          if (!apiKey) {
+            drillAiResults[d.id] = {
+              tone: 'amber',
+              heading: '⚠️ Chưa có Gemini API Key',
+              model: chosenModel,
+              notice: '',
+              body: 'Tính năng chấm bằng Gemini cần API Key của bạn. Hãy dán Key ở **Tab 4 (Gia sư AI)** hoặc ngăn kéo **Hỏi Gemini** góc dưới bên phải (nếu chưa có Key, bạn vẫn có thể bấm **▶ Kiểm tra đáp án** để chấm tự động offline!).'
+            };
+            renderDrillsMode(lesson);
+            return;
+          }
+          drillAiBusy[d.id] = true;
+          let switchNotice = '';
+          drillAiResults[d.id] = {
+            tone: 'cyan',
+            heading: '⏳ Gemini đang chấm bài...',
+            model: chosenModel,
+            notice: '',
+            body: `Đang gửi bài làm của bạn tới model \`${chosenModel}\`...`
+          };
+          renderDrillsMode(lesson);
+
+          const expectedStr = d.kind === 'pair'
+            ? `Cặp số chuẩn: (${(d.expectedPair || []).join(', ')}), sai số cho phép ±${d.tol ?? 0.05}`
+            : `Giá trị số chuẩn: ${d.expectedNumber}, sai số cho phép ±${d.tol ?? 0.01}`;
+          const gradePrompt =
+            `Bạn là giám khảo môn Mô hình hóa Toán học (CO2011 HCMUT). Hãy chấm câu trả lời điền số của sinh viên.\n\n` +
+            `**Đề bài:**\n${d.prompt}\n\n` +
+            `**Đáp án tham chiếu:** ${d.sampleSolution} (${expectedStr})\n` +
+            `**Lời giải tham chiếu:** ${d.explanation}\n\n` +
+            `**Đáp án sinh viên nhập:** \`${val || '(để trống)'}\`\n` +
+            `**Cách làm / biểu thức sinh viên ghi kèm:** ${work ? work : '(không ghi)'}\n\n` +
+            `Yêu cầu phản hồi bằng tiếng Việt, ngắn gọn và rõ ràng:\n` +
+            `- Dòng đầu tiên BẮT BUỘC ghi đúng một trong hai: **KẾT LUẬN: ĐẠT** hoặc **KẾT LUẬN: CHƯA ĐẠT**.\n` +
+            `- Chấp nhận mọi biểu thức tương đương về mặt toán học (phân số, căn thức, logarit, hoặc làm tròn hợp lý trong sai số).\n` +
+            `- Nếu chưa đạt, chỉ ra đúng chỗ sai (công thức, dấu, đơn vị hoặc làm tròn) và gợi ý ngắn cách sửa.`;
+
+          try {
+            const reply = await GT.callGemini({
+              apiKey,
+              model: chosenModel,
+              history: [],
+              userMessage: gradePrompt,
+              simContext: `[CHẤM BÀI TÍNH NHANH — ${d.id}]`,
+              onStatus: (msg) => {
+                if (drillAiResults[d.id]) {
+                  drillAiResults[d.id].body = msg;
+                  if (curMode === 'drills' && drills[curDrillIdx]?.id === d.id) renderDrillsMode(lesson);
+                }
+              },
+              onModelSwitched: ({ from, to, reason }) => {
+                switchNotice = `Model ${from} ${reason} — hệ thống đã tự động chuyển sang ${to}!`;
+                if (global.AppBridge && global.AppBridge.notifyKeyChanged) global.AppBridge.notifyKeyChanged();
+              }
+            });
+            const text = String(reply.cleanText || '').trim();
+            const isPass = /KẾT\s*LUẬN\s*:\s*ĐẠT\b/i.test(text) && !/KẾT\s*LUẬN\s*:\s*CHƯA\s*ĐẠT\b/i.test(text);
+            if (isPass) MD.markSolved(d.id);
+            drillAiResults[d.id] = {
+              tone: isPass ? 'emerald' : 'rose',
+              heading: isPass ? '✅ Gemini chấm: ĐẠT' : '❌ Gemini chấm: CHƯA ĐẠT',
+              model: reply.usedModel || chosenModel,
+              notice: reply.switchedFrom
+                ? `⚠️ ${reply.switchedFrom} ${reply.switchReason || 'đang quá tải'} — đã tự động chuyển & chọn lại ${reply.usedModel}!`
+                : switchNotice,
+              body: text
+            };
+          } catch (err) {
+            drillAiResults[d.id] = {
+              tone: 'rose',
+              heading: '✕ Lỗi gọi Gemini API',
+              model: chosenModel,
+              notice: switchNotice,
+              body: `\`${err.message}\` — hãy thử đổi sang model khác ở ô chọn phía trên hoặc bấm \`🔄 Tải đủ\`.`
+            };
+          } finally {
+            drillAiBusy[d.id] = false;
+            if (curMode === 'drills') {
+              renderModeBar(lesson);
+              renderDrillsMode(lesson);
+              notifyLectureCtx();
+            }
+          }
+        });
+      }
       $('lt-drill-hint-btn')?.addEventListener('click', () => { drillHintsOpen[d.id] = !drillHintsOpen[d.id]; renderDrillsMode(lesson); });
       $('lt-drill-sol-btn')?.addEventListener('click', () => { drillSolOpen[d.id] = !drillSolOpen[d.id]; renderDrillsMode(lesson); });
       simPane.querySelectorAll('[data-lt-drill-idx]').forEach(btn => {
@@ -1152,7 +1379,7 @@
           <span class="badge badge-amber">💡 Mẹo Trực quan · ${curTipIdx + 1}/${tips.length}</span>
           <span class="badge badge-emerald">${esc(tip.badge)}</span>
         </div>
-        <h2 class="lt-beat-title">${esc(tip.title)}</h2>
+        <h2 class="lt-beat-title">${GT.formatInlineMarkdown(tip.title)}</h2>
         <div class="lt-narrative-content"><p>${esc(tip.summary)}</p></div>
         ${Array.isArray(tip.modes) ? `
           <div class="flex flex-wrap gap-2 mb-3">
@@ -1410,9 +1637,15 @@
       global.AppBridge.closeLecture = closeLecture;
       global.AppBridge.isLectureOpen = () => isOpen;
       global.AppBridge.onProgressReset = global.AppBridge.onProgressReset || [];
+      global.AppBridge.onKeyChanged = global.AppBridge.onKeyChanged || [];
+      global.AppBridge.onKeyChanged.push(() => {
+        if (isOpen && curMode === 'drills') renderDrillsMode(lessons[curLessonIdx]);
+      });
       global.AppBridge.onProgressReset.push(() => {
         progress.completed = new Set();
         Object.keys(drillResults).forEach(k => delete drillResults[k]);
+        Object.keys(drillAiResults).forEach(k => delete drillAiResults[k]);
+        Object.keys(drillAiWork).forEach(k => delete drillAiWork[k]);
         if (isOpen) renderCurrentView();
       });
       global.AppBridge.providers['lecture'] = () => {

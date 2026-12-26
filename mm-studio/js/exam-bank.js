@@ -243,7 +243,7 @@
       question: 'Biểu thức chính quy $E_3 = \\varepsilon + ab + abab(ab)^*$ tương đương với biểu thức nào?',
       options: ['$(ab)^+$', '$(ab)^*$', '$a^*b^*$', '$(a+b)^*$'],
       answer: 1,
-      explanation: 'Đặt $X = ab$. Khi đó $E_3 = \\varepsilon + X + X^2 X^* = X^0 + X^1 + X^{\ge 2} = X^* = (ab)^*$.',
+      explanation: 'Đặt $X = ab$. Khi đó $E_3 = \\varepsilon + X + X^2 X^* = X^0 + X^1 + X^{\\ge 2} = X^* = (ab)^*$.',
       vizConfig: { mode: 'regex-lang', regex1: 'ε + ab + abab(ab)*', regex2: '(ab)*', checkMode: 'equiv' }
     },
     {

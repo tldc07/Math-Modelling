@@ -431,7 +431,7 @@
     },
     {
       id: 'mm2-q14', examSet: 'mock_mm_2', topic: 'discrete-1d', source: SRC2,
-      title: 'Bẫy đổi dạng Logistic nhân x_{n+1} = μ·x_n(1 − x_n) vs dạng cộng',
+      title: 'Bẫy đổi dạng Logistic nhân $x_{n+1} = \\mu x_n(1 - x_n)$ vs dạng cộng',
       question: 'Xét ánh xạ Logistic viết theo **dạng nhân** kinh điển: $x_{n+1} = \\mu\\, x_n(1 - x_n)$ (với $\\mu > 1$). Điểm cân bằng dương $x^* = 1 - 1/\\mu$ bắt đầu mất ổn định và rẽ nhánh sang Chu kỳ 2 khi $\\mu$ vượt qua mốc nào?',
       options: ['$\\mu = 1$', '$\\mu = 2$', '$\\mu = 3$', '$\\mu = 4$'],
       answer: 2,

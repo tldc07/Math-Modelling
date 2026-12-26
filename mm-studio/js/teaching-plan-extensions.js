@@ -803,7 +803,7 @@ Trong **Linz §3.3**, ta định nghĩa **Văn phạm Chính quy (Regular Gramma
       title: '🌟 Nâng cao 4: Sai phân Tuyến tính Cấp 2 & Mixing Time Chuỗi Markov (Elaydi & Giordano Ch.11)',
       shortTitle: 'NC-4. Sai phân Cấp 2 & Mixing',
       tagline: 'Phương trình đặc trưng cấp 2 (3 dạng nghiệm thực/kép/phức), tiêu chuẩn ổn định Schur–Cohn và tốc độ hội tụ Markov theo |λ₂|',
-      conceptChain: 'Sai phân cấp 2 x_{n+2}+ax_{n+1}+bx_n=0 → Phương trình đặc trưng r²+ar+b=0 → Nghiệm thực / Kép (n·rⁿ) / Phức (Rⁿcos nθ) → Ổn định |rᵢ|<1 → Mixing Time Markov O(|λ₂|ⁿ)',
+      conceptChain: 'Sai phân cấp 2 xₙ₊₂+axₙ₊₁+bxₙ=0 → Phương trình đặc trưng r²+ar+b=0 → Nghiệm thực / Kép (n·rⁿ) / Phức (Rⁿcos nθ) → Ổn định |rᵢ|<1 → Mixing Time Markov O(|λ₂|ⁿ)',
       prereq: 'Bài 6 & Bài 7 (Sai phân 1D & Markov 2D)',
       leadsTo: '🌟 Nâng cao 5: Logistic Giải tích, Hàm Lyapunov & Poincaré–Bendixson',
       beats: [
@@ -1227,7 +1227,7 @@ Chỉ nên sản xuất/đưa biến $x_j$ vào cơ sở (cực đại hóa) n�
           <text x="104" y="38" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="800">Δ = a² − 4b &gt; 0</text>
           <text x="104" y="64" text-anchor="middle" fill="#f8fafc" font-size="11" font-family="var(--font-mono)">C₁r₁ⁿ + C₂r₂ⁿ</text>
           <text x="104" y="96" text-anchor="middle" fill="#94a3b8" font-size="10.2">2 nghiệm thực phân biệt</text>
-          <text x="104" y="130" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">Ổn định ⇔ max|rᵢ| &lt; 1</text>
+          <text x="104" y="130" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">Ổn định ⇔ max|r<tspan dy="2.5" font-size="0.72em">i</tspan><tspan dy="-2.5">&#8203;</tspan>| &lt; 1</text>
 
           <rect x="208" y="14" width="184" height="146" rx="10" fill="#131f35" stroke="#fbbf24"/>
           <text x="300" y="38" text-anchor="middle" fill="#fbbf24" font-size="11.5" font-weight="800">Δ = a² − 4b = 0</text>

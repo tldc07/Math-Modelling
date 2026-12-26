@@ -309,8 +309,9 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
   const LATEX_SYMBOLS = {
     '\\times': '×', '\\cdot': '·', '\\div': '÷', '\\pm': '±', '\\mp': '∓',
     '\\neq': '≠', '\\ne': '≠', '\\leq': '≤', '\\le': '≤', '\\geq': '≥', '\\ge': '≥',
-    '\\approx': '≈', '\\equiv': '≡', '\\cong': '≅', '\\sim': '~', '\\propto': '∝',
+    '\\approx': '≈', '\\equiv': '≡', '\\cong': '≅', '\\sim': '~', '\\simeq': '≃', '\\propto': '∝',
     '\\rightarrow': '→', '\\to': '→', '\\leftarrow': '←', '\\gets': '←',
+    '\\longrightarrow': '⟶', '\\longleftarrow': '⟵', '\\longmapsto': '⟼', '\\mapsto': '↦', '\\Longrightarrow': '⟹',
     '\\Rightarrow': '⇒', '\\implies': '⇒', '\\Leftarrow': '⇐',
     '\\leftrightarrow': '↔', '\\Leftrightarrow': '⇔', '\\iff': '⇔',
     '\\lceil': '⌈', '\\rceil': '⌉', '\\lfloor': '⌊', '\\rfloor': '⌋',
@@ -318,15 +319,15 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
     '\\infty': '∞', '\\sum': '∑', '\\prod': '∏', '\\int': '∫', '\\sqrt': '√', '\\partial': '∂',
     '\\ll': '≪', '\\gg': '≫', '\\oplus': '⊕', '\\otimes': '⊗', '\\triangle': '△',
     '\\land': '∧', '\\wedge': '∧', '\\bigwedge': '⋀', '\\lor': '∨', '\\vee': '∨', '\\bigvee': '⋁', '\\lnot': '¬', '\\neg': '¬', '\\ell': 'ℓ',
-    '\\in': '∈', '\\notin': '∉', '\\subset': '⊂', '\\subseteq': '⊆', '\\subsetneq': '⊊',
+    '\\in': '∈', '\\notin': '∉', '\\ni': '∋', '\\subset': '⊂', '\\subseteq': '⊆', '\\subsetneq': '⊊',
     '\\supset': '⊃', '\\supseteq': '⊇', '\\supsetneq': '⊋',
-    '\\cup': '∪', '\\bigcup': '⋃', '\\cap': '∩', '\\bigcap': '⋂', '\\setminus': '∖', '\\emptyset': '∅',
-    '\\forall': '∀', '\\exists': '∃', '\\dots': '…', '\\ldots': '…', '\\cdots': '⋯',
+    '\\cup': '∪', '\\bigcup': '⋃', '\\cap': '∩', '\\bigcap': '⋂', '\\setminus': '∖', '\\emptyset': '∅', '\\varnothing': '∅',
+    '\\forall': '∀', '\\exists': '∃', '\\nexists': '∄', '\\dots': '…', '\\ldots': '…', '\\cdots': '⋯', '\\vdots': '⋮', '\\ddots': '⋱',
     '\\alpha': 'α', '\\beta': 'β', '\\gamma': 'γ', '\\Gamma': 'Γ', '\\delta': 'δ', '\\Delta': 'Δ',
     '\\epsilon': 'ε', '\\varepsilon': 'ε', '\\theta': 'θ', '\\lambda': 'λ', '\\mu': 'μ',
     '\\pi': 'π', '\\sigma': 'σ', '\\Sigma': 'Σ', '\\tau': 'τ', '\\phi': 'φ', '\\Phi': 'Φ',
     '\\omega': 'ω', '\\Omega': 'Ω', '\\rho': 'ρ', '\\eta': 'η', '\\kappa': 'κ', '\\nu': 'ν', '\\xi': 'ξ', '\\zeta': 'ζ', '\\psi': 'ψ', '\\chi': 'χ', '\\aleph': 'ℵ',
-    '\\circ': '∘', '\\bullet': '•', '\\star': '★', '\\succ': '≻', '\\prec': '≺',
+    '\\circ': '∘', '\\bullet': '•', '\\star': '★', '\\prime': '′', '\\degree': '°', '\\succ': '≻', '\\prec': '≺',
     '\\downarrow': '↓', '\\uparrow': '↑', '\\circlearrowleft': '↺', '\\nabla': '∇',
     '\\quad': ' ', '\\qquad': '  ', '\\;': ' ', '\\:': ' ', '\\,': ' ', '\\ ': ' ', '\\!': '',
     '\\left': '', '\\right': '', '\\big': '', '\\Big': '', '\\bigg': '', '\\Bigg': '',
@@ -453,8 +454,14 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
             const cmd = accMatch[1];
             if (cmd === 'vec') {
               out += `<span class="math-vec">${convertTexSegment(g.content)}</span>`;
+            } else if (cmd === 'dot') {
+              const inner = convertTexSegment(g.content);
+              const isVec = /\\vec\b/.test(g.content);
+              const isTall = !isVec && /[A-Z0-9bdfhklt]/.test(g.content.trim());
+              const cls = isVec ? 'math-dot math-dot-vec' : (isTall ? 'math-dot math-dot-tall' : 'math-dot');
+              out += `<span class="${cls}">${inner}</span>`;
             } else {
-              const comb = cmd === 'dot' ? '\u0307' : (cmd === 'tilde' ? '\u0303' : '\u0302');
+              const comb = cmd === 'tilde' ? '\u0303' : '\u0302';
               out += `${convertTexSegment(g.content)}${comb}`;
             }
             i = g.endIdx + 1;
@@ -481,8 +488,8 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
             continue;
           }
         }
-        // \textbf / \textit / \texttt / \text / \mathbb / \mathcal / \mathbf / \boldsymbol (LONG BEFORE SHORT!)
-        const textMatch = tex.slice(i).match(/^\\(textbf|textit|texttt|text|mathrm|mathbf|boldsymbol|mathit|operatorname|mathcal|mathbb)\b\s*/);
+        // \textbf / \textit / \texttt / \text / \textrm / \mathbb / \mathcal / \mathbf / \boldsymbol (LONG BEFORE SHORT!)
+        const textMatch = tex.slice(i).match(/^\\(textbf|textit|texttt|textrm|text|mathrm|mathbf|boldsymbol|mathit|operatorname|mathcal|mathbb)\b\s*/);
         if (textMatch) {
           const g = extractBraceGroup(tex, i + textMatch[0].length);
           if (g) {
@@ -491,7 +498,7 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
               const mapped = g.content.trim().split('').map(c => BLACKBOARD_MAP[c] || c).join('');
               out += `<span class="math-text">${escapeHtml(mapped)}</span>`;
             } else if (cmd === 'textbf' || cmd === 'mathbf' || cmd === 'boldsymbol') {
-              out += `<strong>${convertTexSegment(g.content)}</strong>`;
+              out += `<strong class="math-bold">${convertTexSegment(g.content, envPh)}</strong>`;
             } else if (cmd === 'textit' || cmd === 'mathit') {
               out += `<em>${convertTexSegment(g.content)}</em>`;
             } else if (cmd === 'texttt') {
@@ -510,7 +517,7 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
           const full = cmdMatch[0];
           if (full in LATEX_SYMBOLS) {
             out += LATEX_SYMBOLS[full];
-          } else if (['\\log', '\\ln', '\\max', '\\min', '\\mod', '\\bmod', '\\sin', '\\cos', '\\tan', '\\arctan', '\\lim', '\\det', '\\gcd', '\\text'].includes(full)) {
+          } else if (['\\log', '\\ln', '\\exp', '\\max', '\\min', '\\sup', '\\inf', '\\mod', '\\bmod', '\\sin', '\\cos', '\\tan', '\\cot', '\\arctan', '\\lim', '\\det', '\\gcd', '\\tr', '\\dim', '\\deg', '\\ker', '\\Re', '\\Im', '\\text'].includes(full)) {
             out += `<span class="math-text">${full.replace(/^\\b?/, '')}</span>`;
           } else if (full === '\\pmod') {
             const g = extractBraceGroup(tex, i + full.length);
@@ -531,7 +538,10 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
       if (tex[i] === '^') {
         if (tex[i + 1] === '{') {
           const g = extractBraceGroup(tex, i + 1);
-          if (g) { out += `<sup>${convertTexSegment(g.content)}</sup>`; i = g.endIdx + 1; continue; }
+          if (g) { out += `<sup>${convertTexSegment(g.content, envPh)}</sup>`; i = g.endIdx + 1; continue; }
+        } else if (tex[i + 1] === '\\') {
+          const cm = tex.slice(i + 1).match(/^\\([a-zA-Z]+|[^a-zA-Z\s])/);
+          if (cm) { out += `<sup>${convertTexSegment(cm[0], envPh)}</sup>`; i += 1 + cm[0].length; continue; }
         } else if (i + 1 < tex.length) {
           out += `<sup>${escapeHtml(tex[i + 1])}</sup>`; i += 2; continue;
         }
@@ -539,7 +549,10 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
       if (tex[i] === '_') {
         if (tex[i + 1] === '{') {
           const g = extractBraceGroup(tex, i + 1);
-          if (g) { out += `<sub>${convertTexSegment(g.content)}</sub>`; i = g.endIdx + 1; continue; }
+          if (g) { out += `<sub>${convertTexSegment(g.content, envPh)}</sub>`; i = g.endIdx + 1; continue; }
+        } else if (tex[i + 1] === '\\') {
+          const cm = tex.slice(i + 1).match(/^\\([a-zA-Z]+|[^a-zA-Z\s])/);
+          if (cm) { out += `<sub>${convertTexSegment(cm[0], envPh)}</sub>`; i += 1 + cm[0].length; continue; }
         } else if (i + 1 < tex.length) {
           out += `<sub>${escapeHtml(tex[i + 1])}</sub>`; i += 2; continue;
         }
@@ -582,8 +595,8 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
     s = escapeHtml(s);
     // 5. Links [text](url)
     s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener" style="color:var(--cyan)">$1</a>');
-    // 6. Bold, Italic, Strikethrough
-    s = s.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>');
+    // 6. Bold, Italic, Strikethrough (allow single * inside bold, e.g. **Ổn định: f'(x*) < 0**)
+    s = s.replace(/\*\*((?:(?!\*\*)[^\n])+?)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/__([^_\n]+?)__/g, '<strong>$1</strong>');
     s = s.replace(/~~([^~\n]+?)~~/g, '<del>$1</del>');
     s = s.replace(/(^|[\s(>*])\*([^*\n]+?)\*(?=[\s.,;:!?)]|$)/g, '$1<em>$2</em>');
