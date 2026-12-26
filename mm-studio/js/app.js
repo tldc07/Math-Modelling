@@ -2514,21 +2514,40 @@
     if (!btn || !panel) return;
 
     const STYLES = [
-      { id: 'modern', icon: '⚡', name: 'Hiện đại' },
-      { id: 'cartoon', icon: '🎨', name: 'Hoạt hình' },
-      { id: 'minimal', icon: '◻', name: 'Minimalism' },
-      { id: 'sketch', icon: '✏️', name: 'Tranh vẽ' },
-      { id: 'technical', icon: '📐', name: 'Technical' }
+      { id: 'modern',     icon: '⚡', name: 'Hiện đại' },
+      { id: 'cartoon',    icon: '🎨', name: 'Hoạt hình' },
+      { id: 'minimal',    icon: '◻', name: 'Minimalism' },
+      { id: 'sketch',     icon: '✏️', name: 'Tranh vẽ' },
+      { id: 'technical',  icon: '📐', name: 'Technical' },
+      { id: 'glass',      icon: '🫧', name: 'Thủy tinh' },
+      { id: 'retro95',    icon: '💾', name: 'Retro 95' },
+      { id: 'chalkboard', icon: '🖍️', name: 'Bảng phấn' },
+      { id: 'origami',    icon: '🪁', name: 'Origami' },
+      { id: 'storybook',  icon: '🧚', name: 'Cổ tích' }
     ];
     const PALETTES = [
-      { id: 'midnight', name: 'Midnight Tech', light: false, swatches: ['#0a0f1d', '#38bdf8', '#6366f1'] },
-      { id: 'blueprint', name: 'CAD Blueprint', light: false, swatches: ['#07142b', '#5eead4', '#3466ad'] },
-      { id: 'dracula', name: 'Cyber Violet', light: false, swatches: ['#12101c', '#e879f9', '#50fa7b'] },
-      { id: 'matrix', name: 'Terminal Hacker', light: false, swatches: ['#050d0a', '#22c55e', '#facc15'] },
-      { id: 'daylight', name: 'Daylight Clean', light: true, swatches: ['#f1f5f9', '#0284c7', '#0f172a'] },
-      { id: 'parchment', name: 'Giấy Vintage', light: true, swatches: ['#f4ecdc', '#a8500c', '#2b2118'] },
-      { id: 'pastel', name: 'Pastel Hoạt hình', light: true, swatches: ['#fff7ed', '#f97316', '#7c3aed'] },
-      { id: 'nord-light', name: 'Nordic Minimal', light: true, swatches: ['#eef1f5', '#2563eb', '#1e293b'] }
+      // Nhóm Lạ mắt / Ấm cúng / Nghệ thuật (12 theme mới!)
+      { id: 'matcha',      group: 'art', name: '🍵 Matcha Kyoto',     light: true,  swatches: ['#eff3e6', '#4e802b', '#9c6626'] },
+      { id: 'sakura',      group: 'art', name: '🌸 Hoa Anh Đào',      light: true,  swatches: ['#fff0f5', '#ec5a93', '#267c63'] },
+      { id: 'ghibli',      group: 'art', name: '☁️ Bầu trời Ghibli',  light: true,  swatches: ['#e7f4f8', '#2188b8', '#2f8545'] },
+      { id: 'terracotta',  group: 'art', name: '🏺 Gốm Đất Nung',     light: true,  swatches: ['#f5eae0', '#c85a32', '#215f8c'] },
+      { id: 'lavender',    group: 'art', name: '🪻 Vườn Oải Hương',   light: true,  swatches: ['#f1ecfb', '#7c3aed', '#b83b72'] },
+      { id: 'lemon',       group: 'art', name: '🍋 Chanh & Bạc Hà',   light: true,  swatches: ['#fcf8dc', '#0f766e', '#d99b1e'] },
+      { id: 'synthwave',   group: 'art', name: '🌆 Synthwave 80s',    light: false, swatches: ['#16092b', '#ff3e9d', '#2bf0ff'] },
+      { id: 'forest',      group: 'art', name: '🌲 Rừng Đom Đóm',     light: false, swatches: ['#0d1812', '#b7e34d', '#f4b252'] },
+      { id: 'cocoa',       group: 'art', name: '☕ Cà Phê Đêm Ấm',    light: false, swatches: ['#1b1411', '#e8b06c', '#8ec191'] },
+      { id: 'blackboard',  group: 'art', name: '🎓 Bảng Xanh Phấn',   light: false, swatches: ['#193228', '#ffe285', '#ffa9b8'] },
+      { id: 'aurora',      group: 'art', name: '🌌 Cực Quang Aurora', light: false, swatches: ['#07171f', '#3af5c0', '#b694ff'] },
+      { id: 'abyss-coral', group: 'art', name: '🪸 San Hô Đáy Biển',  light: false, swatches: ['#0c1a2e', '#ff7a6b', '#4de2c8'] },
+      // Nhóm Kinh điển (8 theme cũ)
+      { id: 'midnight',    group: 'classic', name: 'Midnight Tech',     light: false, swatches: ['#0a0f1d', '#38bdf8', '#6366f1'] },
+      { id: 'blueprint',   group: 'classic', name: 'CAD Blueprint',     light: false, swatches: ['#07142b', '#5eead4', '#3466ad'] },
+      { id: 'dracula',     group: 'classic', name: 'Cyber Violet',      light: false, swatches: ['#12101c', '#e879f9', '#50fa7b'] },
+      { id: 'matrix',      group: 'classic', name: 'Terminal Hacker',   light: false, swatches: ['#050d0a', '#22c55e', '#facc15'] },
+      { id: 'daylight',    group: 'classic', name: 'Daylight Clean',    light: true,  swatches: ['#f1f5f9', '#0284c7', '#0f172a'] },
+      { id: 'parchment',   group: 'classic', name: 'Giấy Vintage',      light: true,  swatches: ['#f4ecdc', '#a8500c', '#2b2118'] },
+      { id: 'pastel',      group: 'classic', name: 'Pastel Hoạt hình',  light: true,  swatches: ['#fff7ed', '#f97316', '#7c3aed'] },
+      { id: 'nord-light',  group: 'classic', name: 'Nordic Minimal',    light: true,  swatches: ['#eef1f5', '#2563eb', '#1e293b'] }
     ];
     const FONTS = [
       { id: 'sans', title: 'Inter / Sans', sub: 'Hiện đại, sắc nét', preview: "'Inter', -apple-system, sans-serif" },
@@ -2539,12 +2558,20 @@
       { id: 'geometric', title: 'Be Vietnam Pro', sub: 'Tối giản, thanh thoát', preview: "'Be Vietnam Pro', sans-serif" }
     ];
     const PRESETS = [
-      { label: '⚡ Chuẩn Studio', style: 'modern', palette: 'midnight', font: 'sans' },
-      { label: '🎨 Hoạt hình Comic', style: 'cartoon', palette: 'pastel', font: 'comic' },
-      { label: '✏️ Tranh vẽ Sổ tay', style: 'sketch', palette: 'parchment', font: 'handwritten' },
-      { label: '📐 Blueprint Kỹ thuật', style: 'technical', palette: 'blueprint', font: 'mono' },
-      { label: '◻ Minimal Tối giản', style: 'minimal', palette: 'nord-light', font: 'geometric' },
-      { label: '🟢 Hacker Terminal', style: 'technical', palette: 'matrix', font: 'mono' }
+      { label: '🍵 Matcha Quán Quen',    style: 'origami',    palette: 'matcha',      font: 'geometric' },
+      { label: '🌸 Anh Đào Mùa Xuân',    style: 'storybook',  palette: 'sakura',      font: 'comic' },
+      { label: '☁️ Ngày Nắng Ghibli',    style: 'glass',      palette: 'ghibli',      font: 'handwritten' },
+      { label: '🎓 Bảng Phấn Tuổi Thơ',  style: 'chalkboard', palette: 'blackboard',  font: 'handwritten' },
+      { label: '☕ Đêm Cà Phê Ấm',       style: 'origami',    palette: 'cocoa',       font: 'serif' },
+      { label: '🌆 Synthwave 80s',       style: 'glass',      palette: 'synthwave',   font: 'mono' },
+      { label: '🌲 Rừng Đom Đóm',        style: 'storybook',  palette: 'forest',      font: 'serif' },
+      { label: '💾 Windows 95 Hoài Cổ',  style: 'retro95',    palette: 'nord-light',  font: 'mono' },
+      { label: '🏺 Gốm Đất Nung',        style: 'sketch',     palette: 'terracotta',  font: 'serif' },
+      { label: '🪸 San Hô Đáy Biển',     style: 'glass',      palette: 'abyss-coral', font: 'geometric' },
+      { label: '🌌 Cực Quang Aurora',    style: 'glass',      palette: 'aurora',      font: 'sans' },
+      { label: '🎨 Hoạt hình Comic',     style: 'cartoon',    palette: 'pastel',      font: 'comic' },
+      { label: '✏️ Sổ tay Vintage',      style: 'sketch',     palette: 'parchment',   font: 'handwritten' },
+      { label: '⚡ Chuẩn Studio',        style: 'modern',     palette: 'midnight',    font: 'sans' }
     ];
 
     const DEFAULT_CFG = { style: 'modern', palette: 'midnight', font: 'sans', fontsize: 'md' };
@@ -2580,6 +2607,15 @@
       saveCfg();
     }
 
+    // Wire Theme Studio 2-tab switcher (Theme & Font | Cute Decor)
+    panel.querySelectorAll('[data-ts-tab]').forEach(tBtn => {
+      tBtn.addEventListener('click', () => {
+        const target = tBtn.dataset.tsTab;
+        panel.querySelectorAll('[data-ts-tab]').forEach(b => b.classList.toggle('active', b.dataset.tsTab === target));
+        panel.querySelectorAll('[data-ts-pane]').forEach(p => p.classList.toggle('active', p.dataset.tsPane === target));
+      });
+    });
+
     const presetsRow = $('ts-presets-row');
     if (presetsRow) {
       presetsRow.innerHTML = PRESETS.map((p, i) => `<button class="ts-preset-btn" data-ts-preset="${i}">${esc(p.label)}</button>`).join('');
@@ -2594,10 +2630,17 @@
       stylesGrid.innerHTML = STYLES.map(s => `<button class="ts-style-card" data-ts-style="${s.id}"><span class="ts-style-icon">${s.icon}</span><span class="ts-style-name">${esc(s.name)}</span></button>`).join('');
       stylesGrid.querySelectorAll('[data-ts-style]').forEach(el => el.addEventListener('click', () => { cfg.style = el.dataset.tsStyle; applyCfg(); }));
     }
-    const palettesGrid = $('ts-palettes-grid');
-    if (palettesGrid) {
-      palettesGrid.innerHTML = PALETTES.map(p => `<button class="ts-pal-btn" data-ts-palette="${p.id}"><span class="ts-swatches">${p.swatches.map(c => `<span class="ts-dot" style="background:${c}"></span>`).join('')}</span><span>${esc(p.name)}</span></button>`).join('');
-      palettesGrid.querySelectorAll('[data-ts-palette]').forEach(el => el.addEventListener('click', () => { cfg.palette = el.dataset.tsPalette; applyCfg(); }));
+    const palWrap = $('ts-palettes-wrap');
+    if (palWrap) {
+      const renderPalBtn = (p) => `<button class="ts-pal-btn" data-ts-palette="${p.id}" title="${esc(p.name)}"><span class="ts-swatches">${p.swatches.map(c => `<span class="ts-dot" style="background:${c}"></span>`).join('')}</span><span>${esc(p.name)}</span></button>`;
+      const art = PALETTES.filter(p => p.group === 'art');
+      const classic = PALETTES.filter(p => p.group === 'classic');
+      palWrap.innerHTML = `
+        <div class="ts-pal-subhead">✨ Độc lạ · Ấm cúng · Nghệ thuật (12 mới)</div>
+        <div class="ts-grid-palettes">${art.map(renderPalBtn).join('')}</div>
+        <div class="ts-pal-subhead" style="margin-top:9px">⚡ Kinh điển (8)</div>
+        <div class="ts-grid-palettes">${classic.map(renderPalBtn).join('')}</div>`;
+      palWrap.querySelectorAll('[data-ts-palette]').forEach(el => el.addEventListener('click', () => { cfg.palette = el.dataset.tsPalette; applyCfg(); }));
     }
     const fontsGrid = $('ts-fonts-grid');
     if (fontsGrid) {

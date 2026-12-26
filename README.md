@@ -106,8 +106,10 @@ Mỗi phân hệ đều có **preset trích trực tiếp từ Slide, Handout HK
    - **BYOK an toàn 100% cục bộ (`localStorage`):** mặc định `gemini-3.5-flash-lite` + nút `🔄 DS Model` + tự động retry & fallback qua 5 model khi gặp quá tải `503/429`.
    - **Chế độ Demo tích hợp:** chưa cần API Key vẫn bấm được các chip gợi ý để thử nghiệm quiz & đồng bộ cửa sổ mô phỏng bên phải.
    - **Đồng bộ 2 chiều:** AI tự đọc trạng thái mô phỏng / đề thi / Sổ tay đang mở, điều khiển cửa sổ mô phỏng bằng `[SIM_ACTION]`, và gắn 2–3 thẻ ôn tập sâu `[STUDY_LINKS]` ở cuối mỗi câu trả lời.
-4. **🎨 Studio Tùy biến Giao diện 4 Trục:**
-   - `5 Phong cách` (`Hiện đại, Hoạt hình, Minimalism, Tranh vẽ, Technical`) × `8 Bảng màu` (4 tối, 4 sáng) × `6 Font hỗ trợ Tiếng Việt` × `3 Cỡ chữ` + 6 Combo 1 chạm.
+4. **🎨 Studio Giao diện 4 Trục (`10 Phong cách × 20 Bảng màu`) & 🐾 Góc Trang trí Dễ thương Kéo thả (`cozy-decor.js`):**
+   - **10 Phong cách hiển thị rõ nét, không "công nghiệp":** `Hiện đại`, `Hoạt hình`, `Minimalism`, `Tranh vẽ`, `Technical`, **`Thủy tinh mờ (Glassmorphism)`**, **`Retro Win95`**, **`Bảng phấn Lớp học`**, **`Giấy gấp Origami`** và **`Truyện cổ tích (Storybook)`**.
+   - **20 Bảng màu (12 mới độc lạ + 8 kinh điển) & 14 Combo 1 chạm:** `🍵 Matcha Kyoto`, `🌸 Hoa Anh Đào`, `☁️ Bầu trời Ghibli`, `🏺 Gốm Đất Nung`, `🪻 Vườn Oải Hương`, `🍋 Chanh & Bạc Hà`, `🌆 Synthwave 80s`, `🌲 Rừng Đom Đóm`, `☕ Cà Phê Đêm Ấm`, `🎓 Bảng Xanh Phấn`, `🌌 Cực Quang Aurora`, `🪸 San Hô Đáy Biển` cùng 8 theme cổ điển.
+   - **6 Widget trang trí dễ thương tắt/mở & kéo thả tự do (lưu vị trí `localStorage`, tự ẩn trong CBT Thi thật):** **🐱 Bé Mèo uống sữa** (click vuốt ve thả tim), **🪴 Chậu cây tưới nước** (click nở hoa 3 giai đoạn), **💌 Quote động lực** (20 câu tiếng Việt), **🧋 Ly Matcha/Trà sữa/Cà phê ấm bốc khói**, **🐰 Thỏ con trên mây**, **⏰ Pomodoro Mini (`25p / 5p / 15p`)**, kèm **5 hiệu ứng nền động dịu nhẹ** (`Anh đào`, `Đom đóm`, `Tuyết rơi`, `Lá thu`, `Bong bóng`).
 
 ---
 
@@ -129,7 +131,8 @@ Mỗi phân hệ đều có **preset trích trực tiếp từ Slide, Handout HK
 │   ├── index.html                      # Ứng dụng tổng hợp + 11 trang chuyên đề (*.html)
 │   ├── css/
 │   │   ├── style.css                   # Core Layout, 3 Tab, 3 Drawer song song, Anti-Overflow
-│   │   └── themes.css                  # Theme Studio 4 trục (5 Styles × 8 Palettes × 6 Fonts)
+│   │   ├── themes.css                  # Theme Studio 4 trục (10 Styles × 20 Palettes × 6 Fonts)
+│   │   └── cozy-decor.css              # Widget trang trí dễ thương kéo thả & 5 nền động
 │   └── js/
 │       ├── automata-engine.js          # Bộ máy thuần Automata (Regex, NFA→DFA, cl_k, GTG, Pumping, ILP)
 │       ├── automata-renderer.js        # Bộ vẽ SVG Automaton & Đồ thị phân tầng DAG
@@ -149,6 +152,7 @@ Mỗi phân hệ đều có **preset trích trực tiếp từ Slide, Handout HK
 │       ├── lecture-mode-ui.js          # Phòng Giảng dạy Toàn màn hình (3 chế độ: Giảng / Thực hành / Mẹo)
 │       ├── progress-tree-ui.js         # Cây Tiến độ Học tập SVG CO2011 (4 luồng học + nhảy 1 chạm)
 │       ├── real-exam-ui.js             # Chế độ Thi thật CBT Toàn màn hình + Kho Lưu trữ ExamFlags
+│       ├── cozy-decor.js               # 6 Widget dễ thương kéo thả (Mèo, Cây, Quote, Trà sữa, Thỏ, Pomodoro)
 │       └── app.js                      # Controller trung tâm, AppBridge, 5 Lab Automata, Tab 2/3 & Drawers
 ├── Automata/                           # Slide gốc, main-4.tex, bài tập & đề ôn Automata
 ├── Dynamical System/                   # Handout HK261 4 bài giảng & slide MM5 Hệ Động lực

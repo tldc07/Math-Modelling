@@ -1,8 +1,12 @@
 /* ==========================================================================
-   Appearance & Theme Studio — Styles, Color Palettes & Vietnamese Fonts
+   Appearance & Theme Studio — 10 Visual Styles, 20 Atmospheric Palettes & 6 Fonts
    Independent axes on <body>:
      • data-style   : modern | cartoon | minimal | sketch | technical
-     • data-palette : midnight | blueprint | dracula | matrix | daylight | parchment | pastel | nord-light
+                      | glass | retro95 | chalkboard | origami | storybook
+     • data-palette : 10 Dark (midnight, blueprint, dracula, matrix, synthwave,
+                      forest, cocoa, blackboard, aurora, abyss-coral)
+                      + 10 Light (daylight, parchment, pastel, nord-light,
+                      matcha, sakura, ghibli, terracotta, lavender, lemon)
      • data-font    : sans | comic | handwritten | serif | mono | geometric
      • data-fontsize: sm | md | lg
    ========================================================================== */
@@ -37,8 +41,31 @@ body[data-fontsize="lg"] .theory-drawer-body,
 body[data-fontsize="lg"] .mr-desc { font-size: 14.5px; }
 
 /* ==========================================================================
-   2. COLOR PALETTES (4 Dark + 4 Light — High Contrast on Every Element)
+   2. COLOR PALETTES (10 Dark + 10 Light — Distinct & High Contrast)
    ========================================================================== */
+
+/* Shared Light-Mode High Contrast Baseline */
+body.light-theme {
+  --cyan: #0284c7;
+  --cyan-dim: rgba(2, 132, 199, 0.11);
+  --emerald: #047857;
+  --emerald-dim: rgba(4, 120, 87, 0.11);
+  --amber: #b45309;
+  --amber-dim: rgba(180, 83, 9, 0.12);
+  --rose: #be123c;
+  --rose-dim: rgba(190, 18, 60, 0.11);
+  --violet: #6d28d9;
+  --violet-dim: rgba(109, 40, 217, 0.11);
+  --border-ink: #1e293b;
+  --svg-bg: #0f172a;
+}
+body.light-theme .svg-stage-wrap { background: var(--svg-bg); }
+body.light-theme .msg-ai code { background: #e2e8f0; color: #0369a1; }
+body.light-theme .stage-tag-EX { background: rgba(180, 83, 9, 0.14); color: #92400e; }
+body.light-theme .stage-tag-MEM { background: rgba(4, 120, 87, 0.14); color: #065f46; }
+body.light-theme .stage-tag-WB { background: rgba(190, 24, 93, 0.14); color: #9d174d; }
+
+/* ---------- DARK PALETTES ---------- */
 
 /* Dark 1: Midnight Tech (Default) */
 body[data-palette="midnight"] {
@@ -67,9 +94,7 @@ body[data-palette="blueprint"] {
   --border-ink: #7dd3fc;
   --svg-bg: #07152e;
 }
-body[data-palette="blueprint"] .app-header {
-  background: rgba(11, 29, 61, 0.94);
-}
+body[data-palette="blueprint"] .app-header { background: rgba(11, 29, 61, 0.94); }
 
 /* Dark 3: Cyber Violet (Dracula-inspired) */
 body[data-palette="dracula"] {
@@ -96,13 +121,9 @@ body[data-palette="dracula"] {
   --border-ink: #e879f9;
   --svg-bg: #130f20;
 }
-body[data-palette="dracula"] .app-header {
-  background: rgba(26, 22, 40, 0.94);
-}
+body[data-palette="dracula"] .app-header { background: rgba(26, 22, 40, 0.94); }
 body[data-palette="dracula"] .main-tab-btn.active,
-body[data-palette="dracula"] .btn-primary {
-  background: linear-gradient(135deg, #9333ea, #ec4899);
-}
+body[data-palette="dracula"] .btn-primary { background: linear-gradient(135deg, #9333ea, #ec4899); }
 
 /* Dark 4: Terminal Hacker (Emerald Phosphor) */
 body[data-palette="matrix"] {
@@ -128,39 +149,232 @@ body[data-palette="matrix"] {
   --border-ink: #22c55e;
   --svg-bg: #040d09;
 }
-body[data-palette="matrix"] .app-header {
-  background: rgba(9, 23, 18, 0.94);
-}
+body[data-palette="matrix"] .app-header { background: rgba(9, 23, 18, 0.94); }
 body[data-palette="matrix"] .main-tab-btn.active,
-body[data-palette="matrix"] .btn-primary {
-  background: linear-gradient(135deg, #15803d, #0d9488);
+body[data-palette="matrix"] .btn-primary { background: linear-gradient(135deg, #15803d, #0d9488); }
+
+/* Dark 5: Synthwave 80s (NEW — Sunset Neon Horizon) */
+body[data-palette="synthwave"] {
+  --bg-base: #16092b;
+  --bg-surface: #210e3d;
+  --bg-elevated: #2c1350;
+  --bg-card: #241044;
+  --bg-input: #140826;
+  --border: #55237f;
+  --border-strong: #ff4fa3;
+  --text-primary: #fff3fb;
+  --text-secondary: #f2b7e6;
+  --text-muted: #b184c9;
+  --cyan: #2bf0ff;
+  --cyan-dim: rgba(43, 240, 255, 0.16);
+  --emerald: #45ffbe;
+  --emerald-dim: rgba(69, 255, 190, 0.14);
+  --amber: #ffae42;
+  --amber-dim: rgba(255, 174, 66, 0.18);
+  --rose: #ff3e9d;
+  --rose-dim: rgba(255, 62, 157, 0.18);
+  --violet: #c678ff;
+  --violet-dim: rgba(198, 120, 255, 0.18);
+  --border-ink: #ff4fa3;
+  --svg-bg: #120722;
+}
+body[data-palette="synthwave"] {
+  background:
+    radial-gradient(ellipse at 50% 108%, rgba(255, 62, 157, 0.28) 0%, rgba(255, 158, 68, 0.14) 24%, transparent 56%),
+    radial-gradient(circle at 12% 12%, rgba(43, 240, 255, 0.12), transparent 42%),
+    var(--bg-base);
+}
+body[data-palette="synthwave"] .app-header {
+  background: rgba(28, 11, 52, 0.92);
+  border-bottom-color: rgba(255, 79, 163, 0.55);
+}
+body[data-palette="synthwave"] .main-tab-btn.active,
+body[data-palette="synthwave"] .btn-primary {
+  background: linear-gradient(135deg, #ff3e9d, #ff8a3d);
+  color: #16092b;
 }
 
-/* Shared Light-Mode High Contrast Adjustments */
-body.light-theme {
-  --cyan: #0284c7;
-  --cyan-dim: rgba(2, 132, 199, 0.11);
-  --emerald: #047857;
-  --emerald-dim: rgba(4, 120, 87, 0.11);
-  --amber: #b45309;
-  --amber-dim: rgba(180, 83, 9, 0.12);
-  --rose: #be123c;
-  --rose-dim: rgba(190, 18, 60, 0.11);
-  --violet: #6d28d9;
-  --violet-dim: rgba(109, 40, 217, 0.11);
-  --border-ink: #1e293b;
-  --svg-bg: #0f172a;
+/* Dark 6: Rừng Đom Đóm / Cozy Forest (NEW) */
+body[data-palette="forest"] {
+  --bg-base: #0d1812;
+  --bg-surface: #14241b;
+  --bg-elevated: #1c3125;
+  --bg-card: #16281e;
+  --bg-input: #0e1c14;
+  --border: #2c4c39;
+  --border-strong: #4e8061;
+  --text-primary: #eef6e8;
+  --text-secondary: #b5ceb0;
+  --text-muted: #78997c;
+  --cyan: #67d6a5;
+  --cyan-dim: rgba(103, 214, 165, 0.14);
+  --emerald: #b7e34d;
+  --emerald-dim: rgba(183, 227, 77, 0.16);
+  --amber: #f4b252;
+  --amber-dim: rgba(244, 178, 82, 0.17);
+  --rose: #f28482;
+  --rose-dim: rgba(242, 132, 130, 0.16);
+  --violet: #95d5b2;
+  --violet-dim: rgba(149, 213, 178, 0.16);
+  --border-ink: #b7e34d;
+  --svg-bg: #0c1711;
 }
-body.light-theme .svg-stage-wrap {
-  background: var(--svg-bg);
+body[data-palette="forest"] {
+  background:
+    radial-gradient(circle at 82% 18%, rgba(183, 227, 77, 0.1), transparent 38%),
+    radial-gradient(circle at 18% 82%, rgba(244, 178, 82, 0.08), transparent 40%),
+    var(--bg-base);
 }
-body.light-theme .msg-ai code {
-  background: #e2e8f0;
-  color: #0369a1;
+body[data-palette="forest"] .app-header { background: rgba(18, 33, 24, 0.93); }
+body[data-palette="forest"] .main-tab-btn.active,
+body[data-palette="forest"] .btn-primary {
+  background: linear-gradient(135deg, #2d6a4f, #6a994e);
+  color: #f6fff0;
 }
-body.light-theme .stage-tag-EX { background: rgba(180, 83, 9, 0.14); color: #92400e; }
-body.light-theme .stage-tag-MEM { background: rgba(4, 120, 87, 0.14); color: #065f46; }
-body.light-theme .stage-tag-WB { background: rgba(190, 24, 93, 0.14); color: #9d174d; }
+
+/* Dark 7: Espresso Cozy Café (NEW — Warm Roasted Cocoa) */
+body[data-palette="cocoa"] {
+  --bg-base: #1b1411;
+  --bg-surface: #251c17;
+  --bg-elevated: #31251f;
+  --bg-card: #281e19;
+  --bg-input: #17110e;
+  --border: #4a372c;
+  --border-strong: #725444;
+  --text-primary: #f7ead8;
+  --text-secondary: #d7be9e;
+  --text-muted: #a18669;
+  --cyan: #e8b06c;
+  --cyan-dim: rgba(232, 176, 108, 0.15);
+  --emerald: #8ec191;
+  --emerald-dim: rgba(142, 193, 145, 0.15);
+  --amber: #f29d52;
+  --amber-dim: rgba(242, 157, 82, 0.17);
+  --rose: #e58080;
+  --rose-dim: rgba(229, 128, 128, 0.16);
+  --violet: #d0a9e3;
+  --violet-dim: rgba(208, 169, 227, 0.15);
+  --border-ink: #e8b06c;
+  --svg-bg: #18110e;
+}
+body[data-palette="cocoa"] .app-header { background: rgba(33, 24, 20, 0.94); }
+body[data-palette="cocoa"] .main-tab-btn.active,
+body[data-palette="cocoa"] .btn-primary {
+  background: linear-gradient(135deg, #b86f38, #7f4f24);
+  color: #fff6ea;
+}
+
+/* Dark 8: Bảng Xanh Phấn Trắng / Classroom Blackboard (NEW) */
+body[data-palette="blackboard"] {
+  --bg-base: #193228;
+  --bg-surface: #203e32;
+  --bg-elevated: #284b3d;
+  --bg-card: #224235;
+  --bg-input: #142a21;
+  --border: #3d6b57;
+  --border-strong: #6fa38c;
+  --text-primary: #f4f8ee;
+  --text-secondary: #cce0d2;
+  --text-muted: #93b5a2;
+  --cyan: #8bd9f7;
+  --cyan-dim: rgba(139, 217, 247, 0.16);
+  --emerald: #9ce6a6;
+  --emerald-dim: rgba(156, 230, 166, 0.16);
+  --amber: #ffe285;
+  --amber-dim: rgba(255, 226, 133, 0.18);
+  --rose: #ffa9b8;
+  --rose-dim: rgba(255, 169, 184, 0.18);
+  --violet: #d9b8ff;
+  --violet-dim: rgba(217, 184, 255, 0.17);
+  --border-ink: #eaf2e3;
+  --svg-bg: #132820;
+}
+body[data-palette="blackboard"] .app-header {
+  background: rgba(26, 52, 41, 0.95);
+  border-bottom: 4px solid #8c5a32;
+}
+body[data-palette="blackboard"] .main-tab-btn.active,
+body[data-palette="blackboard"] .btn-primary {
+  background: linear-gradient(135deg, #2d7a5e, #489d81);
+  color: #fffef5;
+}
+
+/* Dark 9: Cực Quang Phương Bắc / Aurora Borealis (NEW) */
+body[data-palette="aurora"] {
+  --bg-base: #07171f;
+  --bg-surface: #0c222e;
+  --bg-elevated: #123040;
+  --bg-card: #0e2735;
+  --bg-input: #06131a;
+  --border: #1e4b60;
+  --border-strong: #37c7b0;
+  --text-primary: #ebfffa;
+  --text-secondary: #a4e4de;
+  --text-muted: #67a6a6;
+  --cyan: #54e0ff;
+  --cyan-dim: rgba(84, 224, 255, 0.15);
+  --emerald: #3af5c0;
+  --emerald-dim: rgba(58, 245, 192, 0.15);
+  --amber: #ffe07d;
+  --amber-dim: rgba(255, 224, 125, 0.16);
+  --rose: #ff7fb0;
+  --rose-dim: rgba(255, 127, 176, 0.16);
+  --violet: #b694ff;
+  --violet-dim: rgba(182, 148, 255, 0.18);
+  --border-ink: #3af5c0;
+  --svg-bg: #05131a;
+}
+body[data-palette="aurora"] {
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(58, 245, 192, 0.16), transparent 48%),
+    radial-gradient(ellipse at 85% 15%, rgba(182, 148, 255, 0.18), transparent 46%),
+    var(--bg-base);
+}
+body[data-palette="aurora"] .app-header { background: rgba(9, 28, 38, 0.9); }
+body[data-palette="aurora"] .main-tab-btn.active,
+body[data-palette="aurora"] .btn-primary {
+  background: linear-gradient(135deg, #0d9488, #7c3aed);
+}
+
+/* Dark 10: San Hô Đáy Biển / Coral Reef (NEW) */
+body[data-palette="abyss-coral"] {
+  --bg-base: #0c1a2e;
+  --bg-surface: #122640;
+  --bg-elevated: #183254;
+  --bg-card: #132844;
+  --bg-input: #091526;
+  --border: #254a73;
+  --border-strong: #ff8273;
+  --text-primary: #fff5f2;
+  --text-secondary: #b7d7eb;
+  --text-muted: #799fbe;
+  --cyan: #4de2c8;
+  --cyan-dim: rgba(77, 226, 200, 0.15);
+  --emerald: #6ee7b7;
+  --emerald-dim: rgba(110, 231, 183, 0.14);
+  --amber: #ffd166;
+  --amber-dim: rgba(255, 209, 102, 0.16);
+  --rose: #ff7a6b;
+  --rose-dim: rgba(255, 122, 107, 0.18);
+  --violet: #9ec5ff;
+  --violet-dim: rgba(158, 197, 255, 0.16);
+  --border-ink: #ff8273;
+  --svg-bg: #081526;
+}
+body[data-palette="abyss-coral"] {
+  background:
+    radial-gradient(circle at 86% 84%, rgba(255, 122, 107, 0.16), transparent 44%),
+    radial-gradient(circle at 12% 16%, rgba(77, 226, 200, 0.12), transparent 42%),
+    var(--bg-base);
+}
+body[data-palette="abyss-coral"] .app-header { background: rgba(14, 31, 54, 0.92); }
+body[data-palette="abyss-coral"] .main-tab-btn.active,
+body[data-palette="abyss-coral"] .btn-primary {
+  background: linear-gradient(135deg, #ff7a6b, #0ea5a4);
+  color: #0b1627;
+}
+
+/* ---------- LIGHT PALETTES ---------- */
 
 /* Light 1: Daylight Clean */
 body[data-palette="daylight"] {
@@ -177,7 +391,7 @@ body[data-palette="daylight"] {
   --border-ink: #0f172a;
 }
 
-/* Light 2: Vintage Parchment (Tranh vẽ / Sổ tay giấy cổ) */
+/* Light 2: Vintage Parchment */
 body[data-palette="parchment"] {
   --bg-base: #f4ecdc;
   --bg-surface: #fbf6eb;
@@ -202,15 +416,11 @@ body[data-palette="parchment"] {
   --border-ink: #3c2f24;
   --svg-bg: #1f1b18;
 }
-body[data-palette="parchment"] .app-header {
-  background: rgba(251, 246, 235, 0.94);
-}
+body[data-palette="parchment"] .app-header { background: rgba(251, 246, 235, 0.94); }
 body[data-palette="parchment"] .main-tab-btn.active,
-body[data-palette="parchment"] .btn-primary {
-  background: linear-gradient(135deg, #2b5973, #8c4a1c);
-}
+body[data-palette="parchment"] .btn-primary { background: linear-gradient(135deg, #2b5973, #8c4a1c); }
 
-/* Light 3: Pastel Pop (Hoạt hình tươi sáng) */
+/* Light 3: Pastel Pop */
 body[data-palette="pastel"] {
   --bg-base: #fff7ed;
   --bg-surface: #ffffff;
@@ -235,15 +445,11 @@ body[data-palette="pastel"] {
   --border-ink: #1e1b4b;
   --svg-bg: #17153b;
 }
-body[data-palette="pastel"] .app-header {
-  background: rgba(255, 255, 255, 0.95);
-}
+body[data-palette="pastel"] .app-header { background: rgba(255, 255, 255, 0.95); }
 body[data-palette="pastel"] .main-tab-btn.active,
-body[data-palette="pastel"] .btn-primary {
-  background: linear-gradient(135deg, #f97316, #ec4899);
-}
+body[data-palette="pastel"] .btn-primary { background: linear-gradient(135deg, #f97316, #ec4899); }
 
-/* Light 4: Nordic Minimal (Xám băng dịu mắt) */
+/* Light 4: Nordic Minimal */
 body[data-palette="nord-light"] {
   --bg-base: #eef1f5;
   --bg-surface: #f9fafb;
@@ -264,30 +470,229 @@ body[data-palette="nord-light"] {
   --border-ink: #334155;
   --svg-bg: #1e293b;
 }
-body[data-palette="nord-light"] .app-header {
-  background: rgba(249, 250, 251, 0.94);
+body[data-palette="nord-light"] .app-header { background: rgba(249, 250, 251, 0.94); }
+
+/* Light 5: Matcha Kyoto (NEW) */
+body[data-palette="matcha"] {
+  --bg-base: #eff3e6;
+  --bg-surface: #fafcf4;
+  --bg-elevated: #e7eed8;
+  --bg-card: #fcfff6;
+  --bg-input: #f1f5e8;
+  --border: #bfd0a5;
+  --border-strong: #7fa05b;
+  --text-primary: #24331b;
+  --text-secondary: #48603a;
+  --text-muted: #69805a;
+  --cyan: #3a7554;
+  --cyan-dim: rgba(58, 117, 84, 0.12);
+  --emerald: #4e802b;
+  --emerald-dim: rgba(78, 128, 43, 0.13);
+  --amber: #9c6626;
+  --amber-dim: rgba(156, 102, 38, 0.14);
+  --rose: #b84b4b;
+  --rose-dim: rgba(184, 75, 75, 0.12);
+  --violet: #6a5b82;
+  --violet-dim: rgba(106, 91, 130, 0.12);
+  --border-ink: #354f29;
+  --svg-bg: #182315;
+}
+body[data-palette="matcha"] .app-header { background: rgba(250, 252, 244, 0.95); }
+body[data-palette="matcha"] .main-tab-btn.active,
+body[data-palette="matcha"] .btn-primary {
+  background: linear-gradient(135deg, #4f772d, #3a7d5c);
+  color: #f9fff0;
+}
+
+/* Light 6: Mùa Hoa Anh Đào / Sakura (NEW) */
+body[data-palette="sakura"] {
+  --bg-base: #fff0f5;
+  --bg-surface: #fffafd;
+  --bg-elevated: #ffe4ee;
+  --bg-card: #ffffff;
+  --bg-input: #fff3f8;
+  --border: #f3bdd1;
+  --border-strong: #df7da3;
+  --text-primary: #3b1c2a;
+  --text-secondary: #6e3852;
+  --text-muted: #98627a;
+  --cyan: #c7417b;
+  --cyan-dim: rgba(199, 65, 123, 0.12);
+  --emerald: #267c63;
+  --emerald-dim: rgba(38, 124, 99, 0.12);
+  --amber: #bd6a1d;
+  --amber-dim: rgba(189, 106, 29, 0.13);
+  --rose: #d92662;
+  --rose-dim: rgba(217, 38, 98, 0.13);
+  --violet: #8b4fc2;
+  --violet-dim: rgba(139, 79, 194, 0.12);
+  --border-ink: #7c2d50;
+  --svg-bg: #23141f;
+}
+body[data-palette="sakura"] {
+  background:
+    radial-gradient(circle at 10% 10%, rgba(255, 182, 209, 0.4), transparent 40%),
+    radial-gradient(circle at 90% 85%, rgba(255, 224, 236, 0.55), transparent 45%),
+    var(--bg-base);
+}
+body[data-palette="sakura"] .app-header { background: rgba(255, 248, 252, 0.94); }
+body[data-palette="sakura"] .main-tab-btn.active,
+body[data-palette="sakura"] .btn-primary {
+  background: linear-gradient(135deg, #ec5a93, #f39bb5);
+  color: #ffffff;
+}
+
+/* Light 7: Bầu trời Ghibli (NEW — Sky & Sunlit Meadow) */
+body[data-palette="ghibli"] {
+  --bg-base: #e7f4f8;
+  --bg-surface: #fffdf8;
+  --bg-elevated: #d8eef4;
+  --bg-card: #fffdf8;
+  --bg-input: #f0f8fa;
+  --border: #9fd0dd;
+  --border-strong: #4a9cb5;
+  --text-primary: #1b3640;
+  --text-secondary: #376270;
+  --text-muted: #5a8290;
+  --cyan: #1577a3;
+  --cyan-dim: rgba(21, 119, 163, 0.12);
+  --emerald: #2f8545;
+  --emerald-dim: rgba(47, 133, 69, 0.13);
+  --amber: #c75a26;
+  --amber-dim: rgba(199, 90, 38, 0.13);
+  --rose: #bf3646;
+  --rose-dim: rgba(191, 54, 70, 0.12);
+  --violet: #5f5fa8;
+  --violet-dim: rgba(95, 95, 168, 0.12);
+  --border-ink: #1e4d5e;
+  --svg-bg: #13252f;
+}
+body[data-palette="ghibli"] {
+  background: linear-gradient(180deg, #d7eef7 0%, #eef7f4 55%, #eaf4df 100%);
+}
+body[data-palette="ghibli"] .app-header { background: rgba(255, 253, 248, 0.9); }
+body[data-palette="ghibli"] .main-tab-btn.active,
+body[data-palette="ghibli"] .btn-primary {
+  background: linear-gradient(135deg, #2188b8, #4ba35d);
+  color: #ffffff;
+}
+
+/* Light 8: Gốm Đất Nung / Terracotta Sun (NEW) */
+body[data-palette="terracotta"] {
+  --bg-base: #f5eae0;
+  --bg-surface: #fdf7f0;
+  --bg-elevated: #eee0d1;
+  --bg-card: #fffaf4;
+  --bg-input: #f7eee4;
+  --border: #dcbfaa;
+  --border-strong: #c07a58;
+  --text-primary: #302018;
+  --text-secondary: #624333;
+  --text-muted: #8a6753;
+  --cyan: #215f8c;
+  --cyan-dim: rgba(33, 95, 140, 0.11);
+  --emerald: #4d6e3a;
+  --emerald-dim: rgba(77, 110, 58, 0.13);
+  --amber: #b84b24;
+  --amber-dim: rgba(184, 75, 36, 0.13);
+  --rose: #9e2a3b;
+  --rose-dim: rgba(158, 42, 59, 0.12);
+  --violet: #694473;
+  --violet-dim: rgba(105, 68, 115, 0.12);
+  --border-ink: #7d3e24;
+  --svg-bg: #221712;
+}
+body[data-palette="terracotta"] .app-header { background: rgba(253, 247, 240, 0.95); }
+body[data-palette="terracotta"] .main-tab-btn.active,
+body[data-palette="terracotta"] .btn-primary {
+  background: linear-gradient(135deg, #c85a32, #286591);
+  color: #fffaf4;
+}
+
+/* Light 9: Vườn Oải Hương / Lavender Mist (NEW) */
+body[data-palette="lavender"] {
+  --bg-base: #f1ecfb;
+  --bg-surface: #fbf9ff;
+  --bg-elevated: #e7def7;
+  --bg-card: #ffffff;
+  --bg-input: #f5f1fc;
+  --border: #cbbbe9;
+  --border-strong: #8e70c9;
+  --text-primary: #251a3f;
+  --text-secondary: #513e7a;
+  --text-muted: #76649c;
+  --cyan: #5b45b8;
+  --cyan-dim: rgba(91, 69, 184, 0.12);
+  --emerald: #1f7a6d;
+  --emerald-dim: rgba(31, 122, 109, 0.12);
+  --amber: #aa6618;
+  --amber-dim: rgba(170, 102, 24, 0.12);
+  --rose: #b83b72;
+  --rose-dim: rgba(184, 59, 114, 0.12);
+  --violet: #783fc9;
+  --violet-dim: rgba(120, 63, 201, 0.14);
+  --border-ink: #4c2d8a;
+  --svg-bg: #1a142d;
+}
+body[data-palette="lavender"] .app-header { background: rgba(251, 249, 255, 0.94); }
+body[data-palette="lavender"] .main-tab-btn.active,
+body[data-palette="lavender"] .btn-primary {
+  background: linear-gradient(135deg, #7c3aed, #c0589c);
+  color: #ffffff;
+}
+
+/* Light 10: Chanh Vàng & Bạc Hà / Citrus Stationery (NEW) */
+body[data-palette="lemon"] {
+  --bg-base: #fcf8dc;
+  --bg-surface: #fffef6;
+  --bg-elevated: #f6efc0;
+  --bg-card: #ffffff;
+  --bg-input: #faf5d5;
+  --border: #e0cf79;
+  --border-strong: #c29b25;
+  --text-primary: #1e283b;
+  --text-secondary: #475368;
+  --text-muted: #6f7783;
+  --cyan: #0f766e;
+  --cyan-dim: rgba(15, 118, 110, 0.12);
+  --emerald: #2c7a3f;
+  --emerald-dim: rgba(44, 122, 63, 0.13);
+  --amber: #a86407;
+  --amber-dim: rgba(168, 100, 7, 0.15);
+  --rose: #c7374b;
+  --rose-dim: rgba(199, 55, 75, 0.12);
+  --violet: #4353a8;
+  --violet-dim: rgba(67, 83, 168, 0.12);
+  --border-ink: #2c3e50;
+  --svg-bg: #182230;
+}
+body[data-palette="lemon"] .app-header { background: rgba(255, 253, 236, 0.95); }
+body[data-palette="lemon"] .main-tab-btn.active,
+body[data-palette="lemon"] .btn-primary {
+  background: linear-gradient(135deg, #0f766e, #d99b1e);
+  color: #ffffff;
 }
 
 /* ==========================================================================
-   3. VISUAL DISPLAY STYLES (Hoạt hình · Minimalism · Tranh vẽ · Technical)
+   3. VISUAL DISPLAY STYLES (10 Distinct Personalities!)
    ========================================================================== */
 
-/* --- Style A: CARTOON / COMIC NEO-BRUTALISM (Hoạt hình) --- */
+/* --- Style 1: CARTOON / COMIC NEO-BRUTALISM --- */
 body[data-style="cartoon"] {
   --radius-sm: 10px;
   --radius-md: 15px;
   --radius-lg: 20px;
-  background-image: radial-gradient(color-mix(in srgb, var(--border-strong) 28%, transparent) 1.5px, transparent 1.5px);
+  background-image: radial-gradient(color-mix(in srgb, var(--border-strong) 30%, transparent) 1.6px, transparent 1.6px);
   background-size: 20px 20px;
 }
-body[data-style="cartoon"] .app-header {
-  border-bottom: 3px solid var(--border-ink);
-}
+body[data-style="cartoon"] .app-header { border-bottom: 3px solid var(--border-ink); }
 body[data-style="cartoon"] .card,
 body[data-style="cartoon"] .theory-handbook-bar,
 body[data-style="cartoon"] .ex-type-card,
 body[data-style="cartoon"] .mr-inst-card,
-body[data-style="cartoon"] .sim-walkthrough-box {
+body[data-style="cartoon"] .sim-walkthrough-box,
+body[data-style="cartoon"] .rex-paper-card,
+body[data-style="cartoon"] .rex-q-pane {
   border: 2.5px solid var(--border-ink);
   box-shadow: 5px 5px 0 var(--border-ink);
 }
@@ -319,7 +724,8 @@ body[data-style="cartoon"] .theory-fab {
 }
 body[data-style="cartoon"] .theory-drawer,
 body[data-style="cartoon"] .ai-drawer,
-body[data-style="cartoon"] .ref-sheet-drawer {
+body[data-style="cartoon"] .ref-sheet-drawer,
+body[data-style="cartoon"] .pt-drawer {
   border-width: 3px;
   border-color: var(--border-ink);
 }
@@ -327,12 +733,9 @@ body[data-style="cartoon"] .svg-stage-wrap {
   border: 2.5px solid var(--border-ink);
   box-shadow: 4px 4px 0 var(--border-ink);
 }
-body[data-style="cartoon"] .badge {
-  border: 1.5px solid currentColor;
-  font-weight: 800;
-}
+body[data-style="cartoon"] .badge { border: 1.5px solid currentColor; font-weight: 800; }
 
-/* --- Style B: MINIMALISM (Tối giản siêu sạch) --- */
+/* --- Style 2: MINIMALISM --- */
 body[data-style="minimal"] {
   --radius-sm: 4px;
   --radius-md: 6px;
@@ -344,48 +747,27 @@ body[data-style="minimal"] .btn,
 body[data-style="minimal"] .ai-fab,
 body[data-style="minimal"] .theory-fab,
 body[data-style="minimal"] .brand-icon,
-body[data-style="minimal"] .main-tab-btn.active {
-  box-shadow: none !important;
-}
-body[data-style="minimal"] .card {
-  padding: 20px;
-  border-width: 1px;
-}
+body[data-style="minimal"] .main-tab-btn.active { box-shadow: none !important; }
+body[data-style="minimal"] .card { padding: 20px; border-width: 1px; }
 body[data-style="minimal"] .brand-icon,
 body[data-style="minimal"] .main-tab-btn.active,
 body[data-style="minimal"] .btn-primary,
 body[data-style="minimal"] .ai-fab,
 body[data-style="minimal"] .theory-fab,
-body[data-style="minimal"] .theory-handbook-bar {
-  background-image: none !important;
-}
+body[data-style="minimal"] .theory-handbook-bar { background-image: none !important; }
 body[data-style="minimal"] .main-tab-btn.active,
 body[data-style="minimal"] .btn-primary,
-body[data-style="minimal"] .brand-icon {
-  background: var(--cyan);
-  color: #ffffff;
-}
-body[data-style="minimal"] .theory-fab {
-  background: var(--emerald);
-  border-color: var(--emerald);
-}
-body[data-style="minimal"] .ai-fab {
-  background: var(--cyan);
-  border-color: var(--cyan);
-}
-body[data-style="minimal"] .theory-handbook-bar {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-}
-body[data-style="minimal"] .card-header {
-  border-bottom: 1px solid var(--border);
-}
+body[data-style="minimal"] .brand-icon { background: var(--cyan); color: #ffffff; }
+body[data-style="minimal"] .theory-fab { background: var(--emerald); border-color: var(--emerald); }
+body[data-style="minimal"] .ai-fab { background: var(--cyan); border-color: var(--cyan); }
+body[data-style="minimal"] .theory-handbook-bar { background: var(--bg-card); border: 1px solid var(--border); }
+body[data-style="minimal"] .card-header { border-bottom: 1px solid var(--border); }
 
-/* --- Style C: SKETCH / HAND-DRAWN (Tranh vẽ / Sổ tay phác thảo) --- */
+/* --- Style 3: SKETCH / HAND-DRAWN --- */
 body[data-style="sketch"] {
   background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--border) 38%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--border) 38%, transparent) 1px, transparent 1px);
+    linear-gradient(to right, color-mix(in srgb, var(--border) 40%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--border) 40%, transparent) 1px, transparent 1px);
   background-size: 26px 26px;
 }
 body[data-style="sketch"] .card,
@@ -393,7 +775,9 @@ body[data-style="sketch"] .theory-handbook-bar,
 body[data-style="sketch"] .ex-type-card,
 body[data-style="sketch"] .mr-inst-card,
 body[data-style="sketch"] .sim-walkthrough-box,
-body[data-style="sketch"] .callout {
+body[data-style="sketch"] .callout,
+body[data-style="sketch"] .rex-paper-card,
+body[data-style="sketch"] .rex-q-pane {
   border: 2px solid var(--border-ink);
   border-radius: 22px 6px 20px 8px / 7px 20px 6px 18px;
   box-shadow: 3px 3px 0 color-mix(in srgb, var(--border-ink) 32%, transparent);
@@ -416,9 +800,7 @@ body[data-style="sketch"] textarea {
   border: 1.8px solid var(--border-ink);
   border-radius: 14px 4px 12px 5px / 5px 12px 4px 14px;
 }
-body[data-style="sketch"] .btn:hover:not(:disabled) {
-  transform: rotate(-0.6deg) translateY(-1px);
-}
+body[data-style="sketch"] .btn:hover:not(:disabled) { transform: rotate(-0.6deg) translateY(-1px); }
 body[data-style="sketch"] .metric-card,
 body[data-style="sketch"] .signal-box,
 body[data-style="sketch"] .bit-field {
@@ -429,11 +811,9 @@ body[data-style="sketch"] .svg-stage-wrap {
   border: 2px dashed var(--border-ink);
   border-radius: 18px 6px 16px 7px / 6px 16px 6px 18px;
 }
-body[data-style="sketch"] .app-header {
-  border-bottom: 2px dashed var(--border-ink);
-}
+body[data-style="sketch"] .app-header { border-bottom: 2px dashed var(--border-ink); }
 
-/* --- Style D: TECHNICAL / CAD BLUEPRINT (Kỹ thuật) --- */
+/* --- Style 4: TECHNICAL / CAD BLUEPRINT --- */
 body[data-style="technical"] {
   --radius-sm: 2px;
   --radius-md: 2px;
@@ -481,17 +861,249 @@ body[data-style="technical"] .svg-stage-wrap {
   box-shadow: inset 0 0 24px color-mix(in srgb, var(--cyan) 12%, transparent);
 }
 
-/* ==========================================================================
-   4. HEADER APPEARANCE & THEME STUDIO POPOVER PANEL
-   ========================================================================== */
-.theme-studio-wrap {
-  position: relative;
+/* --- Style 5 (NEW): FROSTED GLASSMORPHISM (Thủy tinh mờ mộng mơ) --- */
+body[data-style="glass"] {
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  background-image:
+    radial-gradient(circle at 14% 18%, color-mix(in srgb, var(--cyan) 28%, transparent) 0%, transparent 42%),
+    radial-gradient(circle at 86% 24%, color-mix(in srgb, var(--violet) 26%, transparent) 0%, transparent 44%),
+    radial-gradient(circle at 48% 88%, color-mix(in srgb, var(--rose) 22%, transparent) 0%, transparent 48%);
+  background-attachment: fixed;
 }
+body[data-style="glass"] .app-header {
+  background: color-mix(in srgb, var(--bg-surface) 72%, transparent) !important;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border-bottom: 1px solid color-mix(in srgb, var(--text-primary) 16%, transparent);
+}
+body[data-style="glass"] .card,
+body[data-style="glass"] .theory-handbook-bar,
+body[data-style="glass"] .lt-sim-card,
+body[data-style="glass"] .lt-check-card,
+body[data-style="glass"] .rex-paper-card,
+body[data-style="glass"] .rex-q-pane,
+body[data-style="glass"] .rex-map-pane,
+body[data-style="glass"] .pt-module-card,
+body[data-style="glass"] .theme-studio-panel {
+  background: color-mix(in srgb, var(--bg-card) 72%, transparent);
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  border: 1px solid color-mix(in srgb, var(--text-primary) 18%, transparent);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.14),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 30%, transparent);
+}
+body[data-style="glass"] .btn,
+body[data-style="glass"] .sub-tab-btn,
+body[data-style="glass"] .main-tab-btn,
+body[data-style="glass"] .lt-mode-btn {
+  border-radius: 99px;
+  backdrop-filter: blur(10px);
+}
+body[data-style="glass"] .lt-overlay {
+  background:
+    radial-gradient(circle at 12% 14%, color-mix(in srgb, var(--cyan) 20%, transparent), transparent 44%),
+    radial-gradient(circle at 88% 82%, color-mix(in srgb, var(--violet) 20%, transparent), transparent 46%),
+    var(--bg-base);
+}
+
+/* --- Style 6 (NEW): RETRO WIN95 / 90s COMPUTER (Hoài cổ máy tính 90s) --- */
+body[data-style="retro95"] {
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  background-image:
+    conic-gradient(color-mix(in srgb, var(--border) 28%, transparent) 90deg, transparent 90deg 180deg, color-mix(in srgb, var(--border) 28%, transparent) 180deg 270deg, transparent 270deg);
+  background-size: 16px 16px;
+}
+body[data-style="retro95"] .card,
+body[data-style="retro95"] .lt-sim-card,
+body[data-style="retro95"] .lt-check-card,
+body[data-style="retro95"] .rex-paper-card,
+body[data-style="retro95"] .rex-q-pane,
+body[data-style="retro95"] .theme-studio-panel,
+body[data-style="retro95"] .pt-module-card {
+  border: 2px solid var(--border-strong);
+  border-radius: 0 !important;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.35),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.42),
+    4px 4px 0 rgba(0, 0, 0, 0.28);
+}
+body[data-style="retro95"] .card-header,
+body[data-style="retro95"] .ts-header,
+body[data-style="retro95"] .lt-sim-head {
+  background: linear-gradient(90deg, var(--cyan), color-mix(in srgb, var(--violet) 85%, var(--bg-base)));
+  color: #ffffff;
+  padding: 6px 10px;
+  margin: -16px -16px 12px;
+  border-bottom: 2px solid rgba(0, 0, 0, 0.35);
+}
+body[data-style="retro95"] .card-header .card-title,
+body[data-style="retro95"] .ts-header strong,
+body[data-style="retro95"] .lt-sim-head .lt-sim-title {
+  color: #ffffff !important;
+}
+body[data-style="retro95"] .ts-header { margin: -14px -15px 12px; padding: 8px 12px; }
+body[data-style="retro95"] .lt-sim-head { margin: -14px -14px 10px; padding: 6px 12px; }
+body[data-style="retro95"] .btn,
+body[data-style="retro95"] .sub-tab-btn,
+body[data-style="retro95"] .main-tab-btn,
+body[data-style="retro95"] .badge,
+body[data-style="retro95"] .choice-btn,
+body[data-style="retro95"] .ai-fab,
+body[data-style="retro95"] .theory-fab,
+body[data-style="retro95"] input,
+body[data-style="retro95"] select,
+body[data-style="retro95"] textarea {
+  border-radius: 0 !important;
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.36), inset -1.5px -1.5px 0 rgba(0, 0, 0, 0.4);
+}
+body[data-style="retro95"] .btn:active:not(:disabled) {
+  box-shadow: inset -1.5px -1.5px 0 rgba(255, 255, 255, 0.32), inset 1.5px 1.5px 0 rgba(0, 0, 0, 0.45);
+  transform: translate(1px, 1px);
+}
+body[data-style="retro95"] .app-header {
+  border-bottom: 3px solid var(--border-strong);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.32);
+}
+
+/* --- Style 7 (NEW): CLASSROOM CHALKBOARD (Bảng phấn lớp học) --- */
+body[data-style="chalkboard"] {
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  background-image:
+    repeating-linear-gradient(12deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 2px, transparent 2px, transparent 11px),
+    radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.06), transparent 55%),
+    radial-gradient(ellipse at 76% 78%, rgba(255, 255, 255, 0.045), transparent 52%);
+}
+body[data-style="chalkboard"] .app-header {
+  border-bottom: 6px solid #8c5a32;
+  box-shadow: 0 3px 0 #5b381d;
+}
+body[data-style="chalkboard"] .card,
+body[data-style="chalkboard"] .theory-handbook-bar,
+body[data-style="chalkboard"] .lt-sim-card,
+body[data-style="chalkboard"] .lt-theorem-box,
+body[data-style="chalkboard"] .lt-check-card,
+body[data-style="chalkboard"] .rex-paper-card,
+body[data-style="chalkboard"] .rex-q-pane {
+  border: 2px dashed color-mix(in srgb, var(--text-primary) 55%, transparent);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.04), 0 6px 18px rgba(0, 0, 0, 0.24);
+}
+body[data-style="chalkboard"] h1,
+body[data-style="chalkboard"] h2,
+body[data-style="chalkboard"] h3,
+body[data-style="chalkboard"] .card-title,
+body[data-style="chalkboard"] .lt-beat-title {
+  text-shadow: 0 0 1px color-mix(in srgb, var(--text-primary) 40%, transparent);
+}
+body[data-style="chalkboard"] .btn,
+body[data-style="chalkboard"] .sub-tab-btn,
+body[data-style="chalkboard"] .choice-btn {
+  border-style: dashed;
+  border-width: 1.6px;
+}
+
+/* --- Style 8 (NEW): ORIGAMI PAPER CRAFT (Giấy gấp thủ công) --- */
+body[data-style="origami"] {
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  background-image:
+    linear-gradient(45deg, color-mix(in srgb, var(--border) 18%, transparent) 25%, transparent 25%),
+    linear-gradient(-45deg, color-mix(in srgb, var(--border) 18%, transparent) 25%, transparent 25%);
+  background-size: 28px 28px;
+}
+body[data-style="origami"] .card,
+body[data-style="origami"] .lt-sim-card,
+body[data-style="origami"] .rex-paper-card,
+body[data-style="origami"] .rex-q-pane,
+body[data-style="origami"] .pt-module-card {
+  position: relative;
+  border: 1.5px solid color-mix(in srgb, var(--border-strong) 80%, transparent);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+  box-shadow:
+    0 3px 0 color-mix(in srgb, var(--border-strong) 50%, transparent),
+    0 6px 0 color-mix(in srgb, var(--border) 55%, transparent),
+    0 12px 24px rgba(0, 0, 0, 0.14);
+}
+body[data-style="origami"] .card::after,
+body[data-style="origami"] .rex-paper-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  background: linear-gradient(225deg, color-mix(in srgb, var(--amber) 40%, var(--bg-base)) 50%, color-mix(in srgb, var(--border-strong) 55%, transparent) 50%);
+  pointer-events: none;
+}
+body[data-style="origami"] .btn,
+body[data-style="origami"] .sub-tab-btn,
+body[data-style="origami"] .badge {
+  border-radius: 3px;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--border-strong) 55%, transparent);
+}
+body[data-style="origami"] .app-header {
+  border-bottom: 3px solid var(--border-strong);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+/* --- Style 9 (NEW): STORYBOOK / KAWAII COZY (Truyện cổ tích êm dịu) --- */
+body[data-style="storybook"] {
+  --radius-sm: 14px;
+  --radius-md: 20px;
+  --radius-lg: 26px;
+  background-image:
+    radial-gradient(circle, color-mix(in srgb, var(--rose) 15%, transparent) 3px, transparent 3.5px),
+    radial-gradient(circle, color-mix(in srgb, var(--amber) 14%, transparent) 2.5px, transparent 3px);
+  background-size: 38px 38px;
+  background-position: 0 0, 19px 19px;
+}
+body[data-style="storybook"] .card,
+body[data-style="storybook"] .theory-handbook-bar,
+body[data-style="storybook"] .lt-sim-card,
+body[data-style="storybook"] .lt-check-card,
+body[data-style="storybook"] .lt-theorem-box,
+body[data-style="storybook"] .rex-paper-card,
+body[data-style="storybook"] .rex-q-pane,
+body[data-style="storybook"] .pt-module-card,
+body[data-style="storybook"] .theme-studio-panel {
+  border: 2px solid color-mix(in srgb, var(--rose) 35%, var(--border-strong));
+  border-radius: 24px;
+  box-shadow:
+    inset 0 0 0 3px color-mix(in srgb, var(--bg-surface) 88%, transparent),
+    inset 0 0 0 4.5px color-mix(in srgb, var(--amber) 28%, transparent),
+    0 10px 26px color-mix(in srgb, var(--rose) 12%, rgba(0, 0, 0, 0.14));
+}
+body[data-style="storybook"] .btn,
+body[data-style="storybook"] .sub-tab-btn,
+body[data-style="storybook"] .main-tab-btn,
+body[data-style="storybook"] .lt-mode-btn,
+body[data-style="storybook"] .badge,
+body[data-style="storybook"] .choice-btn {
+  border-radius: 99px;
+}
+body[data-style="storybook"] .btn:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.02);
+}
+body[data-style="storybook"] .app-header {
+  border-bottom: 3px dotted color-mix(in srgb, var(--rose) 48%, var(--border-strong));
+}
+
+/* ==========================================================================
+   4. HEADER APPEARANCE & THEME STUDIO POPOVER PANEL (2 TABS)
+   ========================================================================== */
+.theme-studio-wrap { position: relative; }
 .theme-studio-panel {
   position: fixed;
   top: 64px;
   right: 16px;
-  width: min(410px, 94vw);
+  width: min(452px, 95vw);
   max-height: calc(100vh - 82px);
   overflow-y: auto;
   z-index: 270;
@@ -512,15 +1124,36 @@ body[data-style="technical"] .svg-stage-wrap {
   justify-content: space-between;
   gap: 8px;
   padding-bottom: 9px;
-  margin-bottom: 11px;
+  margin-bottom: 10px;
   border-bottom: 1px solid var(--border);
 }
-.ts-group {
-  margin-bottom: 13px;
+.ts-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 12px;
 }
-.ts-group:last-child {
-  margin-bottom: 0;
+.ts-tab-btn {
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  font-size: 12.2px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
 }
+.ts-tab-btn:hover { border-color: var(--cyan); color: var(--text-primary); }
+.ts-tab-btn.active {
+  border-color: var(--cyan);
+  background: var(--cyan-dim);
+  color: var(--cyan);
+}
+.ts-tab-pane { display: none; }
+.ts-tab-pane.active { display: block; }
+.ts-group { margin-bottom: 13px; }
+.ts-group:last-child { margin-bottom: 0; }
 .ts-label {
   font-size: 11px;
   font-weight: 800;
@@ -532,14 +1165,10 @@ body[data-style="technical"] .svg-stage-wrap {
   align-items: center;
   justify-content: space-between;
 }
-.ts-presets-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
+.ts-presets-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .ts-preset-btn {
   padding: 5px 10px;
-  font-size: 11.5px;
+  font-size: 11.3px;
   font-weight: 700;
   border-radius: 99px;
   border: 1px solid var(--border);
@@ -555,11 +1184,14 @@ body[data-style="technical"] .svg-stage-wrap {
 }
 .ts-grid-styles {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+@media (max-width: 440px) {
+  .ts-grid-styles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .ts-style-card {
-  padding: 8px 6px;
+  padding: 7px 4px;
   border-radius: 8px;
   border: 1.5px solid var(--border);
   background: var(--bg-input);
@@ -568,65 +1200,58 @@ body[data-style="technical"] .svg-stage-wrap {
   cursor: pointer;
   transition: all 0.15s;
 }
-.ts-style-card:hover {
-  border-color: var(--cyan);
-}
+.ts-style-card:hover { border-color: var(--cyan); }
 .ts-style-card.active {
   border-color: var(--cyan);
   background: var(--cyan-dim);
   color: var(--cyan);
 }
-.ts-style-icon {
-  font-size: 16px;
-  display: block;
-  margin-bottom: 2px;
-}
-.ts-style-name {
-  font-size: 11.5px;
+.ts-style-icon { font-size: 16px; display: block; margin-bottom: 2px; }
+.ts-style-name { font-size: 10.2px; font-weight: 700; line-height: 1.2; display: block; }
+.ts-pal-subhead {
+  font-size: 10.5px;
   font-weight: 700;
+  color: var(--text-muted);
+  margin: 6px 0 5px;
 }
 .ts-grid-palettes {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
 .ts-pal-btn {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 9px;
+  gap: 7px;
+  padding: 6px 8px;
   border-radius: 8px;
   border: 1.5px solid var(--border);
   background: var(--bg-input);
   color: var(--text-primary);
-  font-size: 12px;
+  font-size: 11.6px;
   font-weight: 600;
   cursor: pointer;
   text-align: left;
   transition: all 0.15s;
+  min-width: 0;
 }
-.ts-pal-btn:hover {
-  border-color: var(--cyan);
+.ts-pal-btn > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.ts-pal-btn.active {
-  border-color: var(--cyan);
-  background: var(--cyan-dim);
-}
-.ts-swatches {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  flex-shrink: 0;
-}
+.ts-pal-btn:hover { border-color: var(--cyan); }
+.ts-pal-btn.active { border-color: var(--cyan); background: var(--cyan-dim); }
+.ts-swatches { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
 .ts-dot {
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
   border: 1px solid rgba(128, 128, 128, 0.45);
 }
 .ts-grid-fonts {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
 .ts-font-btn {
@@ -639,28 +1264,11 @@ body[data-style="technical"] .svg-stage-wrap {
   cursor: pointer;
   transition: all 0.15s;
 }
-.ts-font-btn:hover {
-  border-color: var(--cyan);
-}
-.ts-font-btn.active {
-  border-color: var(--cyan);
-  background: var(--cyan-dim);
-  color: var(--cyan);
-}
-.ts-font-title {
-  font-size: 12.5px;
-  font-weight: 700;
-  display: block;
-}
-.ts-font-sub {
-  font-size: 10.5px;
-  color: var(--text-secondary);
-}
-.ts-size-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-}
+.ts-font-btn:hover { border-color: var(--cyan); }
+.ts-font-btn.active { border-color: var(--cyan); background: var(--cyan-dim); color: var(--cyan); }
+.ts-font-title { font-size: 12.5px; font-weight: 700; display: block; }
+.ts-font-sub { font-size: 10.5px; color: var(--text-secondary); }
+.ts-size-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .ts-size-btn {
   padding: 6px;
   border-radius: 7px;
@@ -697,6 +1305,4 @@ body[data-style="sketch"] .lt-roadmap-card {
 }
 body[data-style="technical"] .lt-sim-card,
 body[data-style="technical"] .lt-theorem-box,
-body[data-style="technical"] .lt-check-card {
-  border-radius: 2px;
-}
+body[data-style="technical"] .lt-check-card { border-radius: 2px; }

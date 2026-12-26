@@ -292,14 +292,14 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
       return `\u0002ENV${idx}\u0002`;
     };
     tex = tex.replace(/\\begin\{(p|b)?matrix\}([\s\S]*?)\\end\{\1matrix\}/g, (_, kind, body) => {
-      const rows = body.trim().split(/\\\\/).filter(r => r.trim() !== '').map(r =>
+      const rows = body.trim().split(/\\\\(?:\s*\[[^\]]*\])?/).filter(r => r.trim() !== '').map(r =>
         `<span class="math-mat-row">${r.split('&').map(c => `<span class="math-mat-cell">${convertTexSegment(c.trim(), envPh)}</span>`).join('')}</span>`
       ).join('');
       const cls = kind === 'b' ? 'math-matrix math-bmatrix' : 'math-matrix';
       return pushEnv(`<span class="${cls}"><span class="math-mat-body">${rows}</span></span>`);
     });
     tex = tex.replace(/\\begin\{cases\}([\s\S]*?)\\end\{cases\}/g, (_, body) => {
-      const rows = body.trim().split(/\\\\/).filter(r => r.trim() !== '').map(r =>
+      const rows = body.trim().split(/\\\\(?:\s*\[[^\]]*\])?/).filter(r => r.trim() !== '').map(r =>
         `<span class="math-case-row">${r.split('&').map(c => convertTexSegment(c.trim(), envPh)).join(' &nbsp; ')}</span>`
       ).join('');
       return pushEnv(`<span class="math-cases"><span class="math-cases-brace">{</span><span class="math-cases-body">${rows}</span></span>`);
