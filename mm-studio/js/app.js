@@ -1470,27 +1470,139 @@
       });
     }
     const HIDE_TITLES_KEY = 'hcmut_mm_hide_q_titles_v1';
+    const REVEALED_TOPICS_KEY = 'hcmut_mm_revealed_title_topics_v1';
+    const TOPIC_TITLE_LABELS = {
+      'regex-lang': 'Regex & Ngôn ngữ',
+      'fa-sim': 'FA & Truy vết',
+      'nfa-dfa': 'NFA → DFA',
+      'min-dfa': 'Tối tiểu hóa DFA',
+      'fa-regex': 'FA → Regex / GTG',
+      'discrete-1d': 'Sai phân 1D',
+      'discrete-2d': 'Sai phân 2D / Markov',
+      'ode-1d': 'ODE 1D',
+      'ode-2d': 'Hệ ODE 2D',
+      'advanced-all': 'Nâng cao'
+    };
+    function getTopicLabel(topicId) {
+      if (!topicId) return '';
+      if (TOPIC_TITLE_LABELS[topicId]) return TOPIC_TITLE_LABELS[topicId];
+      const lesson = window.LectureCurriculum && Array.isArray(window.LectureCurriculum.LESSONS)
+        ? window.LectureCurriculum.LESSONS.find(l => l.id === topicId)
+        : null;
+      return lesson ? (lesson.shortTitle || topicId) : topicId;
+    }
+    function loadRevealedTopics() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(REVEALED_TOPICS_KEY) || '[]');
+        return new Set(Array.isArray(arr) ? arr.filter(x => typeof x === 'string') : []);
+      } catch (_) { return new Set(); }
+    }
+    function saveRevealedTopics(set) {
+      try { localStorage.setItem(REVEALED_TOPICS_KEY, JSON.stringify([...set])); } catch (_) {}
+    }
     function isTitlesHidden() {
       try { return localStorage.getItem(HIDE_TITLES_KEY) !== '0'; } catch (_) { return true; }
     }
+    function isQuestionTitleVisible(q) {
+      if (!q) return !isTitlesHidden();
+      if (!isTitlesHidden()) return true;
+      return loadRevealedTopics().has(q.topic);
+    }
     function setTitlesHidden(hide) {
       try { localStorage.setItem(HIDE_TITLES_KEY, hide ? '1' : '0'); } catch (_) {}
+      if (hide) saveRevealedTopics(new Set());
+      syncTitleToggleBtn();
+      renderList();
+      renderQuestion();
+    }
+    function getActiveTitleTopic() {
+      if (currentFilter && currentFilter !== 'all' && currentFilter !== 'advanced-all') return currentFilter;
+      const q = EB.QUESTIONS.find(x => x.id === selectedId);
+      return q ? q.topic : '';
+    }
+    function isTopicRevealed(topicId) {
+      if (!topicId) return !isTitlesHidden();
+      return !isTitlesHidden() || loadRevealedTopics().has(topicId);
+    }
+    function toggleTopicTitles(topicId) {
+      if (!topicId) return;
+      if (topicId === 'advanced-all') {
+        const advTopics = [...new Set(EB.QUESTIONS.filter(q => q.tier === 'advanced').map(q => q.topic).filter(Boolean))];
+        const revealed = loadRevealedTopics();
+        const allOpen = !isTitlesHidden() || advTopics.every(t => revealed.has(t));
+        if (allOpen && isTitlesHidden()) {
+          advTopics.forEach(t => revealed.delete(t));
+          saveRevealedTopics(revealed);
+        } else if (!isTitlesHidden()) {
+          // Turn global hide on, keeping every topic EXCEPT advanced-all visible
+          const keep = new Set(EB.QUESTIONS.map(q => q.topic).filter(t => t && !advTopics.includes(t)));
+          try { localStorage.setItem(HIDE_TITLES_KEY, '1'); } catch (_) {}
+          saveRevealedTopics(keep);
+        } else {
+          advTopics.forEach(t => revealed.add(t));
+          saveRevealedTopics(revealed);
+        }
+      } else {
+        const revealed = loadRevealedTopics();
+        if (!isTitlesHidden()) {
+          // Switch to per-topic mode with all OTHER topics still visible, hiding just this topic
+          const keep = new Set(EB.QUESTIONS.map(q => q.topic).filter(t => t && t !== topicId));
+          try { localStorage.setItem(HIDE_TITLES_KEY, '1'); } catch (_) {}
+          saveRevealedTopics(keep);
+        } else if (revealed.has(topicId)) {
+          revealed.delete(topicId);
+          saveRevealedTopics(revealed);
+        } else {
+          revealed.add(topicId);
+          saveRevealedTopics(revealed);
+        }
+      }
       syncTitleToggleBtn();
       renderList();
       renderQuestion();
     }
     function syncTitleToggleBtn() {
       const btn = $('exam-hide-titles-btn');
-      if (!btn) return;
-      const hidden = isTitlesHidden();
-      btn.classList.toggle('btn-amber', !hidden);
-      btn.textContent = hidden ? '👁 Hiện tên câu' : '🙈 Ẩn tên câu';
-      btn.title = hidden
-        ? 'Hiện tên câu hỏi trong danh sách và thẻ đề bài'
-        : 'Che tên câu hỏi để tránh lộ định hướng giải';
+      if (btn) {
+        const hidden = isTitlesHidden();
+        btn.classList.toggle('btn-amber', !hidden);
+        btn.textContent = hidden ? '👁 Hiện tất cả tên' : '🙈 Ẩn tất cả tên';
+        btn.title = hidden
+          ? 'Hiện tên toàn bộ câu hỏi ở mọi chủ đề'
+          : 'Che lại tên toàn bộ câu hỏi ở mọi chủ đề để tránh lộ định hướng giải';
+      }
+      const topicBtn = $('exam-topic-titles-btn');
+      if (topicBtn) {
+        const topicId = currentFilter === 'advanced-all' ? 'advanced-all' : getActiveTitleTopic();
+        if (!topicId) {
+          topicBtn.style.display = 'none';
+        } else {
+          topicBtn.style.display = '';
+          const open = topicId === 'advanced-all'
+            ? (!isTitlesHidden() || EB.QUESTIONS.filter(q => q.tier === 'advanced').every(q => loadRevealedTopics().has(q.topic)))
+            : isTopicRevealed(topicId);
+          const lbl = getTopicLabel(topicId);
+          topicBtn.classList.toggle('btn-amber', open);
+          topicBtn.textContent = open ? `🙈 Ẩn tên chủ đề: ${lbl}` : `👁 Mở tên chủ đề: ${lbl}`;
+          topicBtn.title = open
+            ? `Che lại tên của toàn bộ câu hỏi thuộc chủ đề ${lbl}`
+            : `Mở tên cho toàn bộ câu hỏi thuộc cùng chủ đề ${lbl} chỉ bằng 1 lần bấm`;
+          topicBtn.dataset.targetTopic = topicId;
+        }
+      }
     }
     const resetBtnEl = $('exam-reset-btn');
     if (resetBtnEl && resetBtnEl.parentElement && !$('exam-hide-titles-btn')) {
+      const topicToggleBtn = document.createElement('button');
+      topicToggleBtn.type = 'button';
+      topicToggleBtn.id = 'exam-topic-titles-btn';
+      topicToggleBtn.className = 'btn btn-sm';
+      topicToggleBtn.addEventListener('click', () => {
+        const t = topicToggleBtn.dataset.targetTopic || getActiveTitleTopic();
+        if (t) toggleTopicTitles(t);
+      });
+      resetBtnEl.parentElement.insertBefore(topicToggleBtn, resetBtnEl);
+
       const toggleBtn = document.createElement('button');
       toggleBtn.type = 'button';
       toggleBtn.id = 'exam-hide-titles-btn';
@@ -1614,9 +1726,9 @@
                 ${chosen !== undefined ? (chosen === q.answer ? '<span class="badge badge-emerald">✓ Đúng</span>' : '<span class="badge badge-rose">✕ Sai</span>') : ''}
               </div>
             </div>
-            <div class="fw-700" style="font-size:13px">${isTitlesHidden()
-              ? `Câu ${i + 1} <span class="text-muted" style="font-weight:500;font-size:11.5px">· đã ẩn tên</span>`
-              : `${i + 1}. ${GT.formatInlineMarkdown(q.title)}`}</div>
+            <div class="fw-700" style="font-size:13px">${isQuestionTitleVisible(q)
+              ? `${i + 1}. ${GT.formatInlineMarkdown(q.title)}`
+              : `Câu ${i + 1} <span class="text-muted" style="font-weight:500;font-size:11.5px">· đã ẩn tên</span>`}</div>
           </div>`;
       }).join('');
 
@@ -1645,6 +1757,10 @@
         ? window.LectureCurriculum.LESSONS.find(l => l.id === q.topic)
         : null;
 
+      const qTitleVisible = isQuestionTitleVisible(q);
+      const qTopicLabel = getTopicLabel(q.topic);
+      const qTopicCount = q.topic ? EB.QUESTIONS.filter(x => x.topic === q.topic).length : 0;
+
       $('exam-question-card').innerHTML = `
         <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
           <div class="flex flex-wrap items-center gap-2">
@@ -1652,14 +1768,15 @@
             <span class="badge badge-violet">${esc(cleanSrcCard)}</span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" class="btn btn-sm ${isTitlesHidden() ? '' : 'btn-amber'}" id="exam-toggle-title-btn" title="${isTitlesHidden() ? 'Hiện tên câu hỏi' : 'Che tên câu hỏi để tránh lộ định hướng giải'}">${isTitlesHidden() ? '👁 Hiện tên câu' : '🙈 Ẩn tên câu'}</button>
+            ${q.topic ? `<button type="button" class="btn btn-sm ${qTitleVisible ? 'btn-amber' : ''}" id="exam-toggle-topic-title-btn" title="${qTitleVisible ? `Ẩn tên cho toàn bộ ${qTopicCount} câu cùng chủ đề ${qTopicLabel}` : `Mở tên 1 lần cho toàn bộ ${qTopicCount} câu cùng chủ đề ${qTopicLabel}`}">${qTitleVisible ? `🙈 Ẩn tên chủ đề (${esc(qTopicLabel)})` : `👁 Mở tên chủ đề (${esc(qTopicLabel)} · ${qTopicCount} câu)`}</button>` : ''}
+            <button type="button" class="btn btn-sm ${isTitlesHidden() ? '' : 'btn-amber'}" id="exam-toggle-title-btn" title="${isTitlesHidden() ? 'Hiện tên toàn bộ câu hỏi ở mọi chủ đề' : 'Che lại tên toàn bộ câu hỏi ở mọi chủ đề'}">${isTitlesHidden() ? '👁 Hiện tất cả' : '🙈 Ẩn tất cả'}</button>
             <button type="button" class="btn btn-sm exam-flag-btn ${isArchived ? 'is-flagged' : ''}" id="exam-flag-toggle-btn" title="${isArchived ? 'Gỡ khỏi Kho lưu trữ câu cần lưu ý' : 'Đánh dấu lưu ý & đưa vào Kho lưu trữ để ôn lại'}">${isArchived ? '🚩 Đã lưu (Archive)' : '⚐ Đánh dấu lưu ý'}</button>
             ${isAdv && q.topic ? `<button type="button" class="btn btn-sm btn-primary" id="exam-open-adv-lecture-btn">🎓 Mở Bài giảng ${esc(advLessonObj ? advLessonObj.shortTitle : 'Nâng cao')}</button>` : ''}
             ${q.vizConfig ? '<button class="btn btn-sm btn-emerald" id="exam-sync-viz-btn">🔄 Đồng bộ lại mô phỏng bên phải</button>' : ''}
           </div>
         </div>
         ${isArchived ? `<div class="exam-flag-note-wrap mb-2"><input type="text" class="exam-flag-note-input" id="exam-flag-note-input" value="${esc(flagEntry.note || '')}" placeholder="📝 Ghi chú cá nhân cho câu này (tự lưu vào Kho lưu trữ)..."></div>` : ''}
-        ${isTitlesHidden() ? '' : `<h3 style="font-size:15.5px;margin-bottom:10px">${GT.formatInlineMarkdown(q.title)}</h3>`}
+        ${qTitleVisible ? `<h3 style="font-size:15.5px;margin-bottom:10px">${GT.formatInlineMarkdown(q.title)}</h3>` : ''}
         <div style="margin-bottom:10px;line-height:1.65">${GT.formatMarkdown(q.question)}</div>
         ${inlineSvg}
         <div>
@@ -1708,6 +1825,9 @@
       };
       $('exam-prev-btn')?.addEventListener('click', () => goExamOffset(-1));
       $('exam-next-btn')?.addEventListener('click', () => goExamOffset(1));
+      $('exam-toggle-topic-title-btn')?.addEventListener('click', () => {
+        if (q.topic) toggleTopicTitles(q.topic);
+      });
       $('exam-toggle-title-btn')?.addEventListener('click', () => {
         setTitlesHidden(!isTitlesHidden());
       });
@@ -1729,6 +1849,7 @@
       if (sideViz && q.vizConfig) {
         sideViz.loadConfig({ ...q.vizConfig, title: 'Mô phỏng: ' + q.source });
       }
+      syncTitleToggleBtn();
       persistExamState();
       appBridge.notifyContext();
     }

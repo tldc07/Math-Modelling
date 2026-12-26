@@ -1044,8 +1044,15 @@
       }
 
       const HIDE_TITLES_KEY = 'hcmut_mm_hide_q_titles_v1';
-      let hideDrillTitles = true;
-      try { hideDrillTitles = localStorage.getItem(HIDE_TITLES_KEY) !== '0'; } catch (_) {}
+      const REVEALED_TOPICS_KEY = 'hcmut_mm_revealed_title_topics_v1';
+      let globalTitlesHidden = true;
+      let revealedTopics = new Set();
+      try { globalTitlesHidden = localStorage.getItem(HIDE_TITLES_KEY) !== '0'; } catch (_) {}
+      try {
+        const arr = JSON.parse(localStorage.getItem(REVEALED_TOPICS_KEY) || '[]');
+        revealedTopics = new Set(Array.isArray(arr) ? arr.filter(x => typeof x === 'string') : []);
+      } catch (_) {}
+      const hideDrillTitles = globalTitlesHidden && !revealedTopics.has(lesson.id);
 
       const isNumericDrill = d.kind === 'number' || d.kind === 'pair';
       const aiRes = drillAiResults[d.id] || null;
@@ -1085,7 +1092,7 @@
           <span class="badge badge-emerald">🧮 Thực hành Tính nhanh · Bài ${curDrillIdx + 1}/${drills.length}</span>
           <span class="badge badge-violet">${esc(d.difficulty)}</span>
           ${isSolved ? '<span class="badge badge-emerald">✓ ĐÃ ĐẠT</span>' : ''}
-          <button type="button" class="btn btn-sm ${hideDrillTitles ? '' : 'btn-amber'}" id="lt-drill-title-toggle" style="margin-left:auto" title="${hideDrillTitles ? 'Hiện tên bài tập' : 'Che tên bài tập để tránh lộ định hướng giải'}">${hideDrillTitles ? '👁 Hiện tên bài' : '🙈 Ẩn tên bài'}</button>
+          <button type="button" class="btn btn-sm ${hideDrillTitles ? '' : 'btn-amber'}" id="lt-drill-title-toggle" style="margin-left:auto" title="${hideDrillTitles ? 'Mở tên cho toàn bộ bài tập cùng chủ đề này' : 'Ẩn tên bài tập của chủ đề này để tránh lộ định hướng giải'}">${hideDrillTitles ? '👁 Mở tên cả chủ đề' : '🙈 Ẩn tên chủ đề'}</button>
         </div>
         <h2 class="lt-beat-title">${hideDrillTitles ? `Bài ${curDrillIdx + 1}` : GT.formatInlineMarkdown(d.title)}</h2>
         <div class="lt-narrative-content">${GT.formatMarkdown(d.prompt)}</div>
@@ -1179,7 +1186,22 @@
         });
       });
       $('lt-drill-title-toggle')?.addEventListener('click', () => {
-        try { localStorage.setItem(HIDE_TITLES_KEY, hideDrillTitles ? '0' : '1'); } catch (_) {}
+        try {
+          if (!globalTitlesHidden) {
+            const allTopicIds = new Set([
+              ...lessons.map(l => l.id),
+              ...((EB && Array.isArray(EB.QUESTIONS)) ? EB.QUESTIONS.map(q => q.topic) : [])
+            ].filter(id => id && id !== lesson.id));
+            localStorage.setItem(HIDE_TITLES_KEY, '1');
+            localStorage.setItem(REVEALED_TOPICS_KEY, JSON.stringify([...allTopicIds]));
+          } else if (revealedTopics.has(lesson.id)) {
+            revealedTopics.delete(lesson.id);
+            localStorage.setItem(REVEALED_TOPICS_KEY, JSON.stringify([...revealedTopics]));
+          } else {
+            revealedTopics.add(lesson.id);
+            localStorage.setItem(REVEALED_TOPICS_KEY, JSON.stringify([...revealedTopics]));
+          }
+        } catch (_) {}
         renderDrillsMode(lesson);
       });
       $('lt-drill-prev-btn')?.addEventListener('click', () => {
