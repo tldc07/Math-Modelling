@@ -31,6 +31,30 @@
   function escAttr(s) { return esc(s).replace(/"/g, '&quot;'); }
 
   const EXAM_ANS_STORAGE_KEY = 'hcmut_mm_exam_answers_v1';
+  const PAGE_ID_KEY = (() => {
+    try {
+      const f = (window.location.pathname || '').split('/').pop() || 'index.html';
+      return f.toLowerCase().replace(/[^a-z0-9._-]/g, '_') || 'index.html';
+    } catch (_) { return 'index.html'; }
+  })();
+  const UI_STATE_STORAGE_KEY = PAGE_ID_KEY === 'index.html'
+    ? 'hcmut_mm_ui_state_v1'
+    : `hcmut_mm_ui_state_v1__${PAGE_ID_KEY}`;
+  function loadUiState() {
+    try {
+      const o = JSON.parse(localStorage.getItem(UI_STATE_STORAGE_KEY) || '{}');
+      return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+    } catch (_) { return {}; }
+  }
+  function saveUiState(patch) {
+    try {
+      const cur = loadUiState();
+      const next = { ...cur, ...patch };
+      localStorage.setItem(UI_STATE_STORAGE_KEY, JSON.stringify(next));
+      return next;
+    } catch (_) { return {}; }
+  }
+  let uiBootDone = false;
   function loadSavedExamAnswers() {
     try {
       const o = JSON.parse(localStorage.getItem(EXAM_ANS_STORAGE_KEY) || '{}');
@@ -54,6 +78,8 @@
     onExamAnswersChanged: [],
     onProgressChanged: [],
     onProgressReset: [],
+    loadUiState,
+    saveUiState,
     notifyProgressChanged() {
       this.onProgressChanged.forEach(fn => { try { fn(); } catch (_) {} });
     },
@@ -1422,12 +1448,27 @@
     if (!$('exam-list') || !EB || !Array.isArray(EB.QUESTIONS)) return;
 
     const sideViz = createSideVisualizer('exam');
+    const savedExam = (loadUiState().exam && typeof loadUiState().exam === 'object') ? loadUiState().exam : {};
     const answers = appBridge.examAnswers;
     let currentSet = 'all';
     let currentTier = 'all'; // 'all' | 'basic' | 'advanced'
     let currentFilter = 'all';
     let searchQuery = '';
     let selectedId = EB.QUESTIONS[0]?.id || null;
+    function persistExamState() {
+      if (!uiBootDone) return;
+      const listEl = $('exam-list');
+      saveUiState({
+        exam: {
+          set: currentSet,
+          tier: currentTier,
+          filter: currentFilter,
+          search: searchQuery,
+          selectedId,
+          listScrollTop: listEl ? Math.round(listEl.scrollTop) : 0
+        }
+      });
+    }
     const HIDE_TITLES_KEY = 'hcmut_mm_hide_q_titles_v1';
     function isTitlesHidden() {
       try { return localStorage.getItem(HIDE_TITLES_KEY) !== '0'; } catch (_) { return true; }
@@ -1476,15 +1517,42 @@
         const cnt = s.id === 'all' ? EB.QUESTIONS.length : EB.QUESTIONS.filter(q => q.examSet === s.id).length;
         return `<option value="${s.id}">${esc(s.name)} (${cnt} câu)</option>`;
       }).join('');
+      if (savedExam.set && EB.EXAM_SETS.some(s => s.id === savedExam.set)) {
+        currentSet = savedExam.set;
+        setSel.value = currentSet;
+      }
       setSel.addEventListener('change', () => {
         currentSet = setSel.value;
         renderList(); renderQuestion();
+        persistExamState();
       });
+    }
+    if (['all', 'basic', 'advanced'].includes(savedExam.tier)) {
+      currentTier = savedExam.tier;
+      document.querySelectorAll('[data-exam-tier]').forEach(b => b.classList.toggle('btn-primary', b.dataset.examTier === currentTier));
+    }
+    if (typeof savedExam.filter === 'string') {
+      const fBtn = savedExam.filter === 'advanced-all'
+        ? document.querySelector('[data-exam-filter="advanced-all"]')
+        : document.querySelector(`[data-exam-filter="${savedExam.filter}"]`);
+      if (fBtn) {
+        currentFilter = savedExam.filter;
+        document.querySelectorAll('[data-exam-filter]').forEach(b => b.classList.toggle('active', b === fBtn));
+      }
+    }
+    if (typeof savedExam.search === 'string' && savedExam.search) {
+      searchQuery = savedExam.search;
+      const sInput = $('exam-search-input');
+      if (sInput) sInput.value = searchQuery;
+    }
+    if (savedExam.selectedId && EB.QUESTIONS.some(q => q.id === savedExam.selectedId)) {
+      selectedId = savedExam.selectedId;
     }
 
     $('exam-search-input')?.addEventListener('input', (e) => {
       searchQuery = (e.target.value || '').trim().toLowerCase();
       renderList(); renderQuestion();
+      persistExamState();
     });
 
     $('exam-reset-btn')?.addEventListener('click', () => {
@@ -1661,6 +1729,7 @@
       if (sideViz && q.vizConfig) {
         sideViz.loadConfig({ ...q.vizConfig, title: 'Mô phỏng: ' + q.source });
       }
+      persistExamState();
       appBridge.notifyContext();
     }
 
@@ -1738,6 +1807,18 @@
     };
 
     updateScore(); renderList(); renderQuestion();
+    if (Number.isFinite(savedExam.listScrollTop) && savedExam.listScrollTop > 0) {
+      requestAnimationFrame(() => {
+        const listEl = $('exam-list');
+        if (listEl) listEl.scrollTop = savedExam.listScrollTop;
+      });
+    }
+    let examListScrollTimer = null;
+    $('exam-list')?.addEventListener('scroll', () => {
+      clearTimeout(examListScrollTimer);
+      examListScrollTimer = setTimeout(persistExamState, 150);
+    }, { passive: true });
+    window.addEventListener('pagehide', persistExamState);
   }
 
   /* ========================================================================
@@ -2685,12 +2766,14 @@
      GLOBAL NAVIGATION & 4-AXIS APPEARANCE / THEME STUDIO
      ======================================================================== */
   function initNavigation() {
+    const saved = loadUiState();
     const tabBtns = document.querySelectorAll('[data-main-tab]');
     const tabPanels = document.querySelectorAll('.tab-panel');
     function switchMainTab(tabId) {
       appBridge.activeMainTab = tabId;
       tabBtns.forEach(b => b.classList.toggle('active', b.dataset.mainTab === tabId));
       tabPanels.forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabId));
+      if (uiBootDone) saveUiState({ mainTab: tabId });
       appBridge.notifyContext();
     }
     appBridge.switchMainTab = switchMainTab;
@@ -2702,6 +2785,7 @@
       appBridge.activeSubTab = subId;
       subBtns.forEach(b => b.classList.toggle('active', b.dataset.subTab === subId));
       subPanels.forEach(p => p.classList.toggle('active', p.id === 'sub-' + subId));
+      if (uiBootDone) saveUiState({ subTab: subId });
       appBridge.notifyContext();
     }
     appBridge.switchSubTab = switchSubTab;
@@ -2709,8 +2793,14 @@
 
     const defaultMain = document.body.dataset.defaultTab;
     const defaultSub = document.body.dataset.defaultSubtab;
-    if (defaultMain) switchMainTab(defaultMain);
-    if (defaultSub) switchSubTab(defaultSub);
+    const initialMain = (saved.mainTab && document.querySelector(`[data-main-tab="${saved.mainTab}"]`))
+      ? saved.mainTab
+      : defaultMain;
+    const initialSub = (saved.subTab && document.querySelector(`[data-sub-tab="${saved.subTab}"]`))
+      ? saved.subTab
+      : defaultSub;
+    if (initialMain) switchMainTab(initialMain);
+    if (initialSub) switchSubTab(initialSub);
   }
 
   function initThemeStudio() {
@@ -2880,6 +2970,26 @@
     initRefSheetDrawer();
     initFloatingDrawer();
     if (window.LectureModeUI) window.LectureModeUI.init();
+    uiBootDone = true;
+    const savedUi = loadUiState();
+    saveUiState({ mainTab: appBridge.activeMainTab, subTab: appBridge.activeSubTab });
+    if (Number.isFinite(savedUi.scrollY) && savedUi.scrollY > 0 && !(appBridge.isLectureOpen && appBridge.isLectureOpen())) {
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        window.scrollTo(0, savedUi.scrollY);
+      }));
+    }
+    let scrollSaveTimer = null;
+    const saveWindowScroll = () => {
+      if (appBridge.isLectureOpen && appBridge.isLectureOpen()) return;
+      saveUiState({ scrollY: Math.round(window.scrollY || document.documentElement.scrollTop || 0) });
+    };
+    window.addEventListener('scroll', () => {
+      clearTimeout(scrollSaveTimer);
+      scrollSaveTimer = setTimeout(saveWindowScroll, 150);
+    }, { passive: true });
+    window.addEventListener('pagehide', saveWindowScroll);
+    window.addEventListener('beforeunload', saveWindowScroll);
     appBridge.notifyContext();
   });
 })();

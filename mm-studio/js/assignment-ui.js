@@ -80,8 +80,12 @@
     const QD = global.AssignmentQuizData;
     if (!root || !AD || !QD) return;
 
+    const savedAsgTab = (global.AppBridge && global.AppBridge.loadUiState)
+      ? global.AppBridge.loadUiState().assignmentSubtab
+      : null;
+    let isBootingAsg = true;
     const state = {
-      subtab: 'overview',
+      subtab: (savedAsgTab && SUBTABS.some(t => t.id === savedAsgTab)) ? savedAsgTab : 'overview',
       pipelineStage: 'data',
       // M1 state
       m1N: 15,
@@ -158,6 +162,9 @@
         renderQuizView(host);
       } else {
         renderModuleView(host, state.subtab);
+      }
+      if (!isBootingAsg && global.AppBridge && global.AppBridge.saveUiState) {
+        global.AppBridge.saveUiState({ assignmentSubtab: state.subtab });
       }
     }
 
@@ -1376,6 +1383,7 @@
 
     registerBridge();
     renderAll();
+    isBootingAsg = false;
 
     global.AssignmentUI = {
       openSubtab(subId) {

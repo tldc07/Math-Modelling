@@ -171,9 +171,9 @@
       id: 'hk241-d3', examSet: 'hk241-dyn', topic: 'discrete-1d', source: 'Đề Cuối kỳ HK241 (Mã 4111) — Câu 3',
       title: 'So sánh lãi kép hàng quý + gửi thêm vs lãi kép hàng tháng (An & Chí)',
       question: 'An và Chí đều gửi ban đầu $\\$1000$ với lãi suất danh nghĩa 55%/năm. Tài khoản An cộng gộp **hàng quý** và gửi thêm $\\$80$ cuối mỗi năm; tài khoản Chí cộng gộp **hàng tháng** (không gửi thêm). Ở cuối năm thứ mấy thì tổng tiền lãi của Chí vượt tổng tiền lãi của An lần đầu tiên?',
-      options: ['Năm thứ 2', 'Năm thứ 3', 'Năm thứ 4', 'Đáp án khác (Năm thứ 5 trở lên)'],
+      options: ['Năm thứ 2', 'Năm thứ 3', 'Năm thứ 4', 'Đáp án khác'],
       answer: 3,
-      explanation: 'Tính hệ số nhân mỗi năm:\n- An (hàng quý): $r_A = (1 + 0.55/4)^4 \\approx 1.67428$; $A_{n+1} = r_A A_n + 80$, vốn gốc đã nạp sau $n$ năm là $1000 + 80n$.\n- Chí (hàng tháng): $r_C = (1 + 0.55/12)^{12} \\approx 1.71225$; $C_n = 1000 \\cdot r_C^n$, vốn gốc $1000$.\nKiểm tra từng năm (Tổng lãi = Số dư − Tổng vốn gốc):\n- $n=2$: Lãi An $= 1937$, Lãi Chí $= 1932$ (An > Chí)\n- $n=3$: Lãi An $= 3864$, Lãi Chí $= 4020$? Khoan: kiểm tra lại đề gốc đáp án Mã 4111 là **D (đáp án khác)** vì tổng số dư hay lãi ở năm 3/4/5: $A_1 = 1754.28$ (lãi $674.28$), $C_1 = 1712.25$ (lãi $712.25$ — ngay **năm thứ 1** lãi Chí đã vượt lãi An!). Vì đáp án không có 1 nên chọn **D (đáp án khác)**!',
+      explanation: 'Tính hệ số nhân mỗi năm:\n- **An** (55%/năm, ghép hàng quý, gửi thêm $\\$80$ cuối mỗi năm): $r_A = (1 + 0.55/4)^4 \\approx 1.674193$, $A_{n+1} = r_A A_n + 80$, tổng vốn gốc sau $n$ năm là $1000 + 80n$.\n- **Chí** (55%/năm, ghép hàng tháng, không gửi thêm): $r_C = (1 + 0.55/12)^{12} \\approx 1.712181$, $C_n = 1000 \\cdot r_C^n$, tổng vốn gốc luôn là $1000$.\n\nSo sánh từng năm (**Tổng lãi = Số dư − Tổng vốn gốc**):\n| Năm $n$ | Số dư An $A_n$ | **Lãi An** | Số dư Chí $C_n$ | **Lãi Chí** |\n|---|---|---|---|---|\n| $1$ | $\\$1754.19$ | $\\$674.19$ | $\\$1712.18$ | **$\\$712.18$** |\n| $2$ | $\\$3016.86$ | $\\$1856.86$ | $\\$2931.56$ | **$\\$1931.56$** |\n| $3$ | $\\$5130.81$ | $\\$3890.81$ | $\\$5019.37$ | **$\\$4019.37$** |\n| $4$ | $\\$8669.96$ | $\\$7349.96$ | $\\$8594.07$ | **$\\$7594.07$** |\n| $5$ | $\\$14595.19$ | $\\$13195.19$ | **$\\$14714.61$** | **$\\$13714.61$** |\n\n- **Về tổng tiền lãi:** Ngay **cuối năm thứ 1**, lãi của Chí ($\\$712.18$) đã vượt lãi của An ($\\$674.19$) vì khoản $\\$80$ gửi thêm vào *cuối* năm 1 chưa kịp sinh lãi. Vì không có đáp án "Năm thứ 1", chọn **D (Đáp án khác)** (khớp `Solution 4111: D`).\n- *Phân biệt tránh nhầm:* Nếu đề hỏi **tổng số dư** (gồm cả vốn gốc đã nạp), thì đến cuối **năm thứ 5** Chí ($\\$14714.61$) mới vượt An ($\\$14595.19$).',
       vizConfig: { mode: 'discrete-1d', subMode: 'linear', r: 1.6743, b: 80, a0: 1000, steps: 6 }
     },
     {
@@ -578,6 +578,302 @@
       answer: 0,
       explanation: '**Nguyên lý Volterra (1926)** giải thích câu đố D\'Ancona thời Thế chiến I: khi đánh bắt $\\varepsilon$ tăng, con mồi $x^* = (c+\\varepsilon)/d$ **tăng** còn thú săn mồi $y^* = (a-\\varepsilon)/b$ **giảm**. Ngược lại, trong chiến tranh khi ngừng đánh bắt ($\\varepsilon \\downarrow$), tỉ lệ cá ăn thịt (cá mập) tăng vọt!',
       vizConfig: { mode: 'ode-2d', fExpr: 'x*(0.8 - 0.5*y)', gExpr: 'y*(-0.95 + 0.25*x)', xMin: 0, xMax: 8, yMin: 0, yMax: 5, seeds: [[5, 2], [3.5, 1]] }
+    },
+
+    /* ======================================================================
+       SET 14: BỔ SUNG TỪ ĐỀ GIỮA KÌ & ĐỀ CHÉO CÁC NĂM (PHẠM VI CK HK261)
+       Nguồn: HK1911 (GK), HK1728/1722 (CK/GK), Final 213 (2681),
+              Final 231 DT (3132), Final 233 (2331), Final 1913, Sample HK171
+       ====================================================================== */
+    /* --- Automata từ Final 1913 (Old exam paper) --- */
+    {
+      id: 'mc-1913-23', examSet: 'midterm-cross', topic: 'regex-lang', source: 'Đề HK191 (Mã 1913 — Old exam paper) — Câu 23',
+      title: 'So sánh bao hàm giữa $E_1 = ((c+b)^*(a+c))^*$ và $E_2 = (ba+bc+ca+c)^*$',
+      question: 'Xét hai biểu thức chính quy trên $\\Sigma = \\{a, b, c\\}$: $E_1 = ((c + b)^*(a + c))^*$ và $E_2 = (ba + bc + ca + c)^*$. Mối quan hệ chính xác giữa $L(E_1)$ và $L(E_2)$ là gì?',
+      options: [
+        '$L(E_1) = L(E_2)$ (tương đương hoàn toàn)',
+        'Không có quan hệ bao hàm nào',
+        '$L(E_2) \\subseteq L(E_1)$ (bao hàm chặt, vì `a` $\\in L(E_1) \\setminus L(E_2)$)',
+        '$L(E_1) \\subseteq L(E_2)$ (bao hàm chặt)'
+      ],
+      answer: 2,
+      explanation: 'Xét từng hạng tử trong $E_2 = (ba + bc + ca + c)^*$ so với lõi $(c + b)^*(a + c)$ của $E_1$:\n- $ba = b \\cdot a \\in (c+b)^*(a+c)$\n- $bc = b \\cdot c \\in (c+b)^*(a+c)$\n- $ca = c \\cdot a \\in (c+b)^*(a+c)$\n- $c = \\varepsilon \\cdot c \\in (c+b)^*(a+c)$\nDo đó mọi từ của $E_2$ đều ghép được trong $E_1 \\implies \\mathbf{L(E_2) \\subseteq L(E_1)}$.\nNgược lại, chuỗi `a` $\\in L(E_1)$ (chọn $\\varepsilon \\cdot a$), nhưng `a` $\\notin L(E_2)$ vì mọi hạng tử chứa `a` trong $E_2$ đều có độ dài $2$ $\\implies L(E_2) \\subsetneq L(E_1)$!'
+    },
+    {
+      id: 'mc-1913-24', examSet: 'midterm-cross', topic: 'regex-lang', source: 'Đề HK191 (Mã 1913 — Old exam paper) — Câu 24',
+      title: 'Tìm chuỗi KHÔNG thuộc lũy thừa $L^5$ với $L = \\{a, ab, bc, ba\\}$',
+      question: 'Xét $\\Sigma = \\{a, b, c\\}$ và $L = \\{a, ab, bc, ba\\}$. Chuỗi nào dưới đây **KHÔNG** thuộc vào $L^5$?',
+      options: [
+        '`aabcabba`',
+        '`bcbaaaa`',
+        '`aaaaa`',
+        '`abaababca`'
+      ],
+      answer: 3,
+      explanation: 'Kiểm tra cách tách thành **đúng $5$ từ** thuộc $L = \\{a, ab, bc, ba\\}$:\n- `aabcabba` = `a` + `ab` + `ca`? Không, tách đúng là `a` + `a` + `bc` + `ab` + `ba` $\\in L^5$ ✅\n- `bcbaaaa` = `bc` + `ba` + `a` + `a` + `a` $\\in L^5$ ✅\n- `aaaaa` = `a` + `a` + `a` + `a` + `a` $\\in L^5$ ✅\n- `abaababca`: mọi ký tự `c` trong $L$ chỉ xuất hiện ở cuối từ `bc`, nên cụm `...bc...` bắt buộc phải lấy `bc`, phần trước `abaaba` ($6$ ký tự) chỉ ghép được từ $\\{a, ab, ba\\}$ tối thiểu $3$ từ (VD `ab + a + ab + a` = $4$ từ, hoặc `a + ba + ab + a` = $4$ từ, hoặc `ab + a + a + ba` = $4$ từ), cộng `bc` và `a` thành **ít nhất $6$ từ** ($\\notin L^5$)! ❌'
+    },
+
+    /* --- Hệ Động lực Rời rạc 1D & Tài chính (HK1911, HK1728, HK231 DT, HK233) --- */
+    {
+      id: 'mc-191-6', examSet: 'midterm-cross', topic: 'discrete-1d', source: 'Đề Giữa kỳ HK191 (Mã 1911) — Câu 6 (Bẫy câu chữ!)',
+      title: 'Bẫy đọc đề lãi kép: "6% mỗi nửa năm" vs "6%/năm ghép nửa năm"',
+      question: 'Ông Minh đầu tư $\\$5000$ với lãi suất kép **6%/năm, ghép lãi mỗi nửa năm** (lưu ý: bản gốc đề HK1911 ghi tắt *"lãi suất (kép) 6% mỗi nửa năm"* nhưng đáp án gốc là phương án A!). Khoản đầu tư của ông Minh sẽ tăng gấp đôi sau xấp xỉ bao nhiêu năm?',
+      options: [
+        '$11.7$ năm',
+        '$3.6$ năm',
+        '$1.4$ năm',
+        '$6.99$ năm'
+      ],
+      answer: 0,
+      explanation: 'Với lãi danh nghĩa $6\\%/$năm **ghép nửa năm** ($2$ kỳ/năm), lãi mỗi kỳ là $i = 6\\% / 2 = 3\\%$. Sau $t$ năm có $2t$ kỳ:\n$$5000(1.03)^{2t} = 10000 \\iff 2t\\ln(1.03) = \\ln 2 \\iff t = \\frac{\\ln 2}{2\\ln(1.03)} \\approx \\mathbf{11.72\\text{ năm}}.$$\n> **Cảnh báo bẫy câu chữ HK1911:** Nếu hiểu nguyên văn $6\\%$ cho *từng* nửa năm (tức $12\\%/$năm ghép nửa năm), kết quả sẽ là $t = \\frac{\\ln 2}{2\\ln(1.06)} \\approx 5.95$ năm — không hề có trong 4 đáp án gốc! Đi thi thấy lệch gần gấp đôi thì kiểm tra ngay cách chia kỳ lãi suất.',
+      vizConfig: { mode: 'discrete-1d', subMode: 'linear', r: 1.03, b: 0, a0: 5000, steps: 26, targetVal: 10000 }
+    },
+    {
+      id: 'mc-172-30', examSet: 'midterm-cross', topic: 'discrete-1d', source: 'Đề HK172 (Mã 1728 / Mẫu GK 1722) — Câu 30 (NPV)',
+      title: 'Hiện giá dòng tiền (PV) và Giá trị hiện tại ròng (NPV)',
+      question: 'Một công ty đề nghị bạn góp vốn $\\$3500$ vào đầu năm và sẽ trả lại bạn $\\$750$ vào cuối mỗi năm, liên tục trong $7$ năm. Biết lãi suất ngân hàng cố định là $9\\%/$năm trong suốt $7$ năm. Giá trị hiện tại ròng ($\\text{NPV}$) của dự án và kết luận đầu tư là:',
+      options: [
+        '$\\text{NPV} = 112.32 > 0$, nên đầu tư',
+        '$\\text{NPV} = 274.71 > 0$, nên đầu tư',
+        '$\\text{NPV} = -74.14 < 0$, không nên đầu tư',
+        '$\\text{NPV} \\approx 0$, không nên đầu tư'
+      ],
+      answer: 1,
+      explanation: 'Quy đổi toàn bộ $7$ khoản thu $C = 750$ ở cuối các năm $k = 1, \\dots, 7$ về thời điểm gốc $t = 0$ theo lãi suất chiết khấu $i = 0.09$:\n$$PV = \\sum_{k=1}^{7} \\frac{750}{(1.09)^k} = 750 \\cdot \\frac{1 - (1.09)^{-7}}{0.09} \\approx 750 \\times 5.032953 \\approx 3774.715\\text{ USD}.$$\nTrừ vốn đầu tư ban đầu $I_0 = 3500$:\n$$\\text{NPV} = PV - I_0 = 3774.715 - 3500 \\approx \\mathbf{+274.715 > 0}.$$\nVì $\\text{NPV} > 0$ (lợi hơn gửi ngân hàng 9%/năm), **có thể đầu tư** dự án này! (Đáp án gốc mã 1728 ghi $274.714$ do làm tròn trung gian.)',
+      vizConfig: { mode: 'discrete-1d', subMode: 'linear', r: 1.09, b: -750, a0: 3500, steps: 7, targetVal: 0 }
+    },
+    {
+      id: 'mc-231dt-14', examSet: 'midterm-cross', topic: 'discrete-1d', source: 'Đề Cuối kỳ HK231 DT (Mã 3132) — Câu 14',
+      title: 'Lợi nhuận ròng tăng trưởng ghép nhiều thành phần (Xe điện 2020–2025)',
+      question: 'Một công ty xe điện có doanh thu $400$M và chi phí sản xuất $500$M trong năm $2020$. Trong $500$M chi phí đó, $40\\%$ là nhiên liệu đầu vào ($200$M) và $60\\%$ là lương nhân viên ($300$M). Biết mỗi năm giá bán xe tăng $30\\%$ (sản lượng không đổi), chi phí nhiên liệu tăng $20\\%$, lương tăng $10\\%$. Lợi nhuận ròng khi kết thúc năm $2025$ là:',
+      options: [
+        '$288.49$M',
+        '$801.745$M',
+        '$504.355$M',
+        '$1485.17$M'
+      ],
+      answer: 2,
+      explanation: 'Từ năm $2020$ đến hết năm $2025$ có $n = 2025 - 2020 = 5$ chu kỳ tăng trưởng:\n- Doanh thu: $R_5 = 400(1.3)^5 = 400 \\times 3.71293 = 1485.172$M.\n- Chi phí nhiên liệu: $F_5 = 200(1.2)^5 = 200 \\times 2.48832 = 497.664$M.\n- Chi phí lương: $S_5 = 300(1.1)^5 = 300 \\times 1.61051 = 483.153$M.\nLợi nhuận ròng năm $2025$:\n$$\\Pi_5 = R_5 - F_5 - S_5 = 1485.172 - 497.664 - 483.153 = \\mathbf{504.355\\text{M}}.$$'
+    },
+    {
+      id: 'mc-233-7', examSet: 'midterm-cross', topic: 'discrete-1d', source: 'Đề Cuối kỳ HK233 (Mã 2331) — Câu 7',
+      title: 'Tài khoản nghỉ hưu: Tìm số vốn gốc $a_0$ để rút đều 20 năm về 0',
+      question: 'Một người lập tài khoản nghỉ hưu với lãi suất cố định $1\\%/$tháng, mỗi tháng rút $\\$1000$: $a_{n+1} = 1.01 a_n - 1000$. Hỏi số tiền ban đầu $a_0$ cần có để sau đúng $20$ năm ($n = 240$ tháng) tài khoản vừa cạn ($a_{240} = 0$) xấp xỉ là:',
+      options: [
+        '$\\$86372$',
+        '$\\$123036$',
+        '$\\$90819$',
+        '$\\$104327$'
+      ],
+      answer: 2,
+      explanation: 'Điểm cân bằng: $a^* = \\frac{-1000}{1 - 1.01} = 100000$.\nCông thức nghiệm đóng: $a_n = 100000 + (a_0 - 100000)(1.01)^n$.\nĐặt $a_{240} = 0$:\n$$a_0 = 100000\\left(1 - 1.01^{-240}\\right) = 1000 \\cdot \\frac{1 - 1.01^{-240}}{0.01} \\approx \\mathbf{90819.42\\text{ USD}}.$$\n*(Mẹo: $a_0$ chính là Hiện giá $PV$ của dòng tiền rút đều $\\$1000$/tháng trong $240$ tháng ở lãi $1\\%$!)*',
+      vizConfig: { mode: 'discrete-1d', subMode: 'linear', r: 1.01, b: -1000, a0: 90819, steps: 240, targetVal: 0 }
+    },
+    {
+      id: 'mc-233-25', examSet: 'midterm-cross', topic: 'discrete-1d', source: 'Đề Cuối kỳ HK233 (Mã 2331) — Câu 25 (Hệ sai phân theo bậc)',
+      title: 'Tài khoản tiết kiệm nâng bậc lãi suất (6% / 7% / 8%) trong 25 năm',
+      question: 'Ngân hàng áp dụng 3 mức lãi gộp hàng năm theo số dư: $< \\$5000$ hưởng $6\\%$; từ $\\$5000$ trở lên hưởng $7\\%$; từ $\\$20000$ trở lên hưởng $8\\%$. Một người gửi $\\$4000$ vào **đầu mỗi năm** trong $25$ năm (tài khoản tự nâng hạng ngay khi đủ điều kiện). Tổng số tiền cuối năm thứ $25$ xấp xỉ là:',
+      options: [
+        '$\\$513374$',
+        '$\\$218326$',
+        '$\\$313238$',
+        '$\\$335654$'
+      ],
+      answer: 2,
+      explanation: 'Mỗi năm: cộng thêm $\\$4000$ ở đầu năm, xác định bậc lãi suất, rồi nhân $(1 + i)$ ở cuối năm:\n- Năm 1: $4000 \\times 1.06 = 4240.00$ ($< 5000$).\n- Năm 2: $(4240 + 4000) \\times 1.07 = 8816.80$ (nâng lên $7\\%$).\n- Năm 3: $(8816.80 + 4000) \\times 1.07 = 13713.98$.\n- Năm 4: $(13713.98 + 4000) \\times 1.07 = 18953.95$.\n- Năm 5: $(18953.95 + 4000) \\times 1.08 = 24790.27$ (nâng lên $8\\%$).\nTừ năm $6$ đến năm $25$ ($20$ năm nữa ở bậc $8\\%$ cố định, gửi đầu mỗi năm):\n$$a_{25} = 24790.27(1.08)^{20} + 4000(1.08)\\frac{1.08^{20} - 1}{0.08} \\approx 115546.39 + 197691.69 \\approx \\mathbf{313238.07\\text{ USD}}.$$'
+    },
+
+    /* --- Hệ Động lực Rời rạc 2D (HK231 DT) --- */
+    {
+      id: 'mc-231dt-11', examSet: 'midterm-cross', topic: 'discrete-2d', source: 'Đề Cuối kỳ HK231 DT (Mã 3132) — Câu 11',
+      title: 'Lập hệ sai phân SIR rời rạc từ thời gian nhiễm bệnh trung bình `mtf`',
+      question: 'Trong mô hình dịch bệnh SIR rời rạc theo tuần với số ca nhiễm mới $K_a(n) = a S(n) I(n)$, giả sử thời gian mang bệnh trung bình là $\\text{mtf} = 5/2$ tuần và tỉ lệ hồi phục/loại bỏ mỗi tuần được định nghĩa bởi $r = \\frac{1}{\\text{mtf}}$. Hệ phương trình sai phân đúng là:',
+      options: [
+        '$R(n+1) = R(n) - 0.4 I(n),\\; I(n+1) = I(n) - 0.4 I(n) + K_a(n),\\; S(n+1) = S(n) - K_a(n)$',
+        '$R(n+1) = R(n) + 0.4 I(n),\\; I(n+1) = I(n) - 0.4 I(n) + K_a(n),\\; S(n+1) = S(n) - K_a(n)$',
+        '$R(n+1) = R(n) + 0.4 I(n),\\; I(n+1) = I(n) + 0.4 I(n) + K_a(n),\\; S(n+1) = S(n) - K_a(n)$',
+        '$R(n+1) = R(n) + 0.6 I(n),\\; I(n+1) = I(n) + 0.6 I(n) + K_a(n),\\; S(n+1) = S(n) + K_a(n)$'
+      ],
+      answer: 1,
+      explanation: 'Tỉ lệ loại bỏ (khỏi bệnh/miễn dịch) mỗi tuần là $r = \\frac{1}{5/2} = \\frac{2}{5} = \\mathbf{0.4}$.\nMỗi tuần có luồng $K_a(n)$ rời nhóm $S$ sang $I$, và luồng $0.4 I(n)$ rời nhóm $I$ sang $R$:\n- $S(n+1) = S(n) - K_a(n)$\n- $I(n+1) = I(n) + K_a(n) - 0.4 I(n)$\n- $R(n+1) = R(n) + 0.4 I(n)$\nKiểm tra bảo toàn tổng dân số: $S(n+1)+I(n+1)+R(n+1) = S(n)+I(n)+R(n)$ ✅.',
+      vizConfig: { mode: 'discrete-2d', subMode: 'sir', S0: 490, I0: 10, R0: 0, a: 0.002, r: 0.4, steps: 20 }
+    },
+
+    /* --- ODE 1D: HK1911, HK1728 (Torricelli, Logistic 2 điểm, Cobb-Douglas), HK231 DT, HK233, HK171 --- */
+    {
+      id: 'mc-191-1', examSet: 'midterm-cross', topic: 'ode-1d', source: 'Đề Giữa kỳ HK191 (Mã 1911) — Câu 1 & CK HK182 — Câu 9',
+      title: 'Tìm hằng số tăng trưởng $k$ khi dân số gấp đôi mỗi 10 năm',
+      question: 'Số lượng $y(x)$ của một quần thể tăng theo $\\frac{dy}{dx} = k y(x)$ ($x$ tính bằng năm). Nếu dân số tăng gấp đôi cứ sau mỗi $10$ năm thì giá trị của $k$ xấp xỉ là:',
+      options: ['$0.235$', '$0.069$', '$0.301$', '$3.322$'],
+      answer: 1,
+      explanation: 'Nghiệm $y(x) = y_0 e^{kx}$. Với $T_2 = 10$: $e^{10k} = 2 \\implies k = \\frac{\\ln 2}{10} \\approx \\mathbf{0.0693} \\approx 0.069$.\n*(Bẫy: phương án $0.301 = \\log_{10}(2)$ do bấm nhầm $\\log$ cơ số $10$ thay vì $\\ln$!)*',
+      vizConfig: { mode: 'ode-1d', subMode: 'numerical', expr: '0.0693*x', r: 0.0693, x0: 100, tEnd: 20, h: 2, exactKind: 'exp' }
+    },
+    {
+      id: 'mc-191-3', examSet: 'midterm-cross', topic: 'ode-1d', source: 'Đề Giữa kỳ HK191 (Mã 1911) — Câu 3 & CK HK182 — Câu 10',
+      title: 'Dự đoán số ca nhiễm liên tục sau 12 ngày từ mốc 0 và 7 ngày',
+      question: 'Trong một đợt dịch bệnh tăng trưởng mũ liên tục, có $1000$ người nhiễm lúc mới phát hiện ($t = 0$) và $1200$ người nhiễm sau $7$ ngày ($t = 7$). Hỏi có khoảng bao nhiêu người nhiễm sau $12$ ngày?',
+      options: ['$1343$ người', '$1367$ người', '$1400$ người', '$2057$ người'],
+      answer: 1,
+      explanation: 'Ta có $I(t) = 1000 e^{rt}$. Từ $I(7) = 1200$: $e^{7r} = 1.2 \\implies e^r = (1.2)^{1/7}$.\nSuy ra tại $t = 12$:\n$$I(12) = 1000 (1.2)^{12/7} \\approx 1000 \\times 1.36691 \\approx \\mathbf{1367\\text{ người}}.$$',
+      vizConfig: { mode: 'ode-1d', subMode: 'numerical', expr: '0.026046*x', r: 0.026046, x0: 1000, tEnd: 12, h: 2, exactKind: 'exp' }
+    },
+    {
+      id: 'mc-191-18', examSet: 'midterm-cross', topic: 'ode-1d', source: 'Đề Giữa kỳ HK191 (Mã 1911) — Câu 18',
+      title: 'Thời gian tăng từ \\$9000 lên \\$45000 với lãi gộp liên tục 8%/năm',
+      question: 'Phải mất bao lâu để khoản tiết kiệm $\\$9000$ tăng lên $\\$45000$ với lãi suất gộp liên tục $8\\%/$năm?',
+      options: ['$20.7$ năm', '$20.1$ năm', '$12.6$ năm', '$20.3$ năm'],
+      answer: 1,
+      explanation: 'Giải phương trình lãi gộp liên tục $9000 e^{0.08 t} = 45000 \\iff e^{0.08 t} = 5$:\n$$t = \\frac{\\ln 5}{0.08} \\approx \\frac{1.60944}{0.08} \\approx \\mathbf{20.12\\text{ năm}}.$$',
+      vizConfig: { mode: 'ode-1d', subMode: 'numerical', expr: '0.08*x', r: 0.08, x0: 9000, tEnd: 22, h: 2, exactKind: 'exp' }
+    },
+    {
+      id: 'mc-191-19', examSet: 'midterm-cross', topic: 'ode-1d', source: 'Đề Giữa kỳ HK191 (Mã 1911) — Câu 19 & CK HK182 — Câu 21',
+      title: 'Truy ngược số lượng vi khuẩn ban đầu $P_0$ từ hai mốc cách đều',
+      question: 'Một đàn vi khuẩn tăng trưởng theo hàm mũ: sau $2$ giờ có $4800$ con, sau $4$ giờ có $19200$ con. Hỏi ban đầu ($t = 0$) có bao nhiêu vi khuẩn?',
+      options: ['$2000$', '$1200$', '$1000$', '$2500$'],
+      answer: 1,
+      explanation: 'Vì hai khoảng thời gian $0 \\to 2$ và $2 \\to 4$ bằng nhau ($\\Delta t = 2$ giờ), tỉ số tăng trưởng không đổi:\n$$\\frac{P(4)}{P(2)} = \\frac{19200}{4800} = 4 \\implies P_0 = \\frac{P(2)}{4} = \\frac{4800}{4} = \\mathbf{1200}.$$'
+    },
+    {
+      id: 'mc-191-20', examSet: 'midterm-cross', topic: 'ode-1d', source: 'Đề Giữa kỳ HK191 (Mã 1911) — Câu 20 & CK HK182 — Câu 24',
+      title: 'Phân rã phóng xạ $y = y_0 e^{-0.044t}$ còn lại 65% khối lượng gốc',
+      question: 'Một chất phóng xạ phân rã theo $y(t) = y_0 e^{-0.044 t}$ ($t$ tính bằng ngày). Mất khoảng bao lâu để lượng chất chỉ còn $65\\%$ khối lượng gốc?',
+      options: ['$9.8$ ngày', '$52.8$ ngày', '$94.9$ ngày', '$4.3$ ngày'],
+      answer: 0,
+      explanation: 'Giải $e^{-0.044 t} = 0.65$:\n$$t = -\\frac{\\ln(0.65)}{0.044} \\approx \\frac{0.43078}{0.044} \\approx \\mathbf{9.79\\text{ ngày}}.$$',
+      vizConfig: { mode: 'ode-1d', subMode: 'numerical', expr: '-0.044*x', r: -0.044, x0: 100, tEnd: 12, h: 2, exactKind: 'exp' }
+    },
+    {
+      id: 'mc-172-10', examSet: 'midterm-cross', topic: 'ode-1d', source: 'Đề HK172 (Mã 1728 / Mẫu GK 1722) — Câu 10 (Torricelli)',
+      title: 'Thời gian tháo cạn bể nước hình trụ theo định luật Torricelli',
+      question: 'Một bể nước hình trụ có bán kính đáy $r = 5\\text{ m}$ và chiều cao ban đầu $h_0 = 20\\text{ m}$ đang được tháo nước ở đáy. Tốc độ thoát nước là $\\frac{dV}{dt} = -0.5\\sqrt{h}\\; (\\text{m}^3/\\text{phút})$ với $h(t)$ là mực nước. Sau bao lâu bể nước cạn hoàn toàn?',
+      options: [
+        '$\\approx 400.862$ phút',
+        '$\\approx 620$ phút',
+        '$\\approx 1404.962$ phút',
+        '$\\approx 20$ giờ'
+      ],
+      answer: 2,
+      explanation: 'Thể tích bể trụ là $V(t) = A h(t) = \\pi r^2 h(t) = 25\\pi h(t)$, suy ra $\\frac{dV}{dt} = 25\\pi \\frac{dh}{dt}$.\nCân bằng tốc độ thoát nước:\n$$25\\pi \\frac{dh}{dt} = -0.5\\sqrt{h} \\implies \\frac{dh}{\\sqrt{h}} = -\\frac{0.5}{25\\pi}\\,dt = -\\frac{1}{50\\pi}\\,dt.$$\nLấy tích phân từ $h = 20$ đến $h = 0$:\n$$\\left[2\\sqrt{h}\\right]_{20}^{0} = -\\frac{t}{50\\pi} \\implies t = 100\\pi\\sqrt{20} \\approx \\mathbf{1404.963\\text{ phút}}.$$\n*(Công thức nhanh bể trụ: $t_{\\text{cạn}} = \\frac{2 A \\sqrt{h_0}}{k}$.)*'
+    },
+    {
+      id: 'mc-172-13', examSet: 'midterm-cross', topic: 'ode-1d', source: 'Đề HK172 (Mã 1728 / Mẫu GK 1722) — Câu 13 (Logistic 2 điểm)',
+      title: 'Khớp mô hình Logistic từ 2 mốc dữ liệu ($K=1000, P(0)=100, P(2)=300$)',
+      question: 'Một ao cá có sức chứa tối đa $K = 1000$ con. Ban đầu thả $P(0) = 100$ con, sau $2$ năm có $P(2) = 300$ con. Theo mô hình tăng trưởng Logistic liên tục, số cá sau $5$ năm ($P(5)$) xấp xỉ là:',
+      options: ['$\\approx 755$', '$\\approx 665$', '$\\approx 645$', '$\\approx 765$'],
+      answer: 3,
+      explanation: 'Dùng dạng tỉ số của nghiệm Logistic: $\\frac{P(t)}{K - P(t)} = \\frac{P_0}{K - P_0} e^{rt}$.\n- Tại $t = 0$: $\\frac{P_0}{K - P_0} = \\frac{100}{900} = \\frac{1}{9}$.\n- Tại $t = 2$: $\\frac{300}{700} = \\frac{3}{7} = \\frac{1}{9} e^{2r} \\implies e^{2r} = \\frac{27}{7} \\implies r = \\frac{1}{2}\\ln\\frac{27}{7} \\approx 0.6750$.\n- Tại $t = 5$: $\\frac{P(5)}{1000 - P(5)} = \\frac{1}{9}\\left(\\frac{27}{7}\\right)^{5/2} \\approx 3.2465 \\implies P(5) = \\frac{1000 \\times 3.2465}{4.2465} \\approx \\mathbf{764.51 \\approx 765}$ con!',
+      vizConfig: { mode: 'ode-1d', subMode: 'numerical', expr: '0.67496*x*(1 - x/1000)', r: 0.67496, K: 1000, x0: 100, tEnd: 6, h: 0.5, exactKind: 'logistic' }
+    },
+    {
+      id: 'mc-172-29', examSet: 'midterm-cross', topic: 'ode-1d', source: 'Đề HK172 (Mã 1728 / Mẫu GK 1722) — Câu 29 (Cobb–Douglas)',
+      title: 'Tốc độ biến thiên hàm sản xuất Cobb–Douglas $Q = A(t) K^\\alpha L^\\beta$',
+      question: 'Cho hàm sản xuất Cobb–Douglas $Q = A(t) K^{\\alpha} L^{\\beta}$ ($0 < \\alpha, \\beta < 1$) với vốn $K(t) = K_0 + at$ ($K_0, a > 0$), lao động $L(t) = L_0 + bt$ ($L_0, b > 0$), và hàm năng suất $A(t) > 0$ **đồng biến** theo $t$ ($A\'(t) > 0$). Với mọi $t \\ge 0$, tốc độ biến thiên $\\frac{dQ}{dt}$ là:',
+      options: [
+        '$\\dfrac{dQ}{dt} = \\alpha A(t) K^{\\alpha-1} L^{\\beta} a + \\beta A(t) K^{\\alpha} L^{\\beta-1} b \\ge 0$',
+        '$\\dfrac{dQ}{dt} = \\alpha A(t) K^{\\alpha-1} L^{\\beta} a + \\beta A(t) K^{\\alpha} L^{\\beta-1} b + K^{\\alpha} L^{\\beta} A\'(t)$',
+        '$\\dfrac{dQ}{dt} = \\alpha A(t) K^{\\alpha-1} L^{\\beta} a + \\beta A(t) K^{\\alpha} L^{\\beta-1} b + K^{\\alpha} L^{\\beta} A\'(t) > 0$',
+        '$\\dfrac{dQ}{dt} = \\alpha A(t) K^{\\alpha-1} L^{\\beta} a + \\beta A(t) K^{\\alpha} L^{\\beta-1} b < 0$'
+      ],
+      answer: 2,
+      explanation: 'Áp dụng quy tắc đạo hàm dây chuyền đa biến (với $\\dot{K} = a$, $\\dot{L} = b$):\n$$\\frac{dQ}{dt} = \\frac{\\partial Q}{\\partial K}\\dot{K} + \\frac{\\partial Q}{\\partial L}\\dot{L} + \\frac{\\partial Q}{\\partial A}\\dot{A} = \\alpha A(t) K^{\\alpha-1} L^{\\beta} a + \\beta A(t) K^{\\alpha} L^{\\beta-1} b + K^{\\alpha} L^{\\beta} A\'(t).$$\nVì mọi thừa số $\\alpha, \\beta, A(t), K, L, a, b$ đều dương ngặt và $A\'(t) \\ge 0$ (đồng biến), tổng **dương ngặt ($> 0$)** với mọi $t \\ge 0$! (Chọn C đầy đủ hơn B vì khẳng định thêm dấu $> 0$.)'
+    },
+    {
+      id: 'mc-231dt-7', examSet: 'midterm-cross', topic: 'ode-1d', source: 'Đề Cuối kỳ HK231 DT (Mã 3132) — Câu 7',
+      title: 'Thời gian xóa sổ dân số 10 triệu người với chu kỳ bán rã 20 phút',
+      question: 'Dân số một thành phố $10$ triệu người bị suy giảm liên tục theo hàm mũ sao cho sau $20$ phút chỉ còn một nửa. Pháp sư S là người cuối cùng còn sót lại ($P(t) = 1$). Hỏi S có khoảng bao nhiêu phút (lấy số nguyên làm tròn lên) để ngăn chặn quá trình?',
+      options: ['$496$', '$466$', '$436$', 'Đáp án khác'],
+      answer: 1,
+      explanation: 'Mô hình phân rã với chu kỳ bán rã $T_{1/2} = 20$ phút: $P(t) = 10^7 \\cdot 2^{-t/20}$.\nĐặt $P(t) = 1$:\n$$2^{t/20} = 10^7 \\iff t = 20 \\log_2(10^7) = 140 \\log_2(10) \\approx 140 \\times 3.32193 \\approx 465.07\\text{ phút} \\approx \\mathbf{466\\text{ phút}}.$$'
+    },
+    {
+      id: 'mc-231dt-10', examSet: 'midterm-cross', topic: 'ode-1d', source: 'Đề Cuối kỳ HK231 DT (Mã 3132) — Câu 10',
+      title: 'Logistic $\\dot{N} = N(1 - N/1000)$: Bao lâu vượt 800 cá thể?',
+      question: 'Quần thể $N(t)$ tăng trưởng theo $\\frac{dN}{dt} = N\\left(1 - \\frac{N}{1000}\\right)$ ($t$ tính bằng tháng) với $N(0) = 200$. Sau khoảng bao nhiêu tháng thì quần thể vượt quá $800$ cá thể?',
+      options: ['$6$', '$3$', '$4$', '$5$'],
+      answer: 1,
+      explanation: 'Với $r = 1, K = 1000, N_0 = 200$, dùng dạng tỉ số Logistic:\n$$e^{t} = \\frac{800 / (1000 - 800)}{200 / (1000 - 200)} = \\frac{4}{1/4} = 16 \\implies t = \\ln(16) \\approx 2.773\\text{ tháng}.$$\nVậy đến tháng thứ **3** quần thể đạt hơn $800$ cá thể!',
+      vizConfig: { mode: 'ode-1d', subMode: 'numerical', expr: 'x*(1 - x/1000)', r: 1, K: 1000, x0: 200, tEnd: 5, h: 0.5, exactKind: 'logistic' }
+    },
+    {
+      id: 'mc-233-24', examSet: 'midterm-cross', topic: 'ode-1d', source: 'Đề Cuối kỳ HK233 (Mã 2331) — Câu 24',
+      title: 'Ao cá tăng mũ từ 1000 lên 2500 sau 1 năm: Khi nào đạt 10000?',
+      question: 'Một cái ao ban đầu thả $1000$ con cá, tăng trưởng theo hàm mũ. Sau $1$ năm có $2500$ con. Người chủ chỉ cho phép câu cá khi đàn cá đạt $10000$ con. Khi nào bạn bè được phép câu cá?',
+      options: ['$2$ năm sau', '$29$ tháng sau', '$31$ tháng sau', 'Phương án khác'],
+      answer: 2,
+      explanation: 'Ta có $P(t) = 1000 \\cdot (2.5)^t$ ($t$ tính bằng năm). Giải $P(t) = 10000$:\n$$2.5^t = 10 \\implies t = \\frac{\\ln 10}{\\ln 2.5} \\approx 2.5129\\text{ năm} \\approx 30.16\\text{ tháng}.$$\nKiểm tra biên: sau $30$ tháng mới có $1000 \\cdot 2.5^{30/12} \\approx 9882 < 10000$ con; sang tháng thứ **31** đạt $\\approx 10666 \\ge 10000$ con $\\implies$ **31 tháng sau**!'
+    },
+    {
+      id: 'mc-171-3', examSet: 'midterm-cross', topic: 'ode-1d', source: 'Đề Mẫu HK171 (Mã 1611) — Câu 3 (Logistic dịch bệnh)',
+      title: 'Tìm hệ số $k$ của mô hình Logistic $P\' = k P(M - P)$ từ vận tốc đầu $P\'(0)$',
+      question: 'Tại $t = 0$, một nửa trong số $M = 100000$ cư dân đã nhiễm virus và số ca nhiễm đang tăng với tốc độ $P\'(0) = 1000$ người/ngày theo mô hình Logistic $P\'(t) = k P(M - P)$. Hệ số $k$ và nghiệm đúng $P(t)$ lần lượt là:',
+      options: [
+        '$k = 10^{-2}$ và $P(t) = \\dfrac{10^5 e^{t/25}}{1 + e^{t/25}}$',
+        '$k = 4 \\times 10^{-7}$ và $P(t) = \\dfrac{10^5 e^{t/25}}{1 + e^{t/25}}$',
+        '$k = 4 \\times 10^{-7}$ và $P(t) = \\dfrac{10^5 e^{-t/25}}{1 + e^{-t/25}}$',
+        '$k = 10^{-2}$ và $P(t) = \\dfrac{10^5}{1 + e^{-10^{-2} t}}$'
+      ],
+      answer: 1,
+      explanation: 'Vì $P(0) = M/2 = 50000$, thay vào $P\'(0) = k P(0)(M - P(0))$:\n$$1000 = k \\cdot 50000 \\cdot 50000 = 2.5 \\times 10^9 k \\implies k = \\mathbf{4 \\times 10^{-7}}.$$\nHệ số mũ hiệu dụng: $kM = 4 \\times 10^{-7} \\times 10^5 = 0.04 = \\frac{1}{25}$.\nNghiệm chính xác với $P(0) = \\frac{M}{2}$:\n$$P(t) = \\frac{M}{1 + e^{-kMt}} = \\frac{10^5}{1 + e^{-t/25}} = \\frac{10^5 e^{t/25}}{1 + e^{t/25}}.$$\n> *Lưu ý đề gốc HK171:* Bản in cũ có lỗi đánh máy ở tử số ($5 \\times 10^5$ thay vì $10^5$, khiến $P(0) = 250000$ vô lý!); đáp án ở đây đã sửa đúng về $10^5$ để khớp $P(0) = 50000$.'
+    },
+
+    /* --- Hệ ODE 2D: Hệ tuyến tính & Romeo–Juliet (Final 213 — 2681) --- */
+    {
+      id: 'mc-213-3', examSet: 'midterm-cross', topic: 'ode-2d', source: 'Đề Cuối kỳ HK213 (Mã 2681) — Câu 3, 13 & 16 (Romeo & Juliet)',
+      title: 'Hệ ODE 2D dao động điều hòa và hình dạng quỹ đạo pha tròn',
+      question: 'Gọi $\\begin{pmatrix}R(t) \\\\ J(t)\\end{pmatrix}$ là nghiệm của hệ $\\begin{pmatrix}R\'(t) \\\\ J\'(t)\\end{pmatrix} = \\begin{pmatrix}0 & 1 \\\\ -1 & 0\\end{pmatrix}\\begin{pmatrix}R(t) \\\\ J(t)\\end{pmatrix}$ với $(R(0), J(0)) = (R_0, J_0)$. Nghiệm và hình dạng quỹ đạo trong mặt phẳng pha $(R, J)$ là:',
+      options: [
+        '$R = R_0\\cos t - J_0\\sin t,\\; J = J_0\\cos t + R_0\\sin t$; quỹ đạo elip không tròn',
+        '$R = R_0\\cos t + J_0\\sin t,\\; J = J_0\\cos t - R_0\\sin t$; quỹ đạo **đường tròn** quanh $(0,0)$',
+        '$R = R_0\\cos t + J_0\\sin t,\\; J = J_0\\cos t + R_0\\sin t$; xoắn ốc hội tụ về $(0,0)$',
+        '$R = R_0\\cos t - J_0\\sin t,\\; J = J_0\\cos t - R_0\\sin t$; nhánh hyperbol'
+      ],
+      answer: 1,
+      explanation: 'Ta có $R\' = J$ và $J\' = -R \\implies R\'\' + R = 0$, nên $R(t) = c_1 \\cos t + c_2 \\sin t$.\nThay $t = 0$: $c_1 = R_0$ và $R\'(0) = J_0 = c_2 \\implies R(t) = R_0\\cos t + J_0\\sin t$.\nDo đó $J(t) = R\'(t) = -R_0\\sin t + J_0\\cos t$.\nNhân chéo kiểm tra bảo toàn năng lượng: $R(t)^2 + J(t)^2 = R_0^2 + J_0^2 = \\text{const}$ $\\implies$ quỹ đạo là các **đường tròn** đồng tâm (Tâm / Center vì $\\tau = 0, \\Delta = 1 > 0$)!',
+      vizConfig: { mode: 'ode-2d', fExpr: 'y', gExpr: '-x', xMin: -4, xMax: 4, yMin: -4, yMax: 4, seeds: [[1, 0], [2, 1], [3, 0]] }
+    },
+    {
+      id: 'mc-213-5', examSet: 'midterm-cross', topic: 'ode-2d', source: 'Đề Cuối kỳ HK213 (Mã 2681) — Câu 5 & 19 (Romeo & Juliet)',
+      title: 'Phân loại mô hình Romeo & Juliet: "Lặp lại cảm xúc của nhau" vs "Cấm cửa"',
+      question: 'Hệ phương trình nào dưới đây mô tả tình huống Romeo & Juliet *"lặp lại cảm xúc của nhau: khi một người yêu (ghét) người kia thì tình cảm của người kia cũng tăng (giảm) theo; nếu ban đầu cùng yêu (hoặc cùng ghét) ở góc phần tư I (hoặc III) thì cả hai cùng bùng nổ vô hạn"*?',
+      options: [
+        '$\\begin{pmatrix}R\' \\\\ J\'\\end{pmatrix} = \\begin{pmatrix}3 & 1 \\\\ 1 & 3\\end{pmatrix}\\begin{pmatrix}R \\\\ J\\end{pmatrix}$ (Nút không ổn định: $\\lambda = 2, 4$)',
+        '$\\begin{pmatrix}R\' \\\\ J\'\\end{pmatrix} = \\begin{pmatrix}0 & 1 \\\\ -1 & 0\\end{pmatrix}\\begin{pmatrix}R \\\\ J\\end{pmatrix}$ (Tâm: dao động điều hòa)',
+        '$\\begin{pmatrix}R\' \\\\ J\'\\end{pmatrix} = \\begin{pmatrix}0 & -1 \\\\ -1 & 0\\end{pmatrix}\\begin{pmatrix}R \\\\ J\\end{pmatrix}$ (Yên ngựa: $\\lambda = \\pm 1$)',
+        '$\\begin{pmatrix}R\' \\\\ J\'\\end{pmatrix} = \\begin{pmatrix}-2 & 1 \\\\ 1 & -2\\end{pmatrix}\\begin{pmatrix}R \\\\ J\\end{pmatrix}$ (Nút ổn định: $\\lambda = -1, -3$)'
+      ],
+      answer: 0,
+      explanation: 'Với ma trận $A = \\begin{pmatrix}3 & 1 \\\\ 1 & 3\\end{pmatrix}$: hai phần tử **ngoài chéo cùng dương ($+1$)** nghĩa là ai yêu/ghét sẽ kéo người kia tăng/giảm cùng chiều; hai phần tử **trên đường chéo dương ($+3$)** làm cảm xúc tự khuếch đại!\nTrị riêng: $\\tau = 6, \\Delta = 8 \\implies \\lambda_1 = 4, \\lambda_2 = 2$ (đều dương $\\implies$ **Nút không ổn định**).\n- *(Mở rộng Câu 19 đề 2681: Ma trận $\\begin{pmatrix}0 & -1 \\\\ -1 & 0\\end{pmatrix}$ có $\\Delta = -1 < 0$ là **Yên ngựa** — "một người ngày càng từ chối, người kia càng tuyệt vọng theo"!)*',
+      vizConfig: { mode: 'ode-2d', fExpr: '3*x + y', gExpr: 'x + 3*y', xMin: -4, xMax: 4, yMin: -4, yMax: 4, seeds: [[0.2, 0.2], [-0.2, -0.2], [0.5, -0.3], [-0.3, 0.5]] }
+    },
+    {
+      id: 'mc-213-9', examSet: 'midterm-cross', topic: 'ode-2d', source: 'Đề Cuối kỳ HK213 (Mã 2681) — Câu 9 (Hệ tuyến tính 2D)',
+      title: 'Giải bài toán Cauchy 2D với ma trận có 2 trị riêng thực phân biệt',
+      question: 'Nghiệm chính xác của bài toán Cauchy $\\begin{pmatrix}R\'(t) \\\\ J\'(t)\\end{pmatrix} = \\begin{pmatrix}1 & -1 \\\\ 2 & 4\\end{pmatrix}\\begin{pmatrix}R(t) \\\\ J(t)\\end{pmatrix}$ với $\\begin{pmatrix}R(0) \\\\ J(0)\\end{pmatrix} = \\begin{pmatrix}-4 \\\\ 1\\end{pmatrix}$ là:',
+      options: [
+        '$\\begin{pmatrix}7e^{2t} - 3e^{3t} \\\\ -7e^{2t} + 6e^{3t}\\end{pmatrix}$',
+        '$\\begin{pmatrix}-7e^{2t} + 3e^{3t} \\\\ 7e^{2t} - 6e^{3t}\\end{pmatrix}$',
+        '$\\begin{pmatrix}-7e^{2t} + 6e^{3t} \\\\ 7e^{2t} - e^{3t}\\end{pmatrix}$',
+        '$\\begin{pmatrix}7e^{2t} - 6e^{3t} \\\\ -7e^{2t} + 3e^{3t}\\end{pmatrix}$'
+      ],
+      answer: 1,
+      explanation: '1. Tìm trị riêng từ $\\tau = 1 + 4 = 5$, $\\Delta = 4 - (-2) = 6$: $\\lambda^2 - 5\\lambda + 6 = 0 \\implies \\lambda_1 = 2,\\; \\lambda_2 = 3$.\n2. Tìm vector riêng:\n   - $\\lambda_1 = 2$: $(A - 2I)\\mathbf{v}_1 = 0 \\implies -x - y = 0 \\implies \\mathbf{v}_1 = (1, -1)^\\top$.\n   - $\\lambda_2 = 3$: $(A - 3I)\\mathbf{v}_2 = 0 \\implies -2x - y = 0 \\implies \\mathbf{v}_2 = (1, -2)^\\top$.\n3. Giải điều kiện đầu $c_1 + c_2 = -4$ và $-c_1 - 2c_2 = 1$: cộng hai phương trình được $-c_2 = -3 \\implies c_2 = 3,\\; c_1 = -7$.\n4. Vậy $R(t) = \\mathbf{-7e^{2t} + 3e^{3t}}$, $J(t) = \\mathbf{7e^{2t} - 6e^{3t}}$. *(Lưu ý: bản in gốc mã 2681 thiếu dấu trừ trước $7e^{2t}$ ở phương án B!)*',
+      vizConfig: { mode: 'ode-2d', fExpr: 'x - y', gExpr: '2*x + 4*y', xMin: -5, xMax: 5, yMin: -5, yMax: 5, seeds: [[-0.4, 0.1], [0.2, -0.2], [0.3, 0.3], [-0.3, -0.3]] }
+    },
+    {
+      id: 'mc-213-10', examSet: 'midterm-cross', topic: 'ode-2d', source: 'Đề Cuối kỳ HK213 (Mã 2681) — Câu 10 (Romeo & Juliet)',
+      title: 'Phân loại Romeo & Juliet: "Thận trọng quá mức dẫn đến lãnh cảm"',
+      question: 'Hệ phương trình nào mô tả hai người *"quá thận trọng đến mức dù ban đầu có thích nhau thì mọi tình cảm cũng nguội dần về $(0, 0)$ (thờ ơ lẫn nhau)"*?',
+      options: [
+        '$\\begin{pmatrix}R\' \\\\ J\'\\end{pmatrix} = \\begin{pmatrix}3 & 1 \\\\ 1 & 3\\end{pmatrix}\\begin{pmatrix}R \\\\ J\\end{pmatrix}$',
+        '$\\begin{pmatrix}R\' \\\\ J\'\\end{pmatrix} = \\begin{pmatrix}0 & 1 \\\\ -1 & 0\\end{pmatrix}\\begin{pmatrix}R \\\\ J\\end{pmatrix}$',
+        '$\\begin{pmatrix}R\' \\\\ J\'\\end{pmatrix} = \\begin{pmatrix}0 & -1 \\\\ -1 & 0\\end{pmatrix}\\begin{pmatrix}R \\\\ J\\end{pmatrix}$',
+        '$\\begin{pmatrix}R\' \\\\ J\'\\end{pmatrix} = \\begin{pmatrix}-2 & 1 \\\\ 1 & -2\\end{pmatrix}\\begin{pmatrix}R \\\\ J\\end{pmatrix}$'
+      ],
+      answer: 3,
+      explanation: 'Với $A = \\begin{pmatrix}-2 & 1 \\\\ 1 & -2\\end{pmatrix}$: phần tử trên đường chéo **âm mạnh ($-2$)** biểu diễn sự thận trọng kìm nén cảm xúc, lớn hơn mức đáp lại ngoài chéo ($+1$).\nKiểm tra nhanh qua $(\\tau, \\Delta)$: $\\tau = -4 < 0$, $\\Delta = 4 - 1 = 3 > 0$, $\\tau^2 - 4\\Delta = 4 > 0 \\implies$ trị riêng $\\lambda_1 = -1, \\lambda_2 = -3$ đều âm! Do đó $(0, 0)$ là **Nút ổn định tiệm cận** — mọi điều kiện đầu $(R_0, J_0)$ đều hội tụ về sự thờ ơ $(0, 0)$!',
+      vizConfig: { mode: 'ode-2d', fExpr: '-2*x + y', gExpr: 'x - 2*y', xMin: -4, xMax: 4, yMin: -4, yMax: 4, seeds: [[3, 3], [-3, -3], [3, -2], [-2, 3]] }
     }
   ];
 

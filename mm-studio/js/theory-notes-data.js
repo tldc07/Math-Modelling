@@ -412,6 +412,8 @@ Dạng chuẩn hóa trong bài giảng HK261: $u_{n+1} = u_n + r u_n(1 - u_n)$ v
 | Tiết kiệm định kỳ ($a_0 = 0, +d$) | $a_{n+1} = (1+i)a_n + d$ | $a_N = d \\cdot \\frac{(1+i)^N - 1}{i}$ |
 | Dùng thuốc (đào thải $1-r$, liều $d$) | $a_{n+1} = r a_n + d$ | Đỉnh sau uống: $a^* = \\frac{d}{1-r}$; Đáy trước uống: $r a^*$ |
 | Khấu hao / nợ xấu giảm $p\\%$ | $a_n = a_0 (1 - p)^n$ | Đạt ngưỡng $M$: $n = \\frac{\\ln(M/a_0)}{\\ln(1-p)}$ |
+| Hiện giá & NPV dòng tiền đều | $PV = C \\frac{1 - (1+i)^{-N}}{i}$ | $\\text{NPV} = PV - I_0 > 0 \\implies$ nên đầu tư (HK1728 Q30) |
+| Nghỉ hưu rút đều về $0$ sau $N$ kỳ | $a_{n+1} = (1+i)a_n - p$ | Vốn gốc $a_0 = p \\frac{1 - (1+i)^{-N}}{i}$ (chính là $PV$!) |
 | Logistic rời rạc $u + r u(1-u)$ | $f'(u) = 1 + r - 2ru$ | Ổn định tại $u^*=1 \\iff |1-r| < 1 \\iff 0 < r < 2$ |`,
       exerciseTypes: [
         {
@@ -498,7 +500,7 @@ Cân bằng nội: $O^* = \\frac{r_H}{c_H}$, $H^* = \\frac{r_O}{c_O}$.`,
         {
           id: 'd2-t3', name: 'Dạng 3: Mô phỏng từng bước SIR / SIS rời rạc & Tính ngược $\\beta, \\gamma$',
           frequency: 'Hay ra thi (HK192, MM5)',
-          method: 'Tính tuần tự $n = 0 \\to 1 \\to 2 \\to 3$: mỗi bước tính trước $\\text{NewInf} = \\beta S_n I_n$ và $\\text{NewRec} = \\gamma I_n$, sau đó cập nhật $S_{n+1}, I_{n+1}, R_{n+1}$ (chú ý phân biệt SIR hay SIS!).',
+          method: 'Tính tuần tự $n = 0 \\to 1 \\to 2 \\to 3$: mỗi bước tính trước $\\text{NewInf} = \\beta S_n I_n$ và $\\text{NewRec} = \\gamma I_n$, sau đó cập nhật $S_{n+1}, I_{n+1}, R_{n+1}$ (chú ý phân biệt SIR hay SIS! Nếu đề cho thời gian mang bệnh trung bình `mtf` $= T$ thì tỉ lệ khỏi $r = 1/T$).',
           example: 'HK192 Q23: $N=500, S_0=490, I_0=10, \\beta=0.003, \\gamma=0.6$. Tính $I_3$.',
           solution: '$I_1 = 18.70 \\to I_2 = 34.14 \\to I_3 = 59.61$.',
           relatedExamIds: ['hk192-d23']
@@ -548,7 +550,9 @@ Khi không giải tách biến được bằng tay, tính gần đúng với bư
 | Công thức | Biểu thức | Ghi chú |
 |---|---|---|
 | Tăng trưởng mũ / Lãi liên tục | $x(t) = x_0 e^{rt}$ | $T_k = \\frac{\\ln k}{r}$; gấp 3 sau 20 năm $\\implies T_2 = 20\\frac{\\ln 2}{\\ln 3}$ |
-| Logistic nghiệm tường minh | $x(t) = \\frac{K x_0}{x_0 + (K - x_0)e^{-rt}}$ | Dạng tuyến tính hóa: $\\ln\\frac{x}{K-x} = rt + C$ |
+| Logistic nghiệm tường minh | $x(t) = \\frac{K x_0}{x_0 + (K - x_0)e^{-rt}}$ | Tỉ số: $\\frac{x(t)}{K-x(t)} = \\frac{x_0}{K-x_0}e^{rt}$; đạt $K/2$ tại $t^* = t_0 - \\frac{1}{r}\\ln\\frac{x_0}{K-x_0}$ |
+| Bể tháo nước Torricelli (trụ) | $A\\dot{h} = -k\\sqrt{h}$ ($A = \\pi r^2$) | Cạn sau $t_{\\text{cạn}} = \\frac{2 A \\sqrt{h_0}}{k}$ (HK1728 Q10) |
+| Cobb–Douglas dây chuyền | $Q = A(t)K^{\\alpha}L^{\\beta}$ | $\\dot{Q} = Q_K \\dot{K} + Q_L \\dot{L} + Q_A \\dot{A}$ (HK1728 Q29) |
 | Logistic đánh bắt ngưỡng sụp đổ | $h_c = \\frac{rK}{4}$ | Đạt tại $x = K/2$ |
 | Ổn định liên tục $\\dot{x} = f(x)$ | $f'(x^*) < 0$ ổn định; $f'(x^*) > 0$ KÔĐ | Trái với rời rạc ($|f'(a^*)| < 1$)! |
 | Heun (RK2) | $x_{n+1} = x_n + \\frac{h}{2}(k_1 + k_2)$ | Giảm $h$ đi 10 lần $\\implies$ sai số giảm 100 lần |
@@ -622,7 +626,11 @@ Khi không giải tách biến được bằng tay, tính gần đúng với bư
 | $\\Delta > 0, \\, \\tau^2 - 4\\Delta \\ge 0, \\, \\tau > 0$ | Thực, cùng dương | **Nút không ổn định (Unstable Node)** | Không ổn định |
 | $\\Delta > 0, \\, \\tau^2 - 4\\Delta < 0, \\, \\tau < 0$ | Phức, phần thực âm | **Xoáy ổn định (Stable Spiral)** | Ổn định tiệm cận |
 | $\\Delta > 0, \\, \\tau^2 - 4\\Delta < 0, \\, \\tau > 0$ | Phức, phần thực dương | **Xoáy không ổn định (Unstable Spiral)** | Không ổn định |
-| $\\Delta > 0, \\, \\tau = 0$ | Thuần ảo ($\\pm i\\sqrt{\\Delta}$) | **Tâm (Center)** | Ổn định trung tính |`,
+| $\\Delta > 0, \\, \\tau = 0$ | Thuần ảo ($\\pm i\\sqrt{\\Delta}$) | **Tâm (Center)** | Ổn định trung tính |
+
+### Nghiệm đóng Hệ tuyến tính 2D & Romeo–Juliet (Đề HK213 Mã 2681)
+- Với $\\dot{\\mathbf{x}} = A\\mathbf{x}$ có $2$ trị riêng thực phân biệt $\\lambda_1 \\neq \\lambda_2$: $\\mathbf{x}(t) = c_1 e^{\\lambda_1 t}\\mathbf{v}_1 + c_2 e^{\\lambda_2 t}\\mathbf{v}_2$ ($c_1, c_2$ tìm từ $\\mathbf{x}(0)$).
+- Ý nghĩa dấu trong $A$: chéo **dương** = tự khuếch đại, **âm** = thận trọng/tự kìm; ngoài chéo **cùng dương** = lặp lại cảm xúc (Nút KÔĐ nếu chéo dương lớn), **trái dấu** = dao động điều hòa tròn (Tâm $\\begin{pmatrix}0&1\\\\-1&0\\end{pmatrix}$), **cùng âm** = Yên ngựa ($\\begin{pmatrix}0&-1\\\\-1&0\\end{pmatrix}$).`,
       exerciseTypes: [
         {
           id: 'o2-t1', name: 'Dạng 1: Tìm Nullclines & mọi điểm cân bằng của hệ 2D',

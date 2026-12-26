@@ -144,7 +144,7 @@
       id: 'ref-d2', cat: 'disc', name: 'Vay trả góp & Tiết kiệm định kỳ',
       keywords: 'vay tra gop tiet kiem lai suat p a_N loan savings',
       formula: '$$p = \\frac{a_0 \\cdot i \\cdot (1+i)^N}{(1+i)^N - 1}, \\qquad a_N = d \\cdot \\frac{(1+i)^N - 1}{i}$$',
-      desc: 'Nhớ đổi lãi suất theo đúng kỳ ghép lãi (tháng: $i = r_{\\text{năm}}/12$, quý: $r_{\\text{năm}}/4$). Kỳ trả cuối lẻ: $a_k(1 + i)$.',
+      desc: 'Nhớ đổi lãi suất theo đúng kỳ ghép lãi (tháng: $i = r_{\\text{năm}}/12$, quý: $r_{\\text{năm}}/4$, nửa năm: $r_{\\text{năm}}/2$). Kỳ trả cuối lẻ: $a_k(1 + i)$. **Bẫy HK1911:** câu chữ "lãi kép 6% mỗi nửa năm" đôi khi thực chất là 6%/năm ghép nửa năm ($3\\%/$kỳ)!',
       tryAction: { subTab: 'discrete-1d', label: 'Thử bài toán Vay' }
     },
     {
@@ -172,7 +172,7 @@
       id: 'ref-d6', cat: 'disc', name: 'Mô hình Dịch bệnh SIR / SIS Rời rạc',
       keywords: 'sir sis dich benh roi rac S_{n+1} I_{n+1} R_{n+1}',
       formula: '$$S_{n+1} = S_n - a S_n I_n, \\qquad R_{n+1} = R_n + r I_n \\\\ I_{n+1} = I_n + a S_n I_n - r I_n$$',
-      desc: 'Nếu người khỏi mắc lại (SIS): $S_{n+1} = S_n - a S_n I_n + r I_n$. Thời gian khỏi bệnh $T \\implies r = 1/T$.',
+      desc: 'Nếu người khỏi mắc lại (SIS): $S_{n+1} = S_n - a S_n I_n + r I_n$. Thời gian mang bệnh trung bình `mtf` $= T \\implies r = 1/T$ (VD: `mtf = 5/2` tuần $\\implies r = 0.4$).',
       tryAction: { subTab: 'discrete-2d', label: 'Mô phỏng SIR rời rạc' }
     },
     {
@@ -223,6 +223,34 @@
       formula: '$$\\dot{I} \\approx (\\beta N - \\gamma) I, \\qquad R_0 = \\frac{\\beta N}{\\gamma} > 1 \\\\ R(t) = R(0) + \\frac{\\gamma}{\\beta} \\ln\\frac{S(0)}{S(t)}$$',
       desc: 'Hệ SIR liên tục đạt trạng thái cân bằng khi và chỉ khi $I = 0$ (không còn ca nhiễm).',
       tryAction: { subTab: 'ode-2d', label: 'Mô phỏng SIR 2D' }
+    },
+    {
+      id: 'ref-d14', cat: 'disc', name: 'Hiện giá (PV), NPV & Tài khoản nghỉ hưu rút đều',
+      keywords: 'pv npv hien gia chiet khau dong tien nghi huu a0 r',
+      formula: '$$PV = \\sum_{k=1}^{N} \\frac{C_k}{(1+i)^k} = C \\cdot \\frac{1 - (1+i)^{-N}}{i} \\\\ \\text{NPV} = PV - I_0, \\qquad a_0 = p \\cdot \\frac{1 - (1+i)^{-N}}{i}$$',
+      desc: '$\\text{NPV} > 0 \\implies$ nên đầu tư (sinh lời hơn lãi suất chiết khấu $i$). Bài rút đều $a_{n+1} = (1+i)a_n - p$ về $0$ sau $N$ kỳ có vốn gốc $a_0$ chính bằng $PV$!',
+      tryAction: { subTab: 'discrete-1d', label: 'Mở Sai phân 1D' }
+    },
+    {
+      id: 'ref-d15', cat: 'ode', name: 'Bể tháo nước Torricelli & Đạo hàm dây chuyền Cobb–Douglas',
+      keywords: 'torricelli be nuoc hinh tru cobb douglas day chuyen dao ham',
+      formula: '$$A(h)\\,\\dot{h} = -k\\sqrt{h} \\;\\Longrightarrow\\; t_{\\text{cạn}} = \\frac{2 A \\sqrt{h_0}}{k} \\text{ (bể trụ)} \\\\ Q = A(t)K^{\\alpha}L^{\\beta} \\;\\Longrightarrow\\; \\dot{Q} = \\frac{\\partial Q}{\\partial K}\\dot{K} + \\frac{\\partial Q}{\\partial L}\\dot{L} + \\frac{\\partial Q}{\\partial A}\\dot{A}$$',
+      desc: 'Với bể trụ bán kính $r$, tiết diện $A = \\pi r^2$ không đổi. Với Cobb–Douglas: $\\frac{\\partial Q}{\\partial K} = \\alpha A K^{\\alpha-1}L^{\\beta}$, $\\frac{\\partial Q}{\\partial L} = \\beta A K^{\\alpha}L^{\\beta-1}$.',
+      tryAction: { subTab: 'ode-1d', label: 'Mở Lab ODE 1D' }
+    },
+    {
+      id: 'ref-d16', cat: 'ode', name: 'Logistic khớp 2 điểm & Thời điểm đạt nửa sức chứa $M/2$',
+      keywords: 'logistic 2 diem ti so nua suc chua t* M/2 K/2',
+      formula: '$$\\frac{P(t)}{K - P(t)} = \\frac{P_0}{K - P_0} e^{rt}, \\qquad t^* = t_0 - \\frac{1}{r}\\ln\\frac{P_0}{K - P_0}$$',
+      desc: 'Biết $(t_0, P_0)$ và $(t_1, P_1)$: suy thẳng $r = \\frac{1}{t_1 - t_0}\\ln\\frac{P_1(K-P_0)}{P_0(K-P_1)}$. Dạng $P\' = k P(M - P)$ có $r = kM$ nên $t^* = t_0 - \\frac{1}{kM}\\ln\\frac{P_0}{M-P_0}$!',
+      tryAction: { subTab: 'ode-1d', label: 'Mô phỏng Logistic' }
+    },
+    {
+      id: 'ref-d17', cat: 'ode2d', name: 'Hệ ODE Tuyến tính 2D & Mô hình Romeo–Juliet',
+      keywords: 'romeo juliet he tuyen tinh 2d cauchy tri rieng vector rieng',
+      formula: '$$\\dot{\\mathbf{x}} = A\\mathbf{x} \\;\\Longrightarrow\\; \\mathbf{x}(t) = c_1 e^{\\lambda_1 t}\\mathbf{v}_1 + c_2 e^{\\lambda_2 t}\\mathbf{v}_2 \\\\ \\begin{pmatrix}0 & 1 \\\\ -1 & 0\\end{pmatrix}: \\text{Tâm tròn}, \\quad \\begin{pmatrix}-2 & 1 \\\\ 1 & -2\\end{pmatrix}: \\text{Nút ÔĐ}$$',
+      desc: 'Đường chéo dương: tự khuếch đại (nhiệt tình quá mức); âm: tự kìm nén (thận trọng). Ngoài chéo cùng dương: lặp lại cảm xúc; trái dấu: dao động yêu–ghét; cùng âm: yên ngựa!',
+      tryAction: { subTab: 'ode-2d', label: 'Mở Phase Plane 2D' }
     }
   ];
 

@@ -26,7 +26,8 @@
     { id: 'hk241-dyn',     name: '📝 [Hệ Động lực] Đề Cuối kỳ HK241 (Mã 4111 / 4101)' },
     { id: 'quiz-dyn',      name: '🎯 [Hệ Động lực] Quiz 3 & 4 (HK233 & HK241 Tuần 16)' },
     { id: 'hk233-182-dyn', name: '📝 [Hệ Động lực] Đề Cuối kỳ HK233, HK191 & HK182' },
-    { id: 'hk201-192-dyn', name: '📝 [Hệ Động lực] Đề HK201 (Euler/RK), HK192 (SIR) & HK171 (Markov)' }
+    { id: 'hk201-192-dyn', name: '📝 [Hệ Động lực] Đề HK201 (Euler/RK), HK192 (SIR) & HK171 (Markov)' },
+    { id: 'midterm-cross', name: '⭐ [Bổ sung GK & Đề chéo] HK191, HK1728, HK213 (2D ODE), HK231 DT, HK233, HK1913 & HK171' }
   ];
 
   // Shared FA definitions reused by multiple exam questions & live side-visualizer

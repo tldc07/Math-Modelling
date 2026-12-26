@@ -1500,13 +1500,37 @@
       renderRoadmap();
     }
 
+    let isBootingLecture = true;
+    function readSavedLecture() {
+      return (global.AppBridge && global.AppBridge.loadUiState)
+        ? (global.AppBridge.loadUiState().lecture || null)
+        : null;
+    }
+    function persistLectureState() {
+      if (isBootingLecture || !global.AppBridge || !global.AppBridge.saveUiState) return;
+      const curL = getCurLesson();
+      global.AppBridge.saveUiState({
+        lecture: {
+          isOpen,
+          lessonId: curL ? curL.id : 'regex-lang',
+          beatIdx: curBeatIdx,
+          mode: curMode,
+          drillIdx: curDrillIdx,
+          tipIdx: curTipIdx,
+          narrativeScrollTop: narrativePane ? Math.round(narrativePane.scrollTop) : 0,
+          simScrollTop: simPane ? Math.round(simPane.scrollTop) : 0
+        }
+      });
+    }
+
     function notifyLectureCtx() {
+      persistLectureState();
       if (global.AppBridge && global.AppBridge.notifyContext) {
         global.AppBridge.notifyContext();
       }
     }
 
-    function renderCurrentView() {
+    function renderCurrentView(preserveScroll = false) {
       const lesson = getCurLesson();
       const beat = getCurBeat();
       renderChrome();
@@ -1518,25 +1542,27 @@
         renderNarrative(lesson, beat);
         renderSimStage();
       }
-      if (narrativePane) narrativePane.scrollTop = 0;
-      if (simPane) simPane.scrollTop = 0;
+      if (!preserveScroll) {
+        if (narrativePane) narrativePane.scrollTop = 0;
+        if (simPane) simPane.scrollTop = 0;
+      }
       notifyLectureCtx();
     }
 
-    function goTo(lessonIdx, beatIdx, mode) {
+    function goTo(lessonIdx, beatIdx, mode, opts = {}) {
       curLessonIdx = Math.max(0, Math.min(lessons.length - 1, lessonIdx));
       const lesson = getCurLesson();
       curBeatIdx = Math.max(0, Math.min(lesson.beats.length - 1, beatIdx));
-      curDrillIdx = 0;
-      curTipIdx = 0;
+      curDrillIdx = Number.isInteger(opts.drillIdx) ? Math.max(0, opts.drillIdx) : 0;
+      curTipIdx = Number.isInteger(opts.tipIdx) ? Math.max(0, opts.tipIdx) : 0;
       if (mode) curMode = mode;
       else curMode = 'lesson';
       const beat = getCurBeat();
       initBeatStageState(beat);
-      renderCurrentView();
+      renderCurrentView(Boolean(opts.preserveScroll));
     }
 
-    function openLecture(lessonId, beatIdx = 0, mode = 'lesson') {
+    function openLecture(lessonId, beatIdx = 0, mode = 'lesson', opts = {}) {
       const targetId = lessonId || (global.AppBridge && global.AppBridge.activeSubTab) || progress.lastLesson;
       const idx = lessons.findIndex(l => l.id === targetId);
       isOpen = true;
@@ -1548,7 +1574,7 @@
         if (global.AppBridge.closeAiDrawer) global.AppBridge.closeAiDrawer();
         if (global.AppBridge.closeProgressTree) global.AppBridge.closeProgressTree();
       }
-      goTo(idx >= 0 ? idx : 0, beatIdx, mode);
+      goTo(idx >= 0 ? idx : 0, beatIdx, mode, opts);
     }
 
     function closeLecture() {
@@ -1690,8 +1716,38 @@
       };
     }
 
-    // Auto-open if dedicated entry page sets data-default-lecture="true"
-    if (document.body.dataset.defaultLecture === 'true') {
+    // Auto-open on dedicated lecture page OR restore exact open lecture position across reloads
+    let ltScrollTimer = null;
+    const onLtScroll = () => {
+      if (!isOpen) return;
+      clearTimeout(ltScrollTimer);
+      ltScrollTimer = setTimeout(persistLectureState, 150);
+    };
+    narrativePane?.addEventListener('scroll', onLtScroll, { passive: true });
+    simPane?.addEventListener('scroll', onLtScroll, { passive: true });
+    window.addEventListener('pagehide', persistLectureState);
+    window.addEventListener('beforeunload', persistLectureState);
+
+    const savedLecture = readSavedLecture();
+    isBootingLecture = false;
+    if (savedLecture && (savedLecture.isOpen || document.body.dataset.defaultLecture === 'true')) {
+      const validMode = ['lesson', 'tips', 'drills'].includes(savedLecture.mode) ? savedLecture.mode : 'lesson';
+      const targetLesson = savedLecture.lessonId || document.body.dataset.defaultSubtab || 'regex-lang';
+      const targetBeat = Number.isInteger(savedLecture.beatIdx) ? savedLecture.beatIdx : 0;
+      openLecture(targetLesson, targetBeat, validMode, {
+        drillIdx: savedLecture.drillIdx,
+        tipIdx: savedLecture.tipIdx,
+        preserveScroll: true
+      });
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (narrativePane && Number.isFinite(savedLecture.narrativeScrollTop)) {
+          narrativePane.scrollTop = savedLecture.narrativeScrollTop;
+        }
+        if (simPane && Number.isFinite(savedLecture.simScrollTop)) {
+          simPane.scrollTop = savedLecture.simScrollTop;
+        }
+      }));
+    } else if (document.body.dataset.defaultLecture === 'true') {
       openLecture(document.body.dataset.defaultSubtab || 'regex-lang', 0);
     }
   }
