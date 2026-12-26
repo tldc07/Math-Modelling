@@ -1707,15 +1707,22 @@
     const keyInput = $('gemini-api-key');
     const modelSel = $('gemini-model-select');
     if (keyInput) keyInput.value = GT.getSavedKey();
-    if (modelSel) {
-      const savedM = GT.getSavedModel();
-      if (![...modelSel.options].some(o => o.value === savedM)) {
+
+    function populateModelSelect() {
+      if (!modelSel) return;
+      const models = GT.getModelOptions ? GT.getModelOptions() : [];
+      const cur = GT.getSavedModel();
+      modelSel.innerHTML = models.map(m =>
+        `<option value="${esc(m.id)}">${esc(m.id)}${m.id === (GT.DEFAULT_MODEL || 'gemini-3.5-flash-lite') ? ' (Khuyên dùng)' : ''}</option>`
+      ).join('');
+      if (![...modelSel.options].some(o => o.value === cur)) {
         const opt = document.createElement('option');
-        opt.value = savedM; opt.textContent = savedM;
-        modelSel.appendChild(opt);
+        opt.value = cur; opt.textContent = cur;
+        modelSel.prepend(opt);
       }
-      modelSel.value = savedM;
+      modelSel.value = cur;
     }
+    populateModelSelect();
 
     function setStatus(msg, color) {
       const el = $('gemini-status-msg');
@@ -1725,19 +1732,18 @@
     }
 
     async function refreshModelList(showFeedback = true) {
-      const key = keyInput.value.trim();
+      const key = keyInput.value.trim() || GT.getSavedKey();
       if (!key) { if (showFeedback) setStatus('Vui lòng nhập Gemini API Key trước khi tải DS Model!', 'rose'); return; }
       try {
         const models = await GT.listAvailableModels(key);
         if (models.length > 0 && modelSel) {
-          const prev = modelSel.value;
-          modelSel.innerHTML = models.map(m =>
-            `<option value="${esc(m.id)}">${esc(m.id)}${m.id === 'gemini-3.5-flash-lite' ? ' (Khuyên dùng)' : ''}</option>`
-          ).join('');
-          if (models.some(m => m.id === prev)) modelSel.value = prev;
-          else if (models.some(m => m.id === 'gemini-3.5-flash-lite')) modelSel.value = 'gemini-3.5-flash-lite';
-          GT.saveModel(modelSel.value);
-          if (showFeedback) setStatus(`✓ Đã tải ${models.length} model khả dụng (đang chọn: ${modelSel.value}).`, 'emerald');
+          const prev = GT.getSavedModel();
+          if (models.some(m => m.id === prev)) GT.saveModel(prev);
+          else if (models.some(m => m.id === (GT.DEFAULT_MODEL || 'gemini-3.5-flash-lite'))) GT.saveModel(GT.DEFAULT_MODEL || 'gemini-3.5-flash-lite');
+          else GT.saveModel(models[0].id);
+          populateModelSelect();
+          appBridge.notifyKeyChanged();
+          if (showFeedback) setStatus(`✓ Đã tải ${models.length} model khả dụng (đồng bộ cả Tab 4 & Drawer; đang chọn: ${modelSel.value}).`, 'emerald');
         }
       } catch (err) {
         if (showFeedback) setStatus('✕ Không thể tải DS Model: ' + err.message, 'rose');
@@ -1759,10 +1765,7 @@
 
     appBridge.onKeyChanged.push(() => {
       if (keyInput) keyInput.value = GT.getSavedKey();
-      if (modelSel) {
-        const m = GT.getSavedModel();
-        if ([...modelSel.options].some(o => o.value === m)) modelSel.value = m;
-      }
+      populateModelSelect();
     });
 
     $('gemini-test-btn')?.addEventListener('click', async () => {
@@ -1775,11 +1778,16 @@
           apiKey: key, model: modelSel.value, history: [],
           userMessage: 'Chào bạn, hãy trả lời đúng 1 câu: "Kết nối Gia sư Math Modelling thành công!"',
           simContext: '',
-          onStatus: (msg) => setStatus(msg.replace(/`/g, ''), 'amber')
+          onStatus: (msg) => setStatus(msg.replace(/`/g, ''), 'amber'),
+          onModelSwitched: ({ from, to, reason }) => {
+            populateModelSelect();
+            appBridge.notifyKeyChanged();
+            setStatus(`⚠️ Model ${from} ${reason} — đã tự động chuyển sang ${to}!`, 'amber');
+          }
         });
         setStatus(res.switchedFrom
-          ? `✓ Kết nối thành công (tự chuyển sang ${res.usedModel} vì ${res.switchedFrom} đang quá tải)!`
-          : `✓ Kết nối Gemini thành công với model ${res.usedModel}!`, 'emerald');
+          ? `⚠️ ${res.switchedFrom} ${res.switchReason || 'đang quá tải'} — đã tự động chuyển & lưu chọn sang ${res.usedModel}!`
+          : `✓ Kết nối Gemini thành công với model ${res.usedModel}!`, res.switchedFrom ? 'amber' : 'emerald');
       } catch (err) {
         setStatus('✕ Lỗi kết nối: ' + err.message + ' — Thử bấm "🔄 DS Model".', 'rose');
       }
@@ -1859,10 +1867,15 @@
           GT.saveKey(apiKey);
           reply = await GT.callGemini({
             apiKey, model, history: history.slice(-10), userMessage: text, simContext,
-            onStatus: (msg) => { thinking.innerHTML = `<span class="text-muted">${GT.formatMarkdown(msg)}</span>`; }
+            onStatus: (msg) => { thinking.innerHTML = `<span class="text-muted">${GT.formatMarkdown(msg)}</span>`; },
+            onModelSwitched: ({ from, to, reason }) => {
+              populateModelSelect();
+              appBridge.notifyKeyChanged();
+              setStatus(`⚠️ Model ${from} ${reason} — hệ thống đã tự động chuyển & chọn lại ${to}!`, 'amber');
+            }
           });
           if (reply.switchedFrom) {
-            reply.cleanText = `*(⚡ \`${reply.switchedFrom}\` đang quá tải, đã tự động trả lời bằng \`${reply.usedModel}\`)*\n\n` + reply.cleanText;
+            reply.cleanText = `> ⚠️ **Thông báo chuyển model:** \`${reply.switchedFrom}\` ${reply.switchReason || 'đang quá tải'} — hệ thống đã tự động chọn lại **\`${reply.usedModel}\`** để trả lời và dùng cho các lượt tiếp theo.\n\n` + reply.cleanText;
           }
         }
         thinking.remove();
@@ -1905,7 +1918,9 @@
     const inputEl = $('drawer-user-input');
     const sendBtn = $('drawer-send-btn');
     const ctxLabel = $('drawer-context-label');
-    const modelBadge = $('drawer-model-badge');
+    const modelSel = $('drawer-model-select');
+    const fetchModelsBtn = $('drawer-fetch-models-btn');
+    const switchNotice = $('drawer-switch-notice');
     const keyStatus = $('drawer-key-status');
     const keyForm = $('drawer-key-form');
     const keyInput = $('drawer-api-key-input');
@@ -1913,11 +1928,62 @@
     const drawerHistory = GT.loadChatHistory('drawer');
     let isOpen = false;
     let isBusy = false;
+    let autoFetchedOnce = false;
+
+    function populateDrawerModels() {
+      if (!modelSel) return;
+      const models = GT.getModelOptions ? GT.getModelOptions() : [];
+      const cur = GT.getSavedModel();
+      modelSel.innerHTML = models.map(m =>
+        `<option value="${esc(m.id)}">${esc(m.id)}${m.id === (GT.DEFAULT_MODEL || 'gemini-3.5-flash-lite') ? ' (Khuyên dùng)' : ''}</option>`
+      ).join('');
+      if (![...modelSel.options].some(o => o.value === cur)) {
+        const opt = document.createElement('option');
+        opt.value = cur; opt.textContent = cur;
+        modelSel.prepend(opt);
+      }
+      modelSel.value = cur;
+      modelSel.title = `Model hiện tại: ${cur} (${models.length} model trong danh sách)`;
+    }
+
+    function showDrawerNotice(msg, tone = 'amber') {
+      if (!switchNotice) return;
+      switchNotice.className = `ai-model-notice is-${tone}`;
+      switchNotice.innerHTML = `<span>${esc(msg)}</span><button type="button" class="ai-notice-close" aria-label="Đóng thông báo">×</button>`;
+      switchNotice.style.display = 'flex';
+      switchNotice.querySelector('.ai-notice-close')?.addEventListener('click', () => {
+        switchNotice.style.display = 'none';
+      });
+    }
+
+    async function refreshDrawerModels(showFeedback = true) {
+      const k = keyInput?.value.trim() || GT.getSavedKey();
+      if (!k) {
+        if (showFeedback) showDrawerNotice('Hãy dán và lưu Gemini API Key trước khi tải danh sách model đầy đủ!', 'rose');
+        return;
+      }
+      if (fetchModelsBtn) { fetchModelsBtn.disabled = true; fetchModelsBtn.textContent = '⏳...'; }
+      try {
+        const models = await GT.listAvailableModels(k);
+        if (models.length > 0) {
+          const prev = GT.getSavedModel();
+          if (models.some(m => m.id === prev)) GT.saveModel(prev);
+          else if (models.some(m => m.id === (GT.DEFAULT_MODEL || 'gemini-3.5-flash-lite'))) GT.saveModel(GT.DEFAULT_MODEL || 'gemini-3.5-flash-lite');
+          else GT.saveModel(models[0].id);
+          populateDrawerModels();
+          appBridge.notifyKeyChanged();
+          if (showFeedback) showDrawerNotice(`✓ Đã tải đủ ${models.length} model từ API Key (đang chọn: ${GT.getSavedModel()}).`, 'emerald');
+        }
+      } catch (err) {
+        if (showFeedback) showDrawerNotice('✕ Không thể tải DS Model: ' + err.message, 'rose');
+      } finally {
+        if (fetchModelsBtn) { fetchModelsBtn.disabled = false; fetchModelsBtn.textContent = '🔄 Tải đủ'; }
+      }
+    }
 
     function syncKeyStatus() {
       const k = GT.getSavedKey();
-      const m = GT.getSavedModel();
-      if (modelBadge) modelBadge.textContent = m;
+      populateDrawerModels();
       if (keyInput) keyInput.value = k;
       if (keyStatus) {
         keyStatus.innerHTML = k
@@ -1934,7 +2000,12 @@
       document.body.classList.toggle('drawer-open', isOpen);
       updateFabVisibility();
       if (isOpen) {
+        syncKeyStatus();
         updateContextBadge(appBridge.getActiveContext());
+        if (!autoFetchedOnce && GT.getSavedKey() && GT.hasSavedModelsList && !GT.hasSavedModelsList()) {
+          autoFetchedOnce = true;
+          refreshDrawerModels(false);
+        }
         setTimeout(() => inputEl?.focus(), 200);
       }
     }
@@ -1979,9 +2050,17 @@
       if (keyForm) keyForm.style.display = keyForm.style.display === 'none' ? 'flex' : 'none';
     });
     $('drawer-save-key-btn')?.addEventListener('click', () => {
-      GT.saveKey(keyInput.value); appBridge.notifyKeyChanged();
+      GT.saveKey(keyInput.value);
+      appBridge.notifyKeyChanged();
       if (keyForm) keyForm.style.display = 'none';
+      if (keyInput.value.trim()) refreshDrawerModels(true);
     });
+    modelSel?.addEventListener('change', () => {
+      GT.saveModel(modelSel.value);
+      appBridge.notifyKeyChanged();
+      showDrawerNotice(`Đã chọn model: ${modelSel.value}`, 'emerald');
+    });
+    fetchModelsBtn?.addEventListener('click', () => refreshDrawerModels(true));
 
     function appendDrawerMsg(role, text, action = null, studyLinks = null) {
       const div = document.createElement('div');
@@ -2049,10 +2128,15 @@
         } else {
           reply = await GT.callGemini({
             apiKey, model, history: drawerHistory.slice(-8), userMessage: text, simContext: ctx.summary,
-            onStatus: (msg) => { thinking.innerHTML = `<span class="text-muted">${GT.formatMarkdown(msg)}</span>`; }
+            onStatus: (msg) => { thinking.innerHTML = `<span class="text-muted">${GT.formatMarkdown(msg)}</span>`; },
+            onModelSwitched: ({ from, to, reason }) => {
+              populateDrawerModels();
+              appBridge.notifyKeyChanged();
+              showDrawerNotice(`⚠️ Model ${from} ${reason} — hệ thống đã tự động chuyển & chọn lại ${to}!`, 'amber');
+            }
           });
           if (reply.switchedFrom) {
-            reply.cleanText = `*(⚡ \`${reply.switchedFrom}\` đang quá tải, đã tự động trả lời bằng \`${reply.usedModel}\`)*\n\n` + reply.cleanText;
+            reply.cleanText = `> ⚠️ **Thông báo chuyển model:** \`${reply.switchedFrom}\` ${reply.switchReason || 'đang quá tải'} — hệ thống đã tự động chọn lại **\`${reply.usedModel}\`** để trả lời và dùng cho các lượt tiếp theo.\n\n` + reply.cleanText;
           }
         }
         thinking.remove();

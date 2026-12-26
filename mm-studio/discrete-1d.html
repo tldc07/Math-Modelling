@@ -1010,11 +1010,10 @@
     <div class="ai-drawer-header">
       <div style="display:flex;align-items:center;gap:8px">
         <strong>✨ Trợ lý Gemini AI</strong>
-        <span class="badge badge-emerald" id="drawer-model-badge">gemini-3.5-flash-lite</span>
       </div>
       <div class="flex items-center gap-2">
         <button class="btn btn-sm" id="drawer-clear-btn" title="Xóa lịch sử chat ngắn">🗑</button>
-        <button class="btn btn-sm" id="drawer-goto-tab3-btn" title="Mở chế độ Toàn màn hình (Tab 3)">⤢ Tab 3</button>
+        <button class="btn btn-sm" id="drawer-goto-tab3-btn" title="Mở chế độ Toàn màn hình (Tab 4)">⤢ Tab 4</button>
         <button class="btn btn-sm btn-rose" id="drawer-close-btn" title="Đóng ngăn kéo">✕</button>
       </div>
     </div>
@@ -1029,6 +1028,12 @@
         <span id="drawer-key-status" class="text-muted">Chưa có API Key (đang ở chế độ Demo)</span>
         <button class="btn btn-sm" id="drawer-toggle-key-btn">🔑 Cài Key</button>
       </div>
+      <div class="ai-drawer-model-row">
+        <label for="drawer-model-select" class="text-muted" style="font-weight:700;white-space:nowrap">🤖 Model:</label>
+        <select id="drawer-model-select" title="Chọn model Gemini từ danh sách đầy đủ"></select>
+        <button type="button" class="btn btn-sm" id="drawer-fetch-models-btn" title="Tải toàn bộ danh sách model khả dụng từ API Key của bạn">🔄 Tải đủ</button>
+      </div>
+      <div class="ai-model-notice" id="drawer-switch-notice" role="status" aria-live="polite" style="display:none"></div>
       <div id="drawer-key-form" style="display:none;margin-top:8px" class="flex flex-wrap gap-2">
         <input type="password" id="drawer-api-key-input" placeholder="Dán AIzaSy..." style="flex:1 1 160px;min-width:0;font-family:var(--font-mono);font-size:12px">
         <button class="btn btn-primary btn-sm" id="drawer-save-key-btn">Lưu</button>

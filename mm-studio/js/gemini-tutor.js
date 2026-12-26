@@ -11,8 +11,25 @@
 
   const STORAGE_KEY = 'hcmut_mm_sim_gemini_key';
   const STORAGE_MODEL = 'hcmut_mm_sim_gemini_model';
+  const STORAGE_MODELS_LIST = 'hcmut_mm_sim_gemini_models_list';
   const STORAGE_CHAT_PREFIX = 'hcmut_mm_sim_chat_';
   const MAX_SAVED_MSGS = 80;
+  const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+
+  const DEFAULT_MODELS = [
+    { id: 'gemini-3.5-flash-lite', displayName: 'Gemini 3.5 Flash-Lite' },
+    { id: 'gemini-3.6-flash', displayName: 'Gemini 3.6 Flash' },
+    { id: 'gemini-3.8-flash', displayName: 'Gemini 3.8 Flash' },
+    { id: 'gemini-3-flash-preview', displayName: 'Gemini 3 Flash Preview' },
+    { id: 'gemini-3-pro-preview', displayName: 'Gemini 3 Pro Preview' },
+    { id: 'gemini-2.5-flash', displayName: 'Gemini 2.5 Flash' },
+    { id: 'gemini-2.5-flash-lite', displayName: 'Gemini 2.5 Flash-Lite' },
+    { id: 'gemini-2.5-pro', displayName: 'Gemini 2.5 Pro' },
+    { id: 'gemini-2.0-flash', displayName: 'Gemini 2.0 Flash' },
+    { id: 'gemini-2.0-flash-lite', displayName: 'Gemini 2.0 Flash-Lite' },
+    { id: 'gemini-1.5-flash', displayName: 'Gemini 1.5 Flash' },
+    { id: 'gemini-1.5-pro', displayName: 'Gemini 1.5 Pro' }
+  ];
 
   const SYSTEM_INSTRUCTION = `Bạn là Gia sư Mô hình hóa Toán học toàn diện (CO2011 – ĐH Bách Khoa TP.HCM, phạm vi Thi Cuối kỳ HK261).
 Nhiệm vụ của bạn:
@@ -64,16 +81,53 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
   function getSavedModel() {
     try {
       const m = localStorage.getItem(STORAGE_MODEL);
-      if (!m || m === 'gemini-2.5-flash' || m === 'gemini-2.0-flash') {
-        return 'gemini-3.5-flash-lite';
-      }
-      return m;
+      return (m && m.trim()) ? m.trim() : DEFAULT_MODEL;
     } catch {
-      return 'gemini-3.5-flash-lite';
+      return DEFAULT_MODEL;
     }
   }
   function saveModel(model) {
-    try { localStorage.setItem(STORAGE_MODEL, model); } catch {}
+    try {
+      const clean = String(model || '').trim();
+      if (clean) localStorage.setItem(STORAGE_MODEL, clean);
+    } catch {}
+  }
+  function getSavedModelsList() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_MODELS_LIST) || 'null');
+      if (Array.isArray(raw) && raw.length > 0) {
+        return raw
+          .filter(m => m && typeof m.id === 'string' && m.id.trim())
+          .map(m => ({ id: m.id.trim(), displayName: String(m.displayName || m.id).trim() }));
+      }
+    } catch {}
+    return [];
+  }
+  function saveModelsList(models) {
+    try {
+      if (Array.isArray(models) && models.length > 0) {
+        localStorage.setItem(STORAGE_MODELS_LIST, JSON.stringify(models));
+      }
+    } catch {}
+  }
+  function hasSavedModelsList() {
+    return getSavedModelsList().length > 0;
+  }
+  function getModelOptions() {
+    const saved = getSavedModelsList();
+    const base = saved.length > 0 ? saved : DEFAULT_MODELS;
+    const seen = new Set();
+    const out = [];
+    for (const m of base) {
+      if (!m || !m.id || seen.has(m.id)) continue;
+      seen.add(m.id);
+      out.push(m);
+    }
+    const cur = getSavedModel();
+    if (cur && !seen.has(cur)) {
+      out.unshift({ id: cur, displayName: cur });
+    }
+    return out;
   }
 
   const VALID_SUBTABS = new Set(['regex-lang', 'fa-sim', 'nfa-dfa', 'min-dfa', 'fa-regex', 'discrete-1d', 'discrete-2d', 'ode-1d', 'ode-2d']);
@@ -660,15 +714,33 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
   }
 
   /* ========================================================================
-     GEMINI REST API CLIENT WITH 5-MODEL AUTO-FALLBACK
+     GEMINI REST API CLIENT WITH FULL MODEL LIST & AUTO-FALLBACK
      ======================================================================== */
   const cachedModelsByKey = new Map();
 
   function isTransientOverload(status, msg) {
     const m = String(msg || '').toLowerCase();
-    return status === 503 || status === 429 || status === 500 ||
-      m.includes('high demand') || m.includes('overloaded') ||
-      m.includes('unavailable') || m.includes('temporarily');
+    return status === 503 || status === 429 || status === 500 || status === 502 || status === 504 ||
+      m.includes('high demand') || m.includes('overloaded') || m.includes('capacity') ||
+      m.includes('unavailable') || m.includes('temporarily') || m.includes('resource_exhausted') ||
+      m.includes('quota') || m.includes('rate limit') || m.includes('try again');
+  }
+
+  function isModelUnavailable(status, msg) {
+    const m = String(msg || '').toLowerCase();
+    return status === 404 ||
+      (status === 400 && (m.includes('not found') || m.includes('not supported') || m.includes('deprecated') || m.includes('invalid model')));
+  }
+
+  function formatSwitchReason(status, msg) {
+    const m = String(msg || '').toLowerCase();
+    if (status === 429 || m.includes('quota') || m.includes('rate limit') || m.includes('resource_exhausted')) {
+      return `chạm giới hạn lượt gọi / quá tải (HTTP ${status || 429})`;
+    }
+    if (status === 404 || isModelUnavailable(status, msg)) {
+      return `không khả dụng / đã ngừng hỗ trợ (HTTP ${status || 404})`;
+    }
+    return `đang quá tải (HTTP ${status || 503})`;
   }
 
   async function callSingleModel({ apiKey, model, body }) {
@@ -688,7 +760,7 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
   }
 
   async function listAvailableModels(apiKey) {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000&key=${encodeURIComponent(apiKey)}`;
     const resp = await fetch(endpoint);
     if (!resp.ok) {
       let errMsg = `HTTP ${resp.status}`;
@@ -696,34 +768,58 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
       throw new Error(errMsg);
     }
     const data = await resp.json();
-    return (data.models || [])
+    const excludeRe = /(embedding|tts|imagen|veo|aqa|robotics|transcribe|live-|-audio-)/i;
+    const rank = (id) => {
+      if (id === DEFAULT_MODEL) return 0;
+      if (id.includes('3.6-flash') || id.includes('3.8-flash')) return 1;
+      if (id.includes('flash-lite')) return 2;
+      if (id.includes('flash')) return 3;
+      if (id.includes('pro')) return 4;
+      return 5;
+    };
+    const models = (data.models || [])
       .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
       .map(m => ({ id: (m.name || '').replace(/^models\//, ''), displayName: m.displayName || m.name }))
-      .filter(m => m.id.includes('gemini') && !m.id.includes('embedding') && !m.id.includes('tts') && !m.id.includes('image'));
+      .filter(m => m.id.toLowerCase().includes('gemini') && !excludeRe.test(m.id));
+    models.sort((a, b) => rank(a.id) - rank(b.id) || a.id.localeCompare(b.id));
+    if (models.length > 0) {
+      cachedModelsByKey.set(apiKey, models);
+      saveModelsList(models);
+    }
+    return models;
   }
 
   async function getFallbackCandidates(apiKey, primaryModel) {
     const preferredOrder = [
       primaryModel,
+      DEFAULT_MODEL,
       'gemini-3.6-flash',
       'gemini-3.8-flash',
-      'gemini-3.5-flash-lite',
+      'gemini-2.5-flash',
+      'gemini-2.5-flash-lite',
       'gemini-3-flash-preview',
       'gemini-3-pro-preview',
-      'gemini-2.5-pro'
+      'gemini-2.5-pro',
+      'gemini-2.0-flash',
+      'gemini-2.0-flash-lite',
+      'gemini-1.5-flash'
     ];
     let discovered = cachedModelsByKey.get(apiKey);
-    if (!discovered) {
-      try {
-        discovered = await listAvailableModels(apiKey);
-        cachedModelsByKey.set(apiKey, discovered);
-      } catch {
-        discovered = [];
+    if (!discovered || discovered.length === 0) {
+      const persisted = getSavedModelsList();
+      if (persisted.length > 0) {
+        discovered = persisted;
+      } else {
+        try {
+          discovered = await listAvailableModels(apiKey);
+        } catch {
+          discovered = [];
+        }
       }
     }
     const discoveredIds = discovered
       .map(m => m.id)
-      .filter(id => !id.includes('live') && !id.includes('transcribe') && !id.includes('robotics'));
+      .filter(id => !/(live|transcribe|robotics|embedding|tts|imagen|veo)/i.test(id));
 
     const seen = new Set();
     const queue = [];
@@ -735,14 +831,15 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
       }
     }
     for (const id of discoveredIds) {
-      if (!seen.has(id) && (id.includes('flash') || id.includes('pro'))) {
+      if (!seen.has(id)) {
         seen.add(id); queue.push(id);
       }
     }
-    return queue.slice(0, 5);
+    return queue.slice(0, 8);
   }
 
-  async function callGemini({ apiKey, model, history, userMessage, simContext, onStatus }) {
+  async function callGemini({ apiKey, model, history, userMessage, simContext, onStatus, onModelSwitched }) {
+    const primaryModel = (model && String(model).trim()) || getSavedModel();
     const contents = [];
     (history || []).forEach(msg => {
       contents.push({
@@ -759,12 +856,15 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
       generationConfig: { temperature: 0.5, maxOutputTokens: 2048 }
     };
 
-    const candidates = await getFallbackCandidates(apiKey, model);
+    const candidates = await getFallbackCandidates(apiKey, primaryModel);
     let lastError = 'Không thể kết nối Gemini API.';
+    let primaryReason = '';
 
     for (let i = 0; i < candidates.length; i++) {
       const m = candidates[i];
-      if (i > 0 && onStatus) onStatus(`⚡ \`${candidates[i - 1]}\` đang quá tải, tự động chuyển sang \`${m}\`...`);
+      if (i > 0 && onStatus) {
+        onStatus(`⚠️ Model \`${primaryModel}\` ${primaryReason || 'đang quá tải'} — đang tự động chuyển sang \`${m}\`...`);
+      }
       const attempts = i === 0 ? 2 : 1;
       for (let a = 0; a < attempts; a++) {
         if (a > 0) {
@@ -779,14 +879,27 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
           const studyLinks = step2.studyLinks.length > 0
             ? step2.studyLinks
             : inferStudyLinks(userMessage, step2.cleanText, simContext);
+          const switchedFrom = m !== primaryModel ? primaryModel : null;
+          if (switchedFrom) {
+            saveModel(m);
+            if (typeof onModelSwitched === 'function') {
+              try { onModelSwitched({ from: switchedFrom, to: m, reason: primaryReason || 'đang quá tải' }); } catch {}
+            }
+          }
           return {
             rawText, cleanText: step2.cleanText,
             action: step1.action, studyLinks,
-            usedModel: m, switchedFrom: m !== model ? model : null
+            usedModel: m, switchedFrom, switchReason: switchedFrom ? (primaryReason || 'đang quá tải') : null
           };
         }
         lastError = res.errMsg;
-        if (!isTransientOverload(res.status, res.errMsg)) {
+        const overloaded = isTransientOverload(res.status, res.errMsg);
+        const missing = isModelUnavailable(res.status, res.errMsg);
+        if (i === 0 && (overloaded || missing)) {
+          primaryReason = formatSwitchReason(res.status, res.errMsg);
+        }
+        if (missing) break; // No point retrying a 404/unsupported model
+        if (!overloaded) {
           if (i === 0 && (res.status === 400 || res.status === 401 || res.status === 403)) throw new Error(res.errMsg);
           break;
         }
@@ -865,6 +978,8 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
 
   global.GeminiTutor = {
     getSavedKey, saveKey, getSavedModel, saveModel,
+    getSavedModelsList, saveModelsList, hasSavedModelsList, getModelOptions,
+    DEFAULT_MODELS, DEFAULT_MODEL,
     loadChatHistory, saveChatHistory, clearChatHistory,
     listAvailableModels, formatMarkdown, formatInlineMarkdown, inferStudyLinks,
     extractSimAction, extractStudyLinks,
