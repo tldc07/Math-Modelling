@@ -90,12 +90,20 @@
     let isOpen = false;
     let curLessonIdx = 0;
     let curBeatIdx = 0;
+    let curMode = 'lesson'; // 'lesson' | 'drills' | 'tips'
+    let curDrillIdx = 0;
+    let curTipIdx = 0;
+    const tipModes = {};
+    const drillResults = {};
+    const drillHintsOpen = {};
+    const drillSolOpen = {};
     let stageState = {};
     let autoPlayTimer = null;
 
     const lessonSel = $('lt-lesson-select');
     const roadmapPanel = $('lt-roadmap-panel');
     const progressRail = $('lt-progress-rail');
+    const modeBarEl = $('lt-mode-bar');
     const narrativePane = $('lt-narrative-pane');
     const simPane = $('lt-sim-pane');
     const beatPillsEl = $('lt-beat-pills');
@@ -933,49 +941,298 @@
       }
     }
 
+    function renderModeBar(lesson) {
+      if (!modeBarEl) return;
+      const MD = global.MMMathDrills;
+      const VT = global.MMVisualTips;
+      const drills = MD ? MD.getByLesson(lesson.id) : [];
+      const solvedSet = MD ? MD.getSolvedSet() : new Set();
+      const dDone = drills.filter(d => solvedSet.has(d.id)).length;
+      const tips = VT ? VT.getByLesson(lesson.id) : [];
+      const viewedSet = VT ? VT.getViewedSet() : new Set();
+      const tDone = tips.filter(t => viewedSet.has(t.id)).length;
+      const bDone = lesson.beats.filter(b => progress.completed.has(b.id)).length;
+
+      modeBarEl.innerHTML = `
+        <button type="button" class="lt-mode-btn ${curMode === 'lesson' ? 'active' : ''}" data-lt-mode="lesson" role="tab" aria-selected="${curMode === 'lesson'}">
+          📖 Bài giảng <span class="badge ${bDone === lesson.beats.length ? 'badge-emerald' : 'badge-cyan'}">${bDone}/${lesson.beats.length}</span>
+        </button>
+        <button type="button" class="lt-mode-btn ${curMode === 'drills' ? 'active' : ''}" data-lt-mode="drills" role="tab" aria-selected="${curMode === 'drills'}">
+          🧮 Thực hành tính <span class="badge ${dDone === drills.length && drills.length > 0 ? 'badge-emerald' : 'badge-violet'}">${dDone}/${drills.length}</span>
+        </button>
+        <button type="button" class="lt-mode-btn ${curMode === 'tips' ? 'active' : ''}" data-lt-mode="tips" role="tab" aria-selected="${curMode === 'tips'}">
+          💡 Mẹo trực quan <span class="badge ${tDone === tips.length && tips.length > 0 ? 'badge-emerald' : 'badge-amber'}">${tDone}/${tips.length}</span>
+        </button>`;
+      modeBarEl.querySelectorAll('[data-lt-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          curMode = btn.dataset.ltMode;
+          renderCurrentView();
+        });
+      });
+    }
+
+    function renderDrillsMode(lesson) {
+      stopAutoPlay();
+      const MD = global.MMMathDrills;
+      const drills = MD ? MD.getByLesson(lesson.id) : [];
+      if (!drills.length) {
+        narrativePane.innerHTML = '<div class="callout">Chương này chưa có bài thực hành.</div>';
+        simPane.innerHTML = '';
+        return;
+      }
+      curDrillIdx = Math.max(0, Math.min(drills.length - 1, curDrillIdx));
+      const d = drills[curDrillIdx];
+      const solvedSet = MD.getSolvedSet();
+      const isSolved = solvedSet.has(d.id);
+      const draft = MD.getDraft(d.id);
+      const lastRes = drillResults[d.id] || null;
+      const hintOpen = !!drillHintsOpen[d.id];
+      const solOpen = !!drillSolOpen[d.id];
+
+      let inputHtml = '';
+      if (d.kind === 'select') {
+        const chosenIdx = draft !== '' ? Number(draft) : -1;
+        inputHtml = `
+          <div class="lt-check-opts mt-2" id="lt-drill-select-opts">
+            ${(d.choices || []).map((c, idx) => `
+              <button type="button" class="lt-check-btn ${chosenIdx === idx ? 'selected' : ''}" data-drill-choice="${idx}">
+                <span class="badge ${chosenIdx === idx ? 'badge-emerald' : 'badge-cyan'}" style="flex-shrink:0">${['A', 'B', 'C', 'D'][idx] || idx + 1}</span>
+                <span>${GT.formatInlineMarkdown(c)}</span>
+              </button>`).join('')}
+          </div>`;
+      } else {
+        inputHtml = `
+          <div class="mt-3">
+            <label for="lt-drill-input" class="text-sm fw-700" style="display:block;margin-bottom:6px">Nhập đáp án của bạn (${d.kind === 'regex' ? 'Biểu thức Chính quy — chấm tương đương thật bằng minDFA' : (d.kind === 'set' ? 'Tập hợp trạng thái' : (d.kind === 'pair' ? 'Cặp 2 giá trị cách nhau bởi dấu phẩy' : 'Giá trị số / phân số'))}):</label>
+            <input type="text" id="lt-drill-input" class="w-full mono lt-drill-input" value="${esc(draft)}" placeholder="${esc(d.placeholder || '')}">
+          </div>`;
+      }
+
+      narrativePane.innerHTML = `
+        <div class="lt-phase-row">
+          <span class="badge badge-emerald">🧮 Thực hành Tính nhanh · Bài ${curDrillIdx + 1}/${drills.length}</span>
+          <span class="badge badge-violet">${esc(d.difficulty)}</span>
+          ${isSolved ? '<span class="badge badge-emerald">✓ ĐÃ ĐẠT</span>' : ''}
+        </div>
+        <h2 class="lt-beat-title">${esc(d.title)}</h2>
+        <div class="lt-narrative-content">${GT.formatMarkdown(d.prompt)}</div>
+        ${inputHtml}
+        <div class="flex flex-wrap items-center gap-2 mt-3">
+          <button type="button" class="btn btn-emerald" id="lt-drill-check-btn">▶ Kiểm tra đáp án</button>
+          <button type="button" class="btn btn-sm" id="lt-drill-hint-btn">${hintOpen ? '🙈 Ẩn gợi ý' : '💡 Xem gợi ý'}</button>
+          <button type="button" class="btn btn-sm" id="lt-drill-sol-btn">${solOpen ? '🙈 Ẩn lời giải' : '👁 Lời giải mẫu'}</button>
+          <span class="text-sm text-muted">Nhấn <code>Enter</code> để chấm nhanh</span>
+        </div>
+        ${lastRes ? `
+          <div class="callout ${lastRes.ok ? 'callout-emerald' : 'callout-rose'} mt-3">
+            <strong>${lastRes.ok ? '✅ PASS — Chính xác!' : '❌ Chưa khớp — Thử lại nhé!'}</strong>
+            <div class="mt-1">${GT.formatMarkdown(lastRes.message)}</div>
+          </div>` : ''}
+        ${hintOpen ? `
+          <div class="callout callout-amber mt-3">
+            <strong>💡 Gợi ý tư duy:</strong>
+            <div class="mt-1">${GT.formatMarkdown(d.hint)}</div>
+          </div>` : ''}
+        ${solOpen ? `
+          <div class="lt-theorem-box mt-3">
+            <div class="lt-theorem-label">✅ Đáp án chuẩn: ${esc(d.sampleSolution)}</div>
+            <div>${GT.formatMarkdown(d.explanation)}</div>
+          </div>` : ''}`;
+
+      // Right pane: Drill checklist + live regex minDFA preview + navigation
+      let previewHtml = '';
+      if (d.kind === 'regex' && draft.trim() && AE && AE.checkEquivalence) {
+        try {
+          const dfa = AE.checkEquivalence(draft.trim(), d.expectedRegex).minDFA1;
+          previewHtml = `
+            <div class="lt-sim-card mt-3">
+              <div class="lt-sim-head"><div class="lt-sim-title">🔬 Xem trước minDFA từ Regex bạn nhập</div><span class="badge badge-cyan">${dfa.states.length} trạng thái</span></div>
+              <div class="mm-svg-wrap">${AR.renderFA(dfa, { height: 210 })}</div>
+              <div class="text-sm text-muted mt-1">Chuỗi mẫu máy bạn nhận diện: <code class="mono">${esc(AE.sampleAcceptedWords(dfa, 6).map(AE.formatWord).join(', ') || '∅')}</code></div>
+            </div>`;
+        } catch (_) {}
+      }
+
+      simPane.innerHTML = `
+        <div class="lt-sim-card">
+          <div class="lt-sim-head">
+            <div class="lt-sim-title">📋 Danh sách Thực hành — ${esc(lesson.shortTitle)}</div>
+            <span class="badge badge-emerald">${drills.filter(x => solvedSet.has(x.id)).length}/${drills.length} đạt</span>
+          </div>
+          <div class="lt-drill-list">
+            ${drills.map((item, i) => {
+              const ok = solvedSet.has(item.id);
+              return `
+                <button type="button" class="lt-drill-item ${i === curDrillIdx ? 'active' : ''} ${ok ? 'is-done' : ''}" data-lt-drill-idx="${i}">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="fw-700">Bài ${i + 1}: ${esc(item.title)}</span>
+                    <span class="badge ${ok ? 'badge-emerald' : 'badge-cyan'}">${ok ? '✓ PASS' : esc(item.difficulty)}</span>
+                  </div>
+                </button>`;
+            }).join('')}
+          </div>
+          <div class="flex flex-wrap gap-2 mt-3">
+            <button type="button" class="btn btn-sm" id="lt-drill-to-lesson">📖 Quay lại Bài giảng</button>
+            <button type="button" class="btn btn-sm btn-amber" id="lt-drill-to-tips">💡 Xem Mẹo trực quan chương này</button>
+          </div>
+        </div>
+        ${previewHtml}`;
+
+      const runCheck = () => {
+        const val = d.kind === 'select' ? MD.getDraft(d.id) : ($('lt-drill-input')?.value ?? '');
+        MD.saveDraft(d.id, val);
+        drillResults[d.id] = MD.evaluateDrill(d, val);
+        renderModeBar(lesson);
+        renderDrillsMode(lesson);
+        notifyLectureCtx();
+      };
+
+      $('lt-drill-input')?.addEventListener('input', (e) => {
+        MD.saveDraft(d.id, e.target.value);
+      });
+      $('lt-drill-input')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); runCheck(); }
+      });
+      narrativePane.querySelectorAll('[data-drill-choice]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          MD.saveDraft(d.id, btn.dataset.drillChoice);
+          renderDrillsMode(lesson);
+        });
+      });
+      $('lt-drill-check-btn')?.addEventListener('click', runCheck);
+      $('lt-drill-hint-btn')?.addEventListener('click', () => { drillHintsOpen[d.id] = !drillHintsOpen[d.id]; renderDrillsMode(lesson); });
+      $('lt-drill-sol-btn')?.addEventListener('click', () => { drillSolOpen[d.id] = !drillSolOpen[d.id]; renderDrillsMode(lesson); });
+      simPane.querySelectorAll('[data-lt-drill-idx]').forEach(btn => {
+        btn.addEventListener('click', () => { curDrillIdx = Number(btn.dataset.ltDrillIdx); renderDrillsMode(lesson); notifyLectureCtx(); });
+      });
+      $('lt-drill-to-lesson')?.addEventListener('click', () => { curMode = 'lesson'; renderCurrentView(); });
+      $('lt-drill-to-tips')?.addEventListener('click', () => { curMode = 'tips'; renderCurrentView(); });
+    }
+
+    function renderTipsMode(lesson) {
+      stopAutoPlay();
+      const VT = global.MMVisualTips;
+      const tips = VT ? VT.getByLesson(lesson.id) : [];
+      if (!tips.length) {
+        narrativePane.innerHTML = '<div class="callout">Chương này chưa có mẹo trực quan.</div>';
+        simPane.innerHTML = '';
+        return;
+      }
+      curTipIdx = Math.max(0, Math.min(tips.length - 1, curTipIdx));
+      const tip = tips[curTipIdx];
+      VT.markViewed(tip.id);
+      renderModeBar(lesson);
+      const viewedSet = VT.getViewedSet();
+      const activeSubMode = tipModes[tip.id] || tip.defaultMode || null;
+
+      narrativePane.innerHTML = `
+        <div class="lt-phase-row">
+          <span class="badge badge-amber">💡 Mẹo Trực quan · ${curTipIdx + 1}/${tips.length}</span>
+          <span class="badge badge-emerald">${esc(tip.badge)}</span>
+        </div>
+        <h2 class="lt-beat-title">${esc(tip.title)}</h2>
+        <div class="lt-narrative-content"><p>${esc(tip.summary)}</p></div>
+        ${Array.isArray(tip.modes) ? `
+          <div class="flex flex-wrap gap-2 mb-3">
+            ${tip.modes.map(m => `<button type="button" class="btn btn-sm ${activeSubMode === m.id ? 'btn-primary' : ''}" data-lt-tipmode="${esc(m.id)}">${esc(m.label)}</button>`).join('')}
+          </div>` : ''}
+        <div class="mm-svg-wrap mb-3">${tip.svg(activeSubMode)}</div>
+        <div class="lt-theorem-box">
+          <div class="lt-theorem-label">⚡ Quy tắc Vàng áp dụng ngay trong phòng thi</div>
+          <div>${GT.formatMarkdown((tip.rules || []).map(r => `- ${r}`).join('\n'))}</div>
+        </div>`;
+
+      simPane.innerHTML = `
+        <div class="lt-sim-card">
+          <div class="lt-sim-head">
+            <div class="lt-sim-title">💡 Bộ Mẹo Đọc nhanh — ${esc(lesson.shortTitle)}</div>
+            <span class="badge badge-emerald">${tips.filter(t => viewedSet.has(t.id)).length}/${tips.length} đã xem</span>
+          </div>
+          <div class="lt-drill-list">
+            ${tips.map((t, i) => `
+              <button type="button" class="lt-drill-item ${i === curTipIdx ? 'active' : ''} ${viewedSet.has(t.id) ? 'is-done' : ''}" data-lt-tip-idx="${i}">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="fw-700">${i + 1}. ${esc(t.title)}</span>
+                  <span class="badge ${viewedSet.has(t.id) ? 'badge-emerald' : 'badge-amber'}">${viewedSet.has(t.id) ? '✓ Đã xem' : esc(t.badge)}</span>
+                </div>
+              </button>`).join('')}
+          </div>
+          <div class="callout mt-3" style="margin-bottom:0">
+            <strong>🧭 Bước tiếp theo gợi ý:</strong> Sau khi nắm mẹo đọc nhanh, hãy thử sức ngay với 2 bài tự kiểm chứng tính tay hoặc quay lại mô phỏng trực quan!
+            <div class="flex flex-wrap gap-2 mt-2">
+              <button type="button" class="btn btn-sm btn-emerald" id="lt-tip-to-drills">🧮 Sang Thực hành tính</button>
+              <button type="button" class="btn btn-sm" id="lt-tip-to-lesson">📖 Quay lại Bài giảng</button>
+            </div>
+          </div>
+        </div>`;
+
+      narrativePane.querySelectorAll('[data-lt-tipmode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          tipModes[tip.id] = btn.dataset.ltTipmode;
+          renderTipsMode(lesson);
+        });
+      });
+      simPane.querySelectorAll('[data-lt-tip-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          curTipIdx = Number(btn.dataset.ltTipIdx);
+          renderTipsMode(lesson);
+          notifyLectureCtx();
+        });
+      });
+      $('lt-tip-to-drills')?.addEventListener('click', () => { curMode = 'drills'; renderCurrentView(); });
+      $('lt-tip-to-lesson')?.addEventListener('click', () => { curMode = 'lesson'; renderCurrentView(); });
+    }
+
     function renderChrome() {
       const lesson = getCurLesson();
       const beat = getCurBeat();
 
-      // Mark current beat as visited/completed
-      progress.completed.add(beat.id);
-      progress.lastLesson = lesson.id;
-      progress.lastBeat = curBeatIdx;
-      saveProgress(progress);
+      // Mark current beat as visited/completed when in lesson mode
+      if (curMode === 'lesson') {
+        progress.completed.add(beat.id);
+        progress.lastLesson = lesson.id;
+        progress.lastBeat = curBeatIdx;
+        saveProgress(progress);
+        if (global.AppBridge && global.AppBridge.notifyProgressChanged) {
+          global.AppBridge.notifyProgressChanged();
+        }
+      }
 
       if (lessonSel) lessonSel.value = lesson.id;
+      renderModeBar(lesson);
 
       // Progress rail segments
       if (progressRail) {
         progressRail.innerHTML = lesson.beats.map((b, idx) => `
-          <button type="button" class="lt-progress-seg ${idx === curBeatIdx ? 'current' : (progress.completed.has(b.id) ? 'done' : '')}" data-lt-seg="${idx}" title="Chặng ${idx + 1}: ${esc(b.title)}"></button>
+          <button type="button" class="lt-progress-seg ${curMode === 'lesson' && idx === curBeatIdx ? 'current' : (progress.completed.has(b.id) ? 'done' : '')}" data-lt-seg="${idx}" title="Chặng ${idx + 1}: ${esc(b.title)}"></button>
         `).join('');
         progressRail.querySelectorAll('[data-lt-seg]').forEach(seg => {
-          seg.addEventListener('click', () => goTo(curLessonIdx, Number(seg.dataset.ltSeg)));
+          seg.addEventListener('click', () => { curMode = 'lesson'; goTo(curLessonIdx, Number(seg.dataset.ltSeg)); });
         });
       }
 
       // Bottom beat pills
       if (beatPillsEl) {
         beatPillsEl.innerHTML = lesson.beats.map((b, idx) => `
-          <button type="button" class="lt-beat-pill ${idx === curBeatIdx ? 'active' : (progress.completed.has(b.id) ? 'done' : '')}" data-lt-pill="${idx}">${idx + 1}. ${esc(b.phase.replace(/^[^\s]+\s*/, ''))}</button>
+          <button type="button" class="lt-beat-pill ${curMode === 'lesson' && idx === curBeatIdx ? 'active' : (progress.completed.has(b.id) ? 'done' : '')}" data-lt-pill="${idx}">${idx + 1}. ${esc(b.phase.replace(/^[^\s]+\s*/, ''))}</button>
         `).join('');
         beatPillsEl.querySelectorAll('[data-lt-pill]').forEach(p => {
-          p.addEventListener('click', () => goTo(curLessonIdx, Number(p.dataset.ltPill)));
+          p.addEventListener('click', () => { curMode = 'lesson'; goTo(curLessonIdx, Number(p.dataset.ltPill)); });
         });
       }
 
       const prevBtn = $('lt-prev-btn');
       const nextBtn = $('lt-next-btn');
       if (prevBtn) {
-        prevBtn.disabled = curLessonIdx === 0 && curBeatIdx === 0;
-        prevBtn.textContent = curBeatIdx > 0 ? '◀ Chặng trước' : (curLessonIdx > 0 ? `◀ Bài ${lessons[curLessonIdx - 1].number}` : '◀ Chặng trước');
+        prevBtn.disabled = curLessonIdx === 0 && curBeatIdx === 0 && curMode === 'lesson';
+        prevBtn.textContent = curMode !== 'lesson' ? '◀ Về Bài giảng' : (curBeatIdx > 0 ? '◀ Chặng trước' : (curLessonIdx > 0 ? `◀ Bài ${lessons[curLessonIdx - 1].number}` : '◀ Chặng trước'));
       }
       if (nextBtn) {
         const isLastBeat = curBeatIdx >= lesson.beats.length - 1;
         const hasNextLesson = curLessonIdx < lessons.length - 1;
-        nextBtn.disabled = isLastBeat && !hasNextLesson;
-        if (!isLastBeat) nextBtn.textContent = 'Chặng tiếp theo ▶';
+        nextBtn.disabled = curMode === 'lesson' && isLastBeat && !hasNextLesson;
+        if (curMode !== 'lesson') nextBtn.textContent = hasNextLesson ? `Sang Bài ${lessons[curLessonIdx + 1].number} →` : '📖 Về Bài giảng';
+        else if (!isLastBeat) nextBtn.textContent = 'Chặng tiếp theo ▶';
         else if (hasNextLesson) nextBtn.textContent = `Sang Bài ${lessons[curLessonIdx + 1].number}: ${lessons[curLessonIdx + 1].shortTitle} →`;
         else nextBtn.textContent = '🏆 Đã hoàn tất 9 Bài giảng!';
       }
@@ -989,21 +1246,37 @@
       }
     }
 
-    function goTo(lessonIdx, beatIdx) {
-      curLessonIdx = Math.max(0, Math.min(lessons.length - 1, lessonIdx));
+    function renderCurrentView() {
       const lesson = getCurLesson();
-      curBeatIdx = Math.max(0, Math.min(lesson.beats.length - 1, beatIdx));
       const beat = getCurBeat();
-      initBeatStageState(beat);
       renderChrome();
-      renderNarrative(lesson, beat);
-      renderSimStage();
+      if (curMode === 'drills') {
+        renderDrillsMode(lesson);
+      } else if (curMode === 'tips') {
+        renderTipsMode(lesson);
+      } else {
+        renderNarrative(lesson, beat);
+        renderSimStage();
+      }
       if (narrativePane) narrativePane.scrollTop = 0;
       if (simPane) simPane.scrollTop = 0;
       notifyLectureCtx();
     }
 
-    function openLecture(lessonId, beatIdx = 0) {
+    function goTo(lessonIdx, beatIdx, mode) {
+      curLessonIdx = Math.max(0, Math.min(lessons.length - 1, lessonIdx));
+      const lesson = getCurLesson();
+      curBeatIdx = Math.max(0, Math.min(lesson.beats.length - 1, beatIdx));
+      curDrillIdx = 0;
+      curTipIdx = 0;
+      if (mode) curMode = mode;
+      else curMode = 'lesson';
+      const beat = getCurBeat();
+      initBeatStageState(beat);
+      renderCurrentView();
+    }
+
+    function openLecture(lessonId, beatIdx = 0, mode = 'lesson') {
       const targetId = lessonId || (global.AppBridge && global.AppBridge.activeSubTab) || progress.lastLesson;
       const idx = lessons.findIndex(l => l.id === targetId);
       isOpen = true;
@@ -1013,8 +1286,9 @@
         if (global.AppBridge.closeTheoryDrawer) global.AppBridge.closeTheoryDrawer();
         if (global.AppBridge.closeRefSheetDrawer) global.AppBridge.closeRefSheetDrawer();
         if (global.AppBridge.closeAiDrawer) global.AppBridge.closeAiDrawer();
+        if (global.AppBridge.closeProgressTree) global.AppBridge.closeProgressTree();
       }
-      goTo(idx >= 0 ? idx : 0, beatIdx);
+      goTo(idx >= 0 ? idx : 0, beatIdx, mode);
     }
 
     function closeLecture() {
@@ -1058,11 +1332,17 @@
       if (global.AppBridge?.openExamTopic) global.AppBridge.openExamTopic(id);
     });
     $('lt-prev-btn')?.addEventListener('click', () => {
+      if (curMode !== 'lesson') { curMode = 'lesson'; renderCurrentView(); return; }
       if (curBeatIdx > 0) goTo(curLessonIdx, curBeatIdx - 1);
       else if (curLessonIdx > 0) goTo(curLessonIdx - 1, lessons[curLessonIdx - 1].beats.length - 1);
     });
     $('lt-next-btn')?.addEventListener('click', () => {
       const lesson = getCurLesson();
+      if (curMode !== 'lesson') {
+        if (curLessonIdx < lessons.length - 1) goTo(curLessonIdx + 1, 0, 'lesson');
+        else { curMode = 'lesson'; renderCurrentView(); }
+        return;
+      }
       if (curBeatIdx < lesson.beats.length - 1) goTo(curLessonIdx, curBeatIdx + 1);
       else if (curLessonIdx < lessons.length - 1) goTo(curLessonIdx + 1, 0);
     });
@@ -1077,11 +1357,12 @@
       if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
       if (e.key === 'Escape') {
         if (global.AppBridge && global.AppBridge.isAiDrawerOpen && global.AppBridge.isAiDrawerOpen()) return;
+        if (global.AppBridge && global.AppBridge.isProgressTreeOpen && global.AppBridge.isProgressTreeOpen()) return;
         if (roadmapPanel?.classList.contains('open')) roadmapPanel.classList.remove('open');
         else closeLecture();
-      } else if (e.key === 'ArrowRight') {
+      } else if (e.key === 'ArrowRight' && curMode === 'lesson') {
         $('lt-next-btn')?.click();
-      } else if (e.key === 'ArrowLeft') {
+      } else if (e.key === 'ArrowLeft' && curMode === 'lesson') {
         $('lt-prev-btn')?.click();
       }
     });
@@ -1091,8 +1372,36 @@
       global.AppBridge.openLecture = openLecture;
       global.AppBridge.closeLecture = closeLecture;
       global.AppBridge.isLectureOpen = () => isOpen;
+      global.AppBridge.onProgressReset = global.AppBridge.onProgressReset || [];
+      global.AppBridge.onProgressReset.push(() => {
+        progress.completed = new Set();
+        Object.keys(drillResults).forEach(k => delete drillResults[k]);
+        if (isOpen) renderCurrentView();
+      });
       global.AppBridge.providers['lecture'] = () => {
         const l = getCurLesson();
+        if (curMode === 'drills' && global.MMMathDrills) {
+          const drills = global.MMMathDrills.getByLesson(l.id);
+          const d = drills[curDrillIdx];
+          if (d) {
+            const draft = global.MMMathDrills.getDraft(d.id);
+            const res = drillResults[d.id];
+            return {
+              badge: `🧮 Thực hành Bài ${l.number} • ${d.title.slice(0, 38)}`,
+              summary: `[PHÒNG GIẢNG DẠY — THỰC HÀNH TÍNH NHANH]\nBài giảng: ${l.title}\nBài tập: ${d.title}\nĐề bài: ${d.prompt}\nBài làm người dùng đang nhập: "${draft || '(chưa nhập)'}"\nKết quả kiểm tra gần nhất: ${res ? (res.ok ? 'ĐÃ ĐẠT (PASS)' : 'CHƯA ĐÚNG: ' + res.message) : 'Chưa bấm kiểm tra (chỉ gợi ý từng bước nếu được hỏi, đừng vội lộ đáp án!).'}`
+            };
+          }
+        }
+        if (curMode === 'tips' && global.MMVisualTips) {
+          const tips = global.MMVisualTips.getByLesson(l.id);
+          const tip = tips[curTipIdx];
+          if (tip) {
+            return {
+              badge: `💡 Mẹo Bài ${l.number} • ${tip.title.slice(0, 40)}`,
+              summary: `[PHÒNG GIẢNG DẠY — MẸO TRỰC QUAN]\nBài giảng: ${l.title}\nMẹo đang xem: ${tip.title}\nTóm tắt: ${tip.summary}\nQuy tắc vàng:\n${(tip.rules || []).join('\n')}`
+            };
+          }
+        }
         const b = getCurBeat();
         const s = stageState || {};
         const simBrief = [

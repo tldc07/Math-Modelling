@@ -30,6 +30,7 @@
 
     <div class="header-actions">
       <button class="btn btn-primary btn-sm" id="lecture-open-header-btn" title="Mở Chế độ Giảng dạy Toàn màn hình — Hệ thống hóa kiến thức từ gốc tới ngọn kèm mô phỏng trực quan từng bước">🎓 Bài giảng</button>
+      <button class="btn btn-emerald btn-sm" id="pt-header-btn" title="Mở Cây Tiến độ Học tập CO2011 (theo dõi bài giảng, thực hành tính, đề thi &amp; mẹo trực quan)">🌳 Tiến độ (0%)</button>
       <button class="btn btn-amber btn-sm" id="ref-sheet-open-btn" title="Mở Bảng tra cứu nhanh Công thức, Quy tắc &amp; Bẫy thi (mở được từ mọi tab)">📐 Công thức &amp; Bẫy</button>
       <div class="theme-studio-wrap">
         <button class="btn btn-sm" id="theme-studio-btn" title="Tùy biến Phong cách (Hoạt hình, Tranh vẽ, Minimalism, Technical), Bảng màu &amp; Font chữ">🎨 Giao diện</button>
@@ -955,6 +956,21 @@
     <div class="mr-body" id="mr-body"></div>
   </aside>
 
+  <!-- ==================== LEARNING PROGRESS TREE DRAWER (CO2011) ==================== -->
+  <aside class="pt-drawer" id="progress-tree-drawer" aria-label="Cây Tiến độ Học tập CO2011">
+    <div class="pt-header">
+      <div class="flex items-center gap-2" style="min-width:0;flex:1">
+        <strong style="font-size:14.5px;color:var(--emerald);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🌳 Cây Tiến độ Học tập CO2011</strong>
+        <span class="badge badge-emerald mono" id="pt-total-badge" style="flex-shrink:0">0%</span>
+      </div>
+      <div class="flex items-center gap-2" style="flex-shrink:0">
+        <button type="button" class="btn btn-sm" id="pt-reset-btn" title="Đặt lại toàn bộ tiến độ học tập">↺ Đặt lại</button>
+        <button type="button" class="btn btn-sm btn-rose" id="pt-close-btn" title="Đóng ngăn kéo (Esc)">✕ Đóng</button>
+      </div>
+    </div>
+    <div class="pt-body" id="pt-body"></div>
+  </aside>
+
   <!-- ==================== FLOATING GEMINI AI SLIDE-OVER DRAWER ==================== -->
   <button class="ai-fab" id="ai-drawer-fab" title="Mở nhanh trợ lý Gemini theo đúng bài mô phỏng / đề thi bạn đang xem">
     <span class="ai-fab-dot"></span>
@@ -1013,15 +1029,19 @@
         <select id="lt-lesson-select" class="lt-lesson-select" title="Chọn bài giảng trong 9 chương CO2011"></select>
       </div>
       <div class="lt-topbar-actions">
-        <button type="button" class="btn btn-sm btn-emerald" id="lt-roadmap-btn" title="Xem Bản đồ Kiến thức liên kết toàn khóa">🗺 Bản đồ Kiến thức</button>
-        <button type="button" class="btn btn-sm" id="lt-open-lab-btn" title="Mở phòng Lab tự do của chương đang học">🧪 Mở Lab</button>
-        <button type="button" class="btn btn-sm" id="lt-fullscreen-btn" title="Bật/tắt toàn màn hình trình duyệt (F11)">⛶ Toàn màn hình</button>
+        <button type="button" class="btn btn-sm btn-emerald" id="lt-progress-tree-btn" title="Mở Cây Tiến độ Học tập CO2011">🌳 0%</button>
+        <button type="button" class="btn btn-sm" id="lt-roadmap-btn" title="Xem Bản đồ Kiến thức liên kết toàn khóa">🗺 Bản đồ</button>
+        <button type="button" class="btn btn-sm" id="lt-open-lab-btn" title="Mở phòng Lab tự do của chương đang học">🧪 Lab</button>
+        <button type="button" class="btn btn-sm" id="lt-fullscreen-btn" title="Bật/tắt toàn màn hình trình duyệt (F11)">⛶ Toàn màn</button>
         <button type="button" class="btn btn-sm" id="lt-theme-btn" title="Đổi giao diện / cỡ chữ">🎨</button>
         <button type="button" class="btn btn-sm btn-rose" id="lt-close-btn" title="Thoát chế độ giảng bài (Esc)">✕ Thoát</button>
       </div>
     </div>
 
     <div class="lt-progress-rail" id="lt-progress-rail" aria-label="Tiến trình bài giảng"></div>
+
+    <!-- 3-Mode Bar inside Full-Screen Lecture Theatre (Lesson | Math Drills | Visual Tips) -->
+    <div class="lt-mode-bar" id="lt-mode-bar" role="tablist" aria-label="Chế độ trong Phòng Giảng dạy"></div>
 
     <!-- Dropdown Concept Knowledge Graph Roadmap -->
     <div class="lt-roadmap-panel" id="lt-roadmap-panel"></div>
@@ -1055,7 +1075,12 @@
   <script src="js/dynamics-labs-ui.js"></script>
   <script src="js/lecture-curriculum-part1.js"></script>
   <script src="js/lecture-curriculum-part2.js"></script>
+  <script src="js/visual-tips-data.js"></script>
+  <script src="js/math-drills-data.js"></script>
+  <script src="js/gemini-mock-exams-data.js"></script>
   <script src="js/lecture-mode-ui.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/progress-tree-ui.js"></script>
+  <script src="js/real-exam-ui.js"></script>
 </body>
 </html>

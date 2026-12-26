@@ -19,6 +19,17 @@
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
+  const EXAM_ANS_STORAGE_KEY = 'hcmut_mm_exam_answers_v1';
+  function loadSavedExamAnswers() {
+    try {
+      const o = JSON.parse(localStorage.getItem(EXAM_ANS_STORAGE_KEY) || '{}');
+      return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+    } catch (_) { return {}; }
+  }
+  function saveExamAnswers(obj) {
+    try { localStorage.setItem(EXAM_ANS_STORAGE_KEY, JSON.stringify(obj || {})); } catch (_) {}
+  }
+
   /* ------------------------------------------------------------------------
      Shared App Bridge (Live Context Sync + Deep-Link Navigation + Walkthrough)
      ------------------------------------------------------------------------ */
@@ -28,8 +39,13 @@
     providers: {},
     onContextChanged: [],
     onKeyChanged: [],
-    examAnswers: {},
+    examAnswers: loadSavedExamAnswers(),
     onExamAnswersChanged: [],
+    onProgressChanged: [],
+    onProgressReset: [],
+    notifyProgressChanged() {
+      this.onProgressChanged.forEach(fn => { try { fn(); } catch (_) {} });
+    },
     switchMainTab: null,
     switchSubTab: null,
     openExamQuestion: null,
@@ -147,6 +163,7 @@
       this.onKeyChanged.forEach(fn => fn());
     },
     notifyExamAnswers() {
+      saveExamAnswers(this.examAnswers);
       this.onExamAnswersChanged.forEach(fn => fn());
     },
     renderWalkthroughBox(containerEl, { title, subtitle, steps }) {
@@ -1454,11 +1471,15 @@
       $('exam-list').innerHTML = list.map((q, i) => {
         const chosen = answers[q.id];
         const stCls = chosen !== undefined ? (chosen === q.answer ? ' answered-correct' : ' answered-wrong') : '';
+        const isFlagged = !!(window.ExamFlags && window.ExamFlags.has(q.id));
         return `
           <div class="exam-list-item ${q.id === selectedId ? 'selected' : ''}${stCls}" data-qid="${q.id}">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
               <span class="badge badge-cyan">${esc(q.source)}</span>
-              ${chosen !== undefined ? (chosen === q.answer ? '<span class="badge badge-emerald">✓ Đúng</span>' : '<span class="badge badge-rose">✕ Sai</span>') : ''}
+              <div class="flex items-center gap-1">
+                ${isFlagged ? '<span class="badge badge-amber" title="Đã lưu vào Kho lưu trữ">🚩</span>' : ''}
+                ${chosen !== undefined ? (chosen === q.answer ? '<span class="badge badge-emerald">✓ Đúng</span>' : '<span class="badge badge-rose">✕ Sai</span>') : ''}
+              </div>
             </div>
             <div class="fw-700" style="font-size:13px">${i + 1}. ${GT.formatInlineMarkdown(q.title)}</div>
           </div>`;
@@ -1479,11 +1500,18 @@
       const letters = ['A', 'B', 'C', 'D', 'E'];
       const inlineSvg = q.inlineFA ? `<div class="exam-inline-svg">${AR.renderFA(resolveFA(q.inlineFA), { height: 225 })}</div>` : '';
 
+      const flagEntry = (window.ExamFlags && window.ExamFlags.get(q.id)) || null;
+      const isArchived = !!flagEntry;
+
       $('exam-question-card').innerHTML = `
         <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
           <span class="badge badge-violet">${esc(q.source)}</span>
-          <button class="btn btn-sm btn-emerald" id="exam-sync-viz-btn">🔄 Đồng bộ lại mô phỏng bên phải</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="btn btn-sm exam-flag-btn ${isArchived ? 'is-flagged' : ''}" id="exam-flag-toggle-btn" title="${isArchived ? 'Gỡ khỏi Kho lưu trữ câu cần lưu ý' : 'Đánh dấu lưu ý & đưa vào Kho lưu trữ để ôn lại'}">${isArchived ? '🚩 Đã lưu (Archive)' : '⚐ Đánh dấu lưu ý'}</button>
+            <button class="btn btn-sm btn-emerald" id="exam-sync-viz-btn">🔄 Đồng bộ lại mô phỏng bên phải</button>
+          </div>
         </div>
+        ${isArchived ? `<div class="exam-flag-note-wrap mb-2"><input type="text" class="exam-flag-note-input" id="exam-flag-note-input" value="${esc(flagEntry.note || '')}" placeholder="📝 Ghi chú cá nhân cho câu này (tự lưu vào Kho lưu trữ)..."></div>` : ''}
         <h3 style="font-size:15.5px;margin-bottom:10px">${GT.formatInlineMarkdown(q.title)}</h3>
         <div style="margin-bottom:10px;line-height:1.65">${GT.formatMarkdown(q.question)}</div>
         ${inlineSvg}
@@ -1516,6 +1544,14 @@
         });
       });
 
+      $('exam-flag-toggle-btn')?.addEventListener('click', () => {
+        if (!window.ExamFlags) return;
+        window.ExamFlags.toggle(q, 'quiz');
+        renderList(); renderQuestion();
+      });
+      $('exam-flag-note-input')?.addEventListener('input', (e) => {
+        if (window.ExamFlags) window.ExamFlags.setNote(q.id, e.target.value);
+      });
       $('exam-sync-viz-btn')?.addEventListener('click', () => {
         if (sideViz && q.vizConfig) sideViz.loadConfig({ ...q.vizConfig, title: 'Mô phỏng: ' + q.source });
       });
@@ -1549,6 +1585,12 @@
       updateScore(); renderList();
       if (appBridge.activeMainTab === 'exam') renderQuestion();
     });
+    if (window.ExamFlags && window.ExamFlags.onChanged) {
+      window.ExamFlags.onChanged(() => {
+        renderList();
+        if (appBridge.activeMainTab === 'exam') renderQuestion();
+      });
+    }
 
     appBridge.openExamQuestion = (qid) => {
       currentSet = 'all'; currentFilter = 'all'; searchQuery = '';

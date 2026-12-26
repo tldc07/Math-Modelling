@@ -37,8 +37,10 @@ Mở trực tiếp một trong các tệp sau bằng trình duyệt (Chrome, Edg
 Khác với **Sổ tay Lý thuyết** (rút gọn công thức & dạng bài trọng tâm đi thi), **Phòng Giảng dạy Toàn màn hình** (mở qua nút `🎓 Bài giảng` trên thanh tiêu đề, nút `🎓 Giảng bài chi tiết (Toàn màn hình)` trên từng Lab, hoặc mở thẳng [`mm-studio/lecture-mode.html`](mm-studio/lecture-mode.html)) trình chiếu toàn màn hình một giáo trình hệ thống gồm **9 Bài giảng liên kết chặt chẽ từ Bài 1 → Bài 9**:
 - **Mạch sư phạm 5 bước chuẩn mực cho từng chương:** `🌱 Khởi nguồn (Trực giác)` → `🧱 Nền tảng (Hình thức hóa)` → `🔬 Cơ chế (Mô phỏng từng bước)` → `📐 Định lý & Chứng minh` → `🔗 Kết nối (Cầu nối liên chương + Câu hỏi tự kiểm chứng Micro-Check)`.
 - **Trình chiếu chia đôi toàn màn hình:** Cột trái là bài giảng sâu sắc kèm khung Định lý/Chứng minh và Micro-Check; cột phải là **16 sân khấu mô phỏng sống tương tác trực tiếp** (chạy băng truy vết DFA/ε-NFA từng ký tự, Subset Construction từng bước BFS, bảng phân lớp `cl_0 → cl_n` từng vòng, khử GTG từng nút, trò chơi Pumping Lemma, kéo thanh trượt `r` chứng kiến Logistic rẽ nhánh sang Chaos & Hiệu ứng cánh bướm, đổi điều kiện đầu Markov chứng kiến tính độc lập, kéo `h` vượt ngưỡng sụp đổ `h_c = rK/4`, giảm bước nhảy `h` so sánh sai số Euler/Heun/RK4, và click thả quỹ đạo trên Mặt phẳng pha 2D + Biểu đồ Poincaré).
-- **🗺 Bản đồ Kiến thức Liên kết & Lưu tiến độ học:** Xem toàn bộ chuỗi liên kết 9 chương, theo dõi số chặng đã hoàn tất (`localStorage`), điều hướng bằng phím mũi tên `← / →` và nút `⛶ Toàn màn hình trình duyệt`.
-- **✨ Ngăn kéo Hỏi Gemini AI ngay trong Phòng Giảng dạy:** Nút nổi ở góc dưới bên phải cho phép đóng/mở khung chat Gemini song song không che bài giảng, tự động đồng bộ ngữ cảnh chặng học & tham số mô phỏng trực tiếp (nhấn `Esc` ưu tiên đóng ngăn kéo trước).
+- **🗺 Bản đồ Kiến thức Liên kết & 🌳 Cây Tiến độ Học tập SVG (`#progress-tree-drawer`):** Mở qua nút `🌳 Tiến độ (X%)` trên thanh tiêu đề hoặc nút `🌳 X%` trong Phòng Giảng dạy — trực quan hóa lộ trình 2 nhánh (Phần I Automata & Phần II Hệ Động lực) và tự động tổng hợp bền vững (`localStorage`) **4 luồng học tập**: **40% Bài giảng (28 chặng) · 25% Thực hành tính (18 bài) · 25% Ngân hàng Đề thi (110 câu) · 10% Mẹo trực quan SVG (18 mẹo)**, kèm điểm Thi thật cao nhất và nút nhảy 1 chạm vào đúng phần cần ôn.
+- **🧮 Thực hành Tính nhanh & Chấm tự động (`math-drills-data.js` — 18 bài × 9 chương):** Tích hợp trực tiếp thành tab trong từng Bài giảng; hỗ trợ chấm tương đương ngôn ngữ Regex thật bằng `AutomataEngine.checkEquivalence` (trả về phản ví dụ ngắn nhất & xem trước minDFA!), chấm tập hợp trạng thái, giá trị số/phân số, cặp tọa độ $(x^*, y^*)$ và phân loại điểm cân bằng.
+- **💡 18 Mẹo Đọc nhanh & Sơ đồ SVG Trực quan (`visual-tips-data.js` — 2 mẹo / chương):** Tích hợp ngay trong từng Bài giảng (Hình ảnh hộp `∅ vs {ε}`, Bộ tứ Kleene, Bộ lọc 3 giây DFA/NFA/ε-NFA, Gộp hàng Subset, Phản ví dụ đảo `F`, Ma trận tương tác 4 phép toán Product `∩/∪/\/△`, Cầu tắt GTG, La bàn Pumping `i=0 vs i=2`, Thước 5 vùng `f'(x*)`, 4 mốc Logistic, Đổi chéo Markov, Đường cong SIR, Đường pha & `h_c=rK/4`, Euler/Heun/RK4 & A-stable, Parabol Poincaré 6 loại & Volterra).
+- **✨ Ngăn kéo Hỏi Gemini AI ngay trong Phòng Giảng dạy:** Nút nổi ở góc dưới bên phải cho phép đóng/mở khung chat Gemini song song không che bài giảng, tự động đồng bộ ngữ cảnh trực tiếp cho cả 3 chế độ (**Bài giảng · Thực hành tính · Mẹo trực quan**).
 
 ### 1. Tab 1 — Lý thuyết & 9 Phòng thí nghiệm Mô phỏng Trực quan
 
@@ -85,7 +87,10 @@ Mỗi phân hệ đều có **preset trích trực tiếp từ Slide, Handout HK
 - Bao quát trọn bộ **110 câu hỏi (0 trùng lặp)** chia thành **13 bộ đề** lấy từ tài liệu thật trong repo:
   - **Automata (66 câu):** Slide Ch4 + `main-4.tex` + Exo 1–2, Bộ Ôn tập 30 câu (Mai Xuân Toàn / Mã 1712–2212), HK241 (4111), HK231 (1821), HK213 (2371), HK201 (2811), HK192 (2571), HK182 (1811) / HK191 / HK171.
   - **Hệ Động lực (44 câu):** Handout HK261 4 Bài giảng + MM5, Cuối kỳ HK241 (4111/4101), Quiz 3 & Quiz 4 (HK233 & HK241), Cuối kỳ HK233 / HK191 / HK182, HK201 (Euler/RK), HK192 (SIR) & HK171 (Markov).
-- Tự động vẽ sơ đồ Automaton ngay trong đề bài (`inlineFA`) và đồng bộ tức thì mô hình câu hỏi sang **Cửa sổ Trực quan hóa bên phải** (hỗ trợ cả 12 chế độ mô phỏng).
+- Tự động vẽ sơ đồ Automaton ngay trong đề bài (`inlineFA`), **tự lưu bền vững đáp án vào `localStorage`**, hỗ trợ nút **`⚐ Đánh dấu lưu ý`** kèm ghi chú cá nhân đồng bộ 2 chiều với Kho Lưu trữ, và đồng bộ tức thì mô hình câu hỏi sang **Cửa sổ Trực quan hóa bên phải** (hỗ trợ cả 12 chế độ mô phỏng).
+- **🎯 Chế độ Thi thật Toàn màn hình CBT (`#real-exam-overlay`) + 2 Đề thi thử HK261 (50 câu do Gemini tạo) + 🗄 Kho Lưu trữ (`ExamFlags`):**
+  - Mở từ nút `🎯 Thi thật` trên thanh tiêu đề hoặc `🎯 Chế độ Thi thật` / `🗄 Lưu trữ (N)` ở Tab 2: gồm **6 bộ đề chính thức HCMUT** và **2 bộ Đề thi thử Cuối kỳ HK261 (`2 × 25 = 50 câu MCQ`)** gắn nhãn rõ `✨ Do Gemini tạo`.
+  - Khi đang thi **ẩn hoàn toàn** tựa đề gợi ý, chủ đề, giải thích, mô phỏng và AI (vẫn hiển thị hình vẽ đề bài `inlineFA` nếu có), đi kèm đồng hồ đếm ngược, nút Tạm dừng che đề (`Pause Shield`), bản đồ câu hỏi, cắm cờ xem lại, phím tắt (`A–D`, `←/→`, `F`), tự lưu bài dở, tự nộp khi hết giờ, chấm thang `/10`, phân tích độ chính xác từng chuyên đề từ yếu → mạnh, lịch sử 20 lần thi, và **Kho Lưu trữ Câu cần lưu ý** hỗ trợ tìm kiếm/lọc/ghi chú và **thi lại riêng bộ câu đã lưu**!
 
 ---
 
@@ -138,8 +143,13 @@ Mỗi phân hệ đều có **preset trích trực tiếp từ Slide, Handout HK
 │       ├── dynamics-labs-ui.js         # UI Controller & SideViz cho 4 Lab Hệ Động lực (Labs 6–9)
 │       ├── lecture-curriculum-part1.js # Giáo trình Từ gốc đến ngọn Phần I: Automata (Bài 1–5)
 │       ├── lecture-curriculum-part2.js # Giáo trình Từ gốc đến ngọn Phần II: Hệ Động lực (Bài 6–9)
-│       ├── lecture-mode-ui.js          # Phòng Giảng dạy Toàn màn hình (16 Sân khấu Mô phỏng + Roadmap)
-│       └── app.js                      # Controller trung tâm, AppBridge, 5 Lab Automata, Tab 2/3 & 3 Drawers
+│       ├── visual-tips-data.js         # 18 Mẹo Đọc nhanh & Sơ đồ SVG Trực quan cho 9 chương
+│       ├── math-drills-data.js         # 18 Bài Thực hành Tính nhanh & Bộ chấm tự động (Regex/Số/Tập hợp)
+│       ├── gemini-mock-exams-data.js   # 2 Đề thi thử Cuối kỳ HK261 do Gemini tạo (50 câu MCQ)
+│       ├── lecture-mode-ui.js          # Phòng Giảng dạy Toàn màn hình (3 chế độ: Giảng / Thực hành / Mẹo)
+│       ├── progress-tree-ui.js         # Cây Tiến độ Học tập SVG CO2011 (4 luồng học + nhảy 1 chạm)
+│       ├── real-exam-ui.js             # Chế độ Thi thật CBT Toàn màn hình + Kho Lưu trữ ExamFlags
+│       └── app.js                      # Controller trung tâm, AppBridge, 5 Lab Automata, Tab 2/3 & Drawers
 ├── Automata/                           # Slide gốc, main-4.tex, bài tập & đề ôn Automata
 ├── Dynamical System/                   # Handout HK261 4 bài giảng & slide MM5 Hệ Động lực
 ├── De thi cac nam/                     # Tập hợp đề thi & lời giải các học kỳ HCMUT
