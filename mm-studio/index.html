@@ -893,8 +893,11 @@
 
           <div class="chat-messages" id="ai-chat-messages"></div>
 
-          <div class="flex gap-2">
-            <textarea id="ai-user-input" rows="2" style="flex:1;resize:none" placeholder="Đặt câu hỏi về Automata / Hệ Động lực, nhập đáp án (A/B/C/D) cho bài quiz, hoặc nhờ mô phỏng mô hình bất kỳ... (Enter để gửi)"></textarea>
+          <div class="ai-attach-preview" id="ai-attach-preview" style="display:none"></div>
+          <div class="ai-composer-row">
+            <input type="file" id="ai-file-input" multiple accept="image/*,application/pdf,.txt,.md,.csv,.tsv,.json,.py,.tex,.log,.js,.ts,.html,.css,.yml,.yaml,.xml" style="display:none">
+            <button type="button" class="btn btn-sm ai-attach-btn" id="ai-attach-btn" title="Đính kèm ảnh, PDF hoặc tệp văn bản/code (hỗ trợ Ctrl/⌘+V dán ảnh hoặc kéo thả)">📎</button>
+            <textarea id="ai-user-input" rows="2" style="flex:1;min-width:0;resize:none" placeholder="Hỏi bài, Ctrl/⌘+V dán ảnh chụp đề, bấm 📎 gửi PDF/tệp... (Enter để gửi)"></textarea>
             <button class="btn btn-primary" id="ai-send-btn" style="padding:0 18px">Gửi ➤</button>
           </div>
         </div>
@@ -1049,8 +1052,11 @@
 
     <div class="ai-drawer-messages" id="drawer-chat-messages"></div>
 
+    <div class="ai-attach-preview ai-drawer-attach-preview" id="drawer-attach-preview" style="display:none"></div>
     <div class="ai-drawer-footer">
-      <textarea id="drawer-user-input" rows="2" style="flex:1;resize:none;font-size:12.5px" placeholder="Hỏi nhanh về mô hình bên trái... (Enter để gửi)"></textarea>
+      <input type="file" id="drawer-file-input" multiple accept="image/*,application/pdf,.txt,.md,.csv,.tsv,.json,.py,.tex,.log,.js,.ts,.html,.css,.yml,.yaml,.xml" style="display:none">
+      <button type="button" class="btn btn-sm ai-attach-btn" id="drawer-attach-btn" title="Đính kèm ảnh, PDF hoặc tệp văn bản/code (hỗ trợ Ctrl/⌘+V dán ảnh hoặc kéo thả)">📎</button>
+      <textarea id="drawer-user-input" rows="2" style="flex:1;min-width:0;resize:none;font-size:12.5px" placeholder="Hỏi nhanh, Ctrl/⌘+V dán ảnh hoặc bấm 📎 gửi tệp... (Enter)"></textarea>
       <button class="btn btn-primary btn-sm" id="drawer-send-btn" style="padding:0 14px">Gửi ➤</button>
     </div>
   </aside>

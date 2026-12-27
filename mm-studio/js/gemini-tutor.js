@@ -853,17 +853,113 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
     return queue.slice(0, 8);
   }
 
-  async function callGemini({ apiKey, model, history, userMessage, simContext, onStatus, onModelSwitched }) {
+  function formatFileSize(bytes) {
+    const n = Number(bytes) || 0;
+    if (n < 1024) return `${n} B`;
+    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+    return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  const TEXT_EXT_RE = /\.(txt|md|csv|tsv|json|py|tex|log|js|mjs|ts|tsx|jsx|html|css|yml|yaml|xml|sql|c|cpp|h|java|sh|ini|cfg)$/i;
+
+  function readAttachmentFile(file) {
+    return new Promise((resolve, reject) => {
+      if (!file) { reject(new Error('Không tìm thấy tệp.')); return; }
+      const name = file.name || `tep_${Date.now()}`;
+      const mime = (file.type || '').toLowerCase();
+      const size = Number(file.size) || 0;
+      const isImage = mime.startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(name);
+      const isPdf = mime === 'application/pdf' || /\.pdf$/i.test(name);
+      const isText = mime.startsWith('text/') || mime === 'application/json' || mime === 'application/xml' || TEXT_EXT_RE.test(name);
+
+      if (!isImage && !isPdf && !isText) {
+        reject(new Error(`Định dạng "${name}" chưa được hỗ trợ. Hãy gửi ảnh (PNG/JPG/WEBP/GIF), PDF hoặc tệp văn bản/code (.txt, .md, .csv, .py, .tex, .json...).`));
+        return;
+      }
+
+      if (isImage || isPdf) {
+        if (size > 10 * 1024 * 1024) {
+          reject(new Error(`Tệp "${name}" (${formatFileSize(size)}) vượt giới hạn 10 MB.`));
+          return;
+        }
+        const inferredMime = mime || (isPdf ? 'application/pdf'
+          : (/\.png$/i.test(name) ? 'image/png'
+            : (/\.webp$/i.test(name) ? 'image/webp'
+              : (/\.gif$/i.test(name) ? 'image/gif' : 'image/jpeg'))));
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error(`Không đọc được tệp "${name}".`));
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          const commaIdx = dataUrl.indexOf(',');
+          const b64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+          resolve({
+            id: 'att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            name,
+            mimeType: inferredMime,
+            size,
+            kind: 'inline',
+            isImage,
+            data: b64,
+            previewUrl: isImage ? dataUrl : ''
+          });
+        };
+        reader.readAsDataURL(file);
+        return;
+      }
+
+      if (size > 512 * 1024) {
+        reject(new Error(`Tệp văn bản "${name}" (${formatFileSize(size)}) quá lớn (tối đa 512 KB).`));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error(`Không đọc được tệp "${name}".`));
+      reader.onload = () => {
+        let content = String(reader.result || '');
+        if (content.length > 40000) {
+          content = content.slice(0, 40000) + '\n\n[...nội dung sau đã được cắt gọn để vừa giới hạn token...]';
+        }
+        resolve({
+          id: 'att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          name,
+          mimeType: mime || 'text/plain',
+          size,
+          kind: 'text',
+          isImage: false,
+          text: content,
+          previewUrl: ''
+        });
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  async function callGemini({ apiKey, model, history, userMessage, simContext, attachments, onStatus, onModelSwitched }) {
     const primaryModel = (model && String(model).trim()) || getSavedModel();
     const contents = [];
     (history || []).forEach(msg => {
+      let msgText = msg.rawText || msg.text || '';
+      if (msg.role === 'user' && Array.isArray(msg.attachmentsMeta) && msg.attachmentsMeta.length > 0) {
+        msgText += `\n[Tệp đã đính kèm ở lượt trước: ${msg.attachmentsMeta.map(a => a.name).join(', ')}]`;
+      }
       contents.push({
         role: msg.role === 'user' ? 'user' : 'model',
-        parts: [{ text: msg.rawText || msg.text }]
+        parts: [{ text: msgText }]
       });
     });
     const contextBlock = simContext ? `\n\n[NGỮ CẢNH MÀN HÌNH HIỆN TẠI CỦA NGƯỜI DÙNG]\n${simContext}` : '';
-    contents.push({ role: 'user', parts: [{ text: userMessage + contextBlock }] });
+    const attList = Array.isArray(attachments) ? attachments : [];
+    const promptBody = (userMessage && String(userMessage).trim())
+      ? userMessage
+      : 'Hãy đọc kỹ hình ảnh / tệp đính kèm này và giải thích / giải bài chi tiết từng bước giúp mình.';
+    const userParts = [{ text: promptBody + contextBlock }];
+    for (const att of attList) {
+      if (att.kind === 'inline' && att.data && att.mimeType) {
+        userParts.push({ inlineData: { mimeType: att.mimeType, data: att.data } });
+      } else if (att.kind === 'text' && att.text !== undefined) {
+        userParts.push({ text: `\n\n[TỆP ĐÍNH KÈM: ${att.name} (${att.mimeType})]\n\`\`\`\n${att.text}\n\`\`\`` });
+      }
+    }
+    contents.push({ role: 'user', parts: userParts });
 
     const body = {
       system_instruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
@@ -924,11 +1020,17 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
   }
 
   /* Offline Demo Responder tailored for Math Modelling Final */
-  function getDemoResponse(userMessage, simContext = '') {
+  function getDemoResponse(userMessage, simContext = '', attachments = []) {
     const q = (userMessage || '').toLowerCase();
     const isQuizReq = q.includes('ra 1 câu') || q.includes('đặt 1 câu') || q.includes('quiz') || q.includes('kiểm tra trắc nghiệm');
     let res;
-    if (simContext && !isQuizReq && (q.includes('màn hình') || q.includes('bên phải') || q.includes('sổ tay') || q.includes('chưa rõ') || q.includes('công thức này') || q.includes('bước này') || q.includes('hiển thị') || q.includes('bài giảng') || q.includes('chặng') || q.includes('câu này') || q.includes('bài này') || q.includes('đề bài') || q.includes('đáp án') || q.includes('chọn'))) {
+    if (Array.isArray(attachments) && attachments.length > 0) {
+      const names = attachments.map(a => `\`${a.name}\` (${formatFileSize(a.size)})`).join(', ');
+      res = {
+        cleanText: `**[Chế độ Demo — Đã nhận ${attachments.length} tệp/ảnh đính kèm!]**\n\nDanh sách tệp: ${names}.\n\nHãy dán **Gemini API Key** (miễn phí tại Google AI Studio) để Gemini đọc trực tiếp nội dung ảnh / PDF / tệp và giải chi tiết câu *"${userMessage || 'phân tích tệp đính kèm'}"*!`,
+        action: null
+      };
+    } else if (simContext && !isQuizReq && (q.includes('màn hình') || q.includes('bên phải') || q.includes('sổ tay') || q.includes('chưa rõ') || q.includes('công thức này') || q.includes('bước này') || q.includes('hiển thị') || q.includes('bài giảng') || q.includes('chặng') || q.includes('câu này') || q.includes('bài này') || q.includes('đề bài') || q.includes('đáp án') || q.includes('chọn'))) {
       res = {
         cleanText: `**[Chế độ Demo — Đã đồng bộ trực tiếp màn hình hiện tại!]**\n\nNgữ cảnh mình đang đọc được từ màn hình của bạn:\n\`\`\`\n${simContext.slice(0, 950)}${simContext.length > 950 ? '\n...(rút gọn)' : ''}\n\`\`\`\nHãy dán **Gemini API Key** (miễn phí tại Google AI Studio) ở thanh trên để Gemini giải thích chi tiết đúng câu hỏi *"${userMessage}"* theo ngữ cảnh này!`,
         action: null
@@ -998,6 +1100,7 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
     loadChatHistory, saveChatHistory, clearChatHistory,
     listAvailableModels, formatMarkdown, formatInlineMarkdown, inferStudyLinks,
     extractSimAction, extractStudyLinks,
+    readAttachmentFile, formatFileSize,
     callGemini, getDemoResponse
   };
 })(typeof window !== 'undefined' ? window : globalThis);

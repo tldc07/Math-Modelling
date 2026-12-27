@@ -2086,11 +2086,118 @@
       }
     });
 
-    function appendMessage(role, text, action = null, autoLoadViz = true, studyLinks = null) {
+    /* ----------------------------------------------------------------------
+       Shared Multimodal Attachment Helper (Images, PDFs, Text/Code Files)
+       ---------------------------------------------------------------------- */
+    function renderAttachmentsHTML(attachments) {
+      if (!Array.isArray(attachments) || attachments.length === 0) return '';
+      return `<div class="ai-msg-attachments">${attachments.map(a => {
+        if (a.previewUrl) {
+          return `<img class="ai-msg-thumb" src="${a.previewUrl}" alt="${esc(a.name)}" title="${esc(a.name)}">`;
+        }
+        const icon = a.isImage || (a.mimeType || '').startsWith('image/') ? '🖼' : ((a.mimeType || '') === 'application/pdf' ? '📄' : '📎');
+        const sz = (a.size && GT.formatFileSize) ? ` (${GT.formatFileSize(a.size)})` : '';
+        return `<span class="ai-msg-file-pill">${icon} <span>${esc(a.name)}${esc(sz)}</span></span>`;
+      }).join('')}</div>`;
+    }
+
+    function createAttachmentController({ previewEl, fileInputEl, attachBtnEl, dropZoneEl, pasteTargetEl, onError }) {
+      const items = [];
+      const MAX_FILES = 5;
+
+      function renderPreview() {
+        if (!previewEl) return;
+        if (items.length === 0) {
+          previewEl.style.display = 'none';
+          previewEl.innerHTML = '';
+          return;
+        }
+        previewEl.style.display = 'flex';
+        previewEl.innerHTML = items.map(a => `
+          <div class="ai-attach-chip" title="${esc(a.name)}">
+            ${a.previewUrl ? `<img class="ai-attach-thumb" src="${a.previewUrl}" alt="">` : `<span>${a.mimeType === 'application/pdf' ? '📄' : '📝'}</span>`}
+            <span class="ai-attach-name">${esc(a.name)}</span>
+            <button type="button" class="ai-attach-remove" data-rm-att="${esc(a.id)}" title="Bỏ tệp">×</button>
+          </div>
+        `).join('');
+        previewEl.querySelectorAll('[data-rm-att]').forEach(b => {
+          b.addEventListener('click', () => {
+            const idx = items.findIndex(x => x.id === b.dataset.rmAtt);
+            if (idx >= 0) { items.splice(idx, 1); renderPreview(); }
+          });
+        });
+      }
+
+      async function addFiles(fileList) {
+        if (!GT || !GT.readAttachmentFile) return;
+        for (const f of Array.from(fileList || [])) {
+          if (items.length >= MAX_FILES) {
+            if (onError) onError(`Tối đa ${MAX_FILES} tệp mỗi lượt hỏi.`);
+            break;
+          }
+          try {
+            const att = await GT.readAttachmentFile(f);
+            items.push(att);
+          } catch (err) {
+            if (onError) onError(err.message || 'Không đọc được tệp.');
+          }
+        }
+        renderPreview();
+      }
+
+      attachBtnEl?.addEventListener('click', () => fileInputEl?.click());
+      fileInputEl?.addEventListener('change', (e) => {
+        const picked = Array.from(e.target.files || []);
+        e.target.value = '';
+        if (picked.length) addFiles(picked);
+      });
+      pasteTargetEl?.addEventListener('paste', (e) => {
+        const clipItems = e.clipboardData?.items;
+        if (!clipItems) return;
+        const files = [];
+        for (const ci of clipItems) {
+          if (ci.kind === 'file') {
+            const f = ci.getAsFile();
+            if (f) {
+              const ext = (f.type || '').split('/')[1] || 'png';
+              const renamed = f.name ? f : new File([f], `anh_dan_${Date.now()}.${ext}`, { type: f.type || 'image/png' });
+              files.push(renamed);
+            }
+          }
+        }
+        if (files.length > 0) {
+          e.preventDefault();
+          addFiles(files);
+        }
+      });
+      if (dropZoneEl) {
+        const stop = (e) => { e.preventDefault(); e.stopPropagation(); };
+        dropZoneEl.addEventListener('dragenter', (e) => { stop(e); dropZoneEl.classList.add('ai-drop-active'); });
+        dropZoneEl.addEventListener('dragover', (e) => { stop(e); dropZoneEl.classList.add('ai-drop-active'); });
+        dropZoneEl.addEventListener('dragleave', (e) => {
+          if (!dropZoneEl.contains(e.relatedTarget)) dropZoneEl.classList.remove('ai-drop-active');
+        });
+        dropZoneEl.addEventListener('drop', (e) => {
+          stop(e);
+          dropZoneEl.classList.remove('ai-drop-active');
+          if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files);
+        });
+      }
+
+      return {
+        getAll: () => [...items],
+        take: () => { const copy = [...items]; items.length = 0; renderPreview(); return copy; },
+        addFiles,
+        hasItems: () => items.length > 0
+      };
+    }
+
+    function appendMessage(role, text, action = null, autoLoadViz = true, studyLinks = null, attachments = null) {
       const box = $('ai-chat-messages');
       const div = document.createElement('div');
       div.className = 'msg ' + (role === 'user' ? 'msg-user' : 'msg-ai');
-      div.innerHTML = role === 'user' ? esc(text).replace(/\n/g, '<br>') : GT.formatMarkdown(text);
+      div.innerHTML = (role === 'user' ? renderAttachmentsHTML(attachments) : '') +
+        (role === 'user' ? esc(text).replace(/\n/g, '<br>') : GT.formatMarkdown(text));
 
       if (action && sideViz) {
         const card = document.createElement('div');
@@ -2123,7 +2230,7 @@
     if (history.length > 0) {
       let lastAction = null;
       history.forEach(msg => {
-        appendMessage(msg.role === 'user' ? 'user' : 'ai', msg.text, msg.action || null, false, msg.studyLinks || null);
+        appendMessage(msg.role === 'user' ? 'user' : 'ai', msg.text, msg.action || null, false, msg.studyLinks || null, msg.attachmentsMeta || null);
         if (msg.action) lastAction = msg.action;
       });
       if (lastAction && sideViz) sideViz.loadConfig(lastAction);
@@ -2131,12 +2238,24 @@
       appendMessage('ai', TAB3_WELCOME);
     }
 
-    async function sendPrompt(promptText) {
-      const text = (promptText || $('ai-user-input').value).trim();
-      if (!text || isBusy) return;
+    const tab3Att = createAttachmentController({
+      previewEl: $('ai-attach-preview'),
+      fileInputEl: $('ai-file-input'),
+      attachBtnEl: $('ai-attach-btn'),
+      dropZoneEl: $('tab-gemini')?.querySelector('.card'),
+      pasteTargetEl: $('ai-user-input'),
+      onError: (msg) => setStatus('⚠ ' + msg, 'amber')
+    });
 
-      $('ai-user-input').value = '';
-      appendMessage('user', text);
+    async function sendPrompt(promptText) {
+      const rawText = (promptText !== undefined ? promptText : $('ai-user-input').value).trim();
+      const pendingAtts = promptText !== undefined ? [] : tab3Att.take();
+      if ((!rawText && pendingAtts.length === 0) || isBusy) return;
+      const text = rawText || 'Hãy đọc và giải thích chi tiết hình ảnh / tệp đính kèm này.';
+      const attMeta = pendingAtts.map(a => ({ name: a.name, mimeType: a.mimeType, kind: a.kind, size: a.size, isImage: a.isImage }));
+
+      if (promptText === undefined) $('ai-user-input').value = '';
+      appendMessage('user', text, null, false, null, pendingAtts);
 
       const apiKey = keyInput?.value.trim() || GT.getSavedKey();
       const model = modelSel?.value || 'gemini-3.5-flash-lite';
@@ -2146,7 +2265,7 @@
       $('ai-send-btn').disabled = true;
       const thinking = document.createElement('div');
       thinking.className = 'msg msg-ai';
-      thinking.innerHTML = `<span class="text-muted">⏳ Gia sư Gemini đang phân tích &amp; đồng bộ mô phỏng...</span>`;
+      thinking.innerHTML = `<span class="text-muted">⏳ Gia sư Gemini đang phân tích${pendingAtts.length ? ' tệp/ảnh đính kèm' : ''} &amp; đồng bộ mô phỏng...</span>`;
       $('ai-chat-messages').appendChild(thinking);
       $('ai-chat-messages').scrollTop = $('ai-chat-messages').scrollHeight;
 
@@ -2154,12 +2273,12 @@
         let reply;
         if (!apiKey) {
           await new Promise(r => setTimeout(r, 380));
-          reply = GT.getDemoResponse(text, simContext);
+          reply = GT.getDemoResponse(text, simContext, pendingAtts);
           reply.rawText = reply.cleanText;
         } else {
           GT.saveKey(apiKey);
           reply = await GT.callGemini({
-            apiKey, model, history: history.slice(-10), userMessage: text, simContext,
+            apiKey, model, history: history.slice(-10), userMessage: text, simContext, attachments: pendingAtts,
             onStatus: (msg) => { thinking.innerHTML = `<span class="text-muted">${GT.formatMarkdown(msg)}</span>`; },
             onModelSwitched: ({ from, to, reason }) => {
               populateModelSelect();
@@ -2172,7 +2291,7 @@
           }
         }
         thinking.remove();
-        history.push({ role: 'user', text });
+        history.push({ role: 'user', text, attachmentsMeta: attMeta });
         history.push({ role: 'model', text: reply.cleanText, rawText: reply.rawText, action: reply.action || null, studyLinks: reply.studyLinks || [] });
         GT.saveChatHistory('tab3', history);
         appendMessage('ai', reply.cleanText, reply.action, true, reply.studyLinks);
@@ -2355,10 +2474,18 @@
     });
     fetchModelsBtn?.addEventListener('click', () => refreshDrawerModels(true));
 
-    function appendDrawerMsg(role, text, action = null, studyLinks = null) {
+    function appendDrawerMsg(role, text, action = null, studyLinks = null, attachments = null) {
       const div = document.createElement('div');
       div.className = 'msg ' + (role === 'user' ? 'msg-user' : 'msg-ai');
-      div.innerHTML = role === 'user' ? esc(text).replace(/\n/g, '<br>') : GT.formatMarkdown(text);
+      const attHtml = role === 'user' && Array.isArray(attachments) && attachments.length
+        ? `<div class="ai-msg-attachments">${attachments.map(a => {
+            if (a.previewUrl) return `<img class="ai-msg-thumb" src="${a.previewUrl}" alt="${esc(a.name)}" title="${esc(a.name)}">`;
+            const icon = a.isImage || (a.mimeType || '').startsWith('image/') ? '🖼' : ((a.mimeType || '') === 'application/pdf' ? '📄' : '📎');
+            const sz = (a.size && GT.formatFileSize) ? ` (${GT.formatFileSize(a.size)})` : '';
+            return `<span class="ai-msg-file-pill">${icon} <span>${esc(a.name)}${esc(sz)}</span></span>`;
+          }).join('')}</div>`
+        : '';
+      div.innerHTML = attHtml + (role === 'user' ? esc(text).replace(/\n/g, '<br>') : GT.formatMarkdown(text));
 
       if (action) {
         const card = document.createElement('div');
@@ -2384,17 +2511,82 @@
     const DRAWER_WELCOME = `Chào bạn! Mình đang **theo dõi trực tiếp bài mô phỏng / đề thi CO2011 bạn đang mở**.\n\nBạn cứ thao tác sơ đồ bên trái (chạy DFA, kéo thanh trượt Cobweb/Harvesting, click thả quỹ đạo Phase Plane...), rồi hỏi nhanh ở đây mà không cần chuyển tab!`;
 
     if (drawerHistory.length > 0) {
-      drawerHistory.forEach(msg => appendDrawerMsg(msg.role === 'user' ? 'user' : 'ai', msg.text, msg.action || null, msg.studyLinks || null));
+      drawerHistory.forEach(msg => appendDrawerMsg(msg.role === 'user' ? 'user' : 'ai', msg.text, msg.action || null, msg.studyLinks || null, msg.attachmentsMeta || null));
     } else {
       appendDrawerMsg('ai', DRAWER_WELCOME);
     }
 
+    const drawerAttItems = [];
+    const drawerPreviewEl = $('drawer-attach-preview');
+    const drawerFileInputEl = $('drawer-file-input');
+    const drawerAttachBtnEl = $('drawer-attach-btn');
+    const renderDrawerAttPreview = () => {
+      if (!drawerPreviewEl) return;
+      if (drawerAttItems.length === 0) {
+        drawerPreviewEl.style.display = 'none';
+        drawerPreviewEl.innerHTML = '';
+        return;
+      }
+      drawerPreviewEl.style.display = 'flex';
+      drawerPreviewEl.innerHTML = drawerAttItems.map(a => `
+        <div class="ai-attach-chip" title="${esc(a.name)}">
+          ${a.previewUrl ? `<img class="ai-attach-thumb" src="${a.previewUrl}" alt="">` : `<span>${a.mimeType === 'application/pdf' ? '📄' : '📝'}</span>`}
+          <span class="ai-attach-name">${esc(a.name)}</span>
+          <button type="button" class="ai-attach-remove" data-dr-rm-att="${esc(a.id)}" title="Bỏ tệp">×</button>
+        </div>
+      `).join('');
+      drawerPreviewEl.querySelectorAll('[data-dr-rm-att]').forEach(b => {
+        b.addEventListener('click', () => {
+          const idx = drawerAttItems.findIndex(x => x.id === b.dataset.drRmAtt);
+          if (idx >= 0) { drawerAttItems.splice(idx, 1); renderDrawerAttPreview(); }
+        });
+      });
+    };
+    const addDrawerFiles = async (fileList) => {
+      if (!GT || !GT.readAttachmentFile) return;
+      for (const f of Array.from(fileList || [])) {
+        if (drawerAttItems.length >= 5) { showDrawerNotice('Tối đa 5 tệp mỗi lượt hỏi.', 'amber'); break; }
+        try { drawerAttItems.push(await GT.readAttachmentFile(f)); }
+        catch (err) { showDrawerNotice(err.message || 'Không đọc được tệp.', 'rose'); }
+      }
+      renderDrawerAttPreview();
+    };
+    drawerAttachBtnEl?.addEventListener('click', () => drawerFileInputEl?.click());
+    drawerFileInputEl?.addEventListener('change', (e) => {
+      const picked = Array.from(e.target.files || []);
+      e.target.value = '';
+      if (picked.length) addDrawerFiles(picked);
+    });
+    inputEl?.addEventListener('paste', (e) => {
+      const clipItems = e.clipboardData?.items;
+      if (!clipItems) return;
+      const files = [];
+      for (const ci of clipItems) {
+        if (ci.kind === 'file') {
+          const f = ci.getAsFile();
+          if (f) files.push(f.name ? f : new File([f], `anh_dan_${Date.now()}.${(f.type || 'image/png').split('/')[1] || 'png'}`, { type: f.type || 'image/png' }));
+        }
+      }
+      if (files.length > 0) { e.preventDefault(); addDrawerFiles(files); }
+    });
+    if (drawer) {
+      const stop = (e) => { e.preventDefault(); e.stopPropagation(); };
+      drawer.addEventListener('dragenter', (e) => { stop(e); drawer.classList.add('ai-drop-active'); });
+      drawer.addEventListener('dragover', (e) => { stop(e); drawer.classList.add('ai-drop-active'); });
+      drawer.addEventListener('dragleave', (e) => { if (!drawer.contains(e.relatedTarget)) drawer.classList.remove('ai-drop-active'); });
+      drawer.addEventListener('drop', (e) => { stop(e); drawer.classList.remove('ai-drop-active'); if (e.dataTransfer?.files?.length) addDrawerFiles(e.dataTransfer.files); });
+    }
+
     let lastDrawerCtxId = '';
     async function sendDrawerPrompt(promptText) {
-      const text = (promptText || inputEl.value).trim();
-      if (!text || isBusy) return;
-      inputEl.value = '';
-      appendDrawerMsg('user', text);
+      const rawText = (promptText !== undefined ? promptText : inputEl.value).trim();
+      const pendingAtts = promptText !== undefined ? [] : drawerAttItems.splice(0, drawerAttItems.length);
+      if (promptText === undefined) renderDrawerAttPreview();
+      if ((!rawText && pendingAtts.length === 0) || isBusy) return;
+      const text = rawText || 'Hãy đọc và giải thích chi tiết hình ảnh / tệp đính kèm này.';
+      const attMeta = pendingAtts.map(a => ({ name: a.name, mimeType: a.mimeType, kind: a.kind, size: a.size, isImage: a.isImage }));
+      if (promptText === undefined) inputEl.value = '';
+      appendDrawerMsg('user', text, null, null, pendingAtts);
 
       const apiKey = GT.getSavedKey();
       const model = GT.getSavedModel();
@@ -2407,7 +2599,7 @@
       sendBtn.disabled = true;
       const thinking = document.createElement('div');
       thinking.className = 'msg msg-ai';
-      thinking.innerHTML = `<span class="text-muted">⏳ Gemini đang đọc màn hình hiện tại và trả lời...</span>`;
+      thinking.innerHTML = `<span class="text-muted">⏳ Gemini đang đọc${pendingAtts.length ? ' tệp/ảnh đính kèm và' : ''} màn hình hiện tại...</span>`;
       msgBox.appendChild(thinking);
       msgBox.scrollTop = msgBox.scrollHeight;
 
@@ -2415,7 +2607,7 @@
         let reply;
         if (!apiKey) {
           await new Promise(r => setTimeout(r, 340));
-          const demo = GT.getDemoResponse(text, liveSummary);
+          const demo = GT.getDemoResponse(text, liveSummary, pendingAtts);
           reply = {
             cleanText: `**[Chế độ Demo — Đang theo dõi: \`${ctx.badge}\`]**\n\n${demo.cleanText}`,
             rawText: '',
@@ -2424,7 +2616,7 @@
           };
         } else {
           reply = await GT.callGemini({
-            apiKey, model, history: drawerHistory.slice(-8), userMessage: text, simContext: liveSummary,
+            apiKey, model, history: drawerHistory.slice(-8), userMessage: text, simContext: liveSummary, attachments: pendingAtts,
             onStatus: (msg) => { thinking.innerHTML = `<span class="text-muted">${GT.formatMarkdown(msg)}</span>`; },
             onModelSwitched: ({ from, to, reason }) => {
               populateDrawerModels();
@@ -2437,7 +2629,7 @@
           }
         }
         thinking.remove();
-        drawerHistory.push({ role: 'user', text });
+        drawerHistory.push({ role: 'user', text, attachmentsMeta: attMeta });
         drawerHistory.push({ role: 'model', text: reply.cleanText, rawText: reply.rawText || reply.cleanText, action: reply.action || null, studyLinks: reply.studyLinks || [] });
         GT.saveChatHistory('drawer', drawerHistory);
         appendDrawerMsg('ai', reply.cleanText, reply.action, reply.studyLinks);
