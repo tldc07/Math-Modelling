@@ -98,7 +98,7 @@
         <text x="453" y="148" text-anchor="middle" fill="${C.emerald}" font-size="11.5" font-weight="700" font-family="var(--font-mono)">{ε}* = {ε}⁺ = {ε}</text>
 
         <rect x="14" y="168" width="572" height="30" rx="8" fill="#1e293b" stroke="${C.cyan}" stroke-width="1.2"/>
-        <text x="300" y="187" text-anchor="middle" fill="${C.cyan}" font-size="11.5" font-weight="700" font-family="var(--font-mono)">Mẹo thi: Giống số học — ∅ đóng vai số 0 (L·0=0, 0⁰=1), còn {ε} đóng vai số 1 (L·1=L)!</text>
+        <text x="300" y="187" text-anchor="middle" fill="${C.cyan}" font-size="10.2" font-weight="700" font-family="var(--font-mono)">Mẹo thi: ∅ như số 0 (L·0=0, 0⁰=1), còn {ε} như số 1 (L·1=L)!</text>
       `),
       rules: [
         'Luôn nhớ $L^0 = \\{\\varepsilon\\}$ với **mọi** ngôn ngữ $L$, kể cả khi $L = \\emptyset$, do đó $\\emptyset^* = \\{\\varepsilon\\}$ còn $\\emptyset^+ = \\emptyset$.',
@@ -163,7 +163,7 @@
         ${stateCircle(226, 86, 'q', { r: 17, stroke: C.cyan })}
         <line x1="243" y1="78" x2="279" y2="62" stroke="${C.cyan}" stroke-width="1.8" marker-end="url(#t2a-cy)"/>
         <text x="262" y="64" fill="${C.amber}" font-size="10.5" font-weight="800" font-family="var(--font-mono)">a</text>
-        <text x="266" y="108" fill="${C.muted}" font-size="10" font-family="var(--font-mono)">(thiếu b)</text>
+        <text x="256" y="112" text-anchor="middle" fill="${C.muted}" font-size="9.5" font-family="var(--font-mono)">(thiếu b)</text>
         <text x="226" y="145" text-anchor="middle" fill="${C.text}" font-size="10.2">Tối đa 1 cung/ký tự,</text>
         <text x="226" y="161" text-anchor="middle" fill="${C.text}" font-size="10.2">được khuyết cung</text>
         <text x="226" y="176" text-anchor="middle" fill="${C.amber}" font-size="10" font-weight="700">⚠ Thêm nút chết ∅ trước</text>
@@ -427,8 +427,8 @@
         ${stateCircle(364, 102, 'i', { r: 18, stroke: C.cyan })}
         ${stateCircle(566, 102, 'j', { r: 18, stroke: C.emerald })}
         <line x1="384" y1="102" x2="544" y2="102" stroke="${C.emerald}" stroke-width="2.5" marker-end="url(#t5a-em)"/>
-        <rect x="394" y="64" width="144" height="28" rx="6" fill="#0d2d25" stroke="${C.emerald}"/>
-        <text x="466" y="82" text-anchor="middle" fill="${C.text}" font-size="11.5" font-weight="800" font-family="var(--font-mono)">R_ij + R_ik (R_kk)* R_kj</text>
+        <rect x="378" y="56" width="176" height="26" rx="6" fill="#0d2d25" stroke="${C.emerald}"/>
+        <text x="466" y="73" text-anchor="middle" fill="${C.text}" font-size="10.2" font-weight="800" font-family="var(--font-mono)">R_ij + R_ik (R_kk)* R_kj</text>
         <text x="466" y="156" text-anchor="middle" fill="${C.amber}" font-size="11" font-weight="700">Chú ý: i có thể trùng j (tạo tự lặp mới tại i)!</text>
       `),
       rules: [

@@ -1133,18 +1133,18 @@ Chỉ nên sản xuất/đưa biến $x_j$ vào cơ sở (cực đại hóa) n�
           <text x="384" y="177" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="700">Hệ 2D Tuyến tính</text>
           <text x="384" y="191" text-anchor="middle" fill="#94a3b8" font-size="9.2">Markov Thuê xe · Canteen</text>
 
-          <rect x="468" y="162" width="140" height="36" rx="7" fill="#131f35" stroke="#334155"/>
+          <rect x="466" y="162" width="144" height="36" rx="7" fill="#131f35" stroke="#334155"/>
           <text x="538" y="177" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="700">Hệ 2D Phi tuyến</text>
-          <text x="538" y="191" text-anchor="middle" fill="#94a3b8" font-size="9.2">Cạnh tranh · Lotka-Volterra · SIR</text>
+          <text x="538" y="191" text-anchor="middle" fill="#94a3b8" font-size="8.6">Cạnh tranh · Lotka–V. · SIR</text>
 
           <rect x="160" y="212" width="300" height="24" rx="11" fill="#0d2842" stroke="#38bdf8" stroke-width="1.6"/>
           <text x="310" y="228" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800">Điểm cân bằng (Fixed Point / Equilibrium)</text>
           <line x1="250" y1="236" x2="180" y2="246" stroke="#34d399" stroke-width="1.6"/>
           <line x1="370" y1="236" x2="440" y2="246" stroke="#fb7185" stroke-width="1.6"/>
-          <rect x="115" y="244" width="130" height="20" rx="9" fill="#0d2c24" stroke="#34d399"/>
-          <text x="180" y="258" text-anchor="middle" fill="#34d399" font-size="10.2" font-weight="800">Ổn định (Stable)</text>
-          <rect x="375" y="244" width="130" height="20" rx="9" fill="#2c1622" stroke="#fb7185"/>
-          <text x="440" y="258" text-anchor="middle" fill="#fb7185" font-size="10.2" font-weight="800">Không ổn định (Unstable)</text>
+          <rect x="100" y="244" width="160" height="22" rx="10" fill="#0d2c24" stroke="#34d399"/>
+          <text x="180" y="259" text-anchor="middle" fill="#34d399" font-size="10" font-weight="800">Ổn định (Stable)</text>
+          <rect x="360" y="244" width="160" height="22" rx="10" fill="#2c1622" stroke="#fb7185"/>
+          <text x="440" y="259" text-anchor="middle" fill="#fb7185" font-size="10" font-weight="800">Không ổn định (Unstable)</text>
         `),
         rules: [
           'Mọi bài toán Phần II đều quy về 3 câu hỏi xương sống: **(1)** Lập phương trình biến thiên (rời rạc hay liên tục), **(2)** Giải tìm điểm cân bằng ($f(x^*)=x^*$ hoặc $\\dot{x}=0$), và **(3)** Phân loại ổn định ($|f\'(x^*)| < 1$ cho rời rạc, $f\'(x^*) < 0$ hoặc $\\tau < 0, \\Delta > 0$ cho liên tục).'

@@ -830,7 +830,7 @@
               <!-- Bottom Certificate Box -->
               <rect x="14" y="142" width="432" height="74" rx="12" fill="var(--rose-dim)" stroke="var(--rose)" stroke-width="1.6"/>
               <text x="230" y="164" text-anchor="middle" fill="var(--rose)" font-size="12.5" font-weight="800">CHỨNG CHỈ VÔ NGHIỆM ĐỘC LẬP (diagnostics.py)</text>
-              <text x="230" y="185" text-anchor="middle" fill="var(--text-primary)" font-size="11.5">Tổng cầu 2 ngày = 2 + 6 = 8 lượt • Cung tối đa toàn đội = 1 + 5 + 1(CB002) = 7 lượt</text>
+              <text x="230" y="185" text-anchor="middle" fill="var(--text-primary)" font-size="10">Tổng cầu 2 ngày = 2 + 6 = 8 lượt • Cung tối đa toàn đội = 1 + 5 + 1(CB002) = 7 lượt</text>
               <text x="230" y="204" text-anchor="middle" fill="var(--text-secondary)" font-size="11">Thiếu hụt tối thiểu (shortfall) = 1 lượt ⇒ Temporal ILP chắc chắn INFEASIBLE!</text>
             </svg>
             <div class="callout mt-2">

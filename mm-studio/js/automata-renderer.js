@@ -570,7 +570,8 @@
         const fill = isGoal ? 'var(--svg-emerald-dim)' : (isStart ? 'var(--svg-cyan-dim)' : 'var(--svg-node-bg)');
         const stroke = isGoal ? 'var(--svg-emerald)' : (isAlive ? 'var(--svg-cyan)' : 'var(--svg-node-border)');
         svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${isAlive ? 2 : 1.2}" opacity="${isAlive ? 1 : 0.45}" />`;
-        svg += `<text x="${p.x.toFixed(1)}" y="${(p.y + 3.5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" font-family="var(--font-mono)" fill="var(--svg-text)" opacity="${isAlive ? 1 : 0.55}">${esc(s)}</text>`;
+        const dagFs = s.length >= 6 ? 7.2 : (s.length >= 4 ? 8.6 : 10.5);
+        svg += `<text x="${p.x.toFixed(1)}" y="${(p.y + (dagFs * 0.34)).toFixed(1)}" text-anchor="middle" font-size="${dagFs}" font-weight="700" font-family="var(--font-mono)" fill="var(--svg-text)" opacity="${isAlive ? 1 : 0.55}">${esc(s)}</text>`;
       }
     }
 

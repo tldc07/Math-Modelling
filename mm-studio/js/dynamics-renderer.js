@@ -203,7 +203,8 @@
         const py = map.sy(rl.y);
         const rc = sc(rl.color || 'var(--svg-emerald)');
         svg += `<line x1="${pad.l}" y1="${py.toFixed(1)}" x2="${W - pad.r}" y2="${py.toFixed(1)}" stroke="${rc}" stroke-width="1.3" stroke-dasharray="5,4" />`;
-        svg += `<text x="${W - pad.r - 4}" y="${(py - 4).toFixed(1)}" text-anchor="end" font-size="10" font-weight="700" fill="${rc}">${fmtSvgSub(rl.label || '', 2.3)}</text>`;
+        const rlTextY = (py - 12 < pad.t) ? (py + 12) : (py - 4);
+        svg += `<text x="${W - pad.r - 4}" y="${rlTextY.toFixed(1)}" text-anchor="end" font-size="10" font-weight="700" fill="${rc}">${fmtSvgSub(rl.label || '', 2.3)}</text>`;
       }
     });
 
