@@ -296,11 +296,11 @@
     const isSingleRow = fa.states.every(st => Math.abs(pos[st].y - cyAll) < 18);
 
     // Pre-register start arrow exclusion boxes so no label ever sits on a green Start arrow
-    const placedPills = [];
+    const fixedObstacles = [];
     for (const s of starts) {
       const sp = pos[s];
       if (sp) {
-        placedPills.push({
+        fixedObstacles.push({
           x1: Math.max(2, sp.x - nodeR - 38),
           x2: sp.x - nodeR,
           y1: sp.y - 14,
@@ -308,19 +308,59 @@
         });
       }
     }
+    const pillRecords = [];
+    const pillGap = 5;
+    const nodePad = 5;
 
-    const pillCollides = (cx, cy, w, h) => {
-      const x1 = cx - w / 2 - 4, x2 = cx + w / 2 + 4;
-      const y1 = cy - h / 2 - 3, y2 = cy + h / 2 + 3;
-      for (const b of placedPills) {
-        if (x1 < b.x2 && x2 > b.x1 && y1 < b.y2 && y2 > b.y1) return true;
+    const boxOverlapArea = (a, b) => {
+      const ox = Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1);
+      const oy = Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1);
+      return (ox > 0 && oy > 0) ? ox * oy : 0;
+    };
+    const pillRect = (cx, cy, w, h, pad = 0) => ({
+      x1: cx - w / 2 - pad, x2: cx + w / 2 + pad,
+      y1: cy - h / 2 - pad, y2: cy + h / 2 + pad
+    });
+    const circleHitsRect = (np, rad, r) => {
+      const nx = Math.max(r.x1, Math.min(np.x, r.x2));
+      const ny = Math.max(r.y1, Math.min(np.y, r.y2));
+      return Math.hypot(nx - np.x, ny - np.y) < rad;
+    };
+    const pillCost = (cx, cy, w, h, anchorX, anchorY) => {
+      let cost = 0;
+      const box = pillRect(cx, cy, w, h, 0);
+      const pbox = pillRect(cx, cy, w, h, pillGap);
+      for (const ob of fixedObstacles) {
+        const area = boxOverlapArea(pbox, ob);
+        if (area > 0) cost += 2000 + area * 8;
+      }
+      for (const pr of pillRecords) {
+        const area = boxOverlapArea(pbox, pillRect(pr.x, pr.y, pr.w, pr.h, 0));
+        if (area > 0) cost += 1800 + area * 12;
       }
       for (const st of fa.states) {
         const np = pos[st];
-        const pad = nodeR + 6;
-        if (x1 < np.x + pad && x2 > np.x - pad && y1 < np.y + pad && y2 > np.y - pad) {
-          return true;
+        if (circleHitsRect(np, nodeR + nodePad, box)) {
+          const nx = Math.max(box.x1, Math.min(np.x, box.x2));
+          const ny = Math.max(box.y1, Math.min(np.y, box.y2));
+          const pen = (nodeR + nodePad) - Math.hypot(nx - np.x, ny - np.y);
+          cost += 1600 + pen * pen * 6;
         }
+      }
+      cost += Math.hypot(cx - anchorX, cy - anchorY) * 0.25;
+      return cost;
+    };
+    const pillCollides = (cx, cy, w, h) => {
+      const box = pillRect(cx, cy, w, h, 0);
+      const pbox = pillRect(cx, cy, w, h, pillGap);
+      for (const ob of fixedObstacles) {
+        if (boxOverlapArea(pbox, ob) > 0) return true;
+      }
+      for (const pr of pillRecords) {
+        if (boxOverlapArea(pbox, pillRect(pr.x, pr.y, pr.w, pr.h, 0)) > 0) return true;
+      }
+      for (const st of fa.states) {
+        if (circleHitsRect(pos[st], nodeR + nodePad, box)) return true;
       }
       return false;
     };
@@ -328,20 +368,40 @@
       x: Math.max(w / 2 + 6, Math.min(width - w / 2 - 6, cx)),
       y: Math.max(h / 2 + 5, Math.min(height - h / 2 - 5, cy))
     });
+    const pickBestPill = (candidates, anchorX, anchorY, w, h) => {
+      let best = null, bestCost = Infinity;
+      for (const raw of candidates) {
+        const c = clampPill(raw.x, raw.y, w, h);
+        if (!pillCollides(c.x, c.y, w, h)) return c;
+        const sc = pillCost(c.x, c.y, w, h, anchorX, anchorY);
+        if (sc < bestCost) { bestCost = sc; best = c; }
+      }
+      // Radial spiral fallback around anchor before accepting any overlap
+      for (const rad of [14, 24, 34, 46, 58, 72]) {
+        for (let ai = 0; ai < 16; ai++) {
+          const a = (ai / 16) * Math.PI * 2;
+          const c = clampPill(anchorX + Math.cos(a) * rad, anchorY + Math.sin(a) * rad, w, h);
+          if (!pillCollides(c.x, c.y, w, h)) return c;
+          const sc = pillCost(c.x, c.y, w, h, anchorX, anchorY);
+          if (sc < bestCost) { bestCost = sc; best = c; }
+        }
+      }
+      return best || clampPill(anchorX, anchorY, w, h);
+    };
 
     let edgesSvg = '';
-    let edgeLabelsSvg = '';
     for (const [k, syms] of edgeMap.entries()) {
       const [from, to] = k.split('\0');
       const p1 = pos[from], p2 = pos[to];
       if (!p1 || !p2) continue;
-      const label = syms.join(', ');
+      const fullLabel = syms.join(', ');
+      const dispLabel = fullLabel.length > 30 ? fullLabel.slice(0, 29) + '…' : fullLabel;
       const isFired = firedSet.has(k);
       const stroke = isFired ? 'var(--svg-cyan)' : 'var(--svg-text-sec)';
       const strokeW = isFired ? 2.6 : 1.65;
       const marker = isFired ? `url(#arr-active-${uid})` : `url(#arr-${uid})`;
       const pillH = 20;
-      const pillW = Math.max(24, Math.min(220, label.length * 7.2 + 14));
+      const pillW = Math.max(24, Math.min(238, dispLabel.length * 7.4 + 14));
 
       if (from === to) {
         let ang;
@@ -370,12 +430,17 @@
         const c2x = p1.x + loopR * Math.cos(ang + 0.65);
         const c2y = p1.y + loopR * Math.sin(ang + 0.65);
         const loopDist = nodeR + 40 + (pillW * 0.24 * Math.abs(Math.cos(ang)));
-        const cp = clampPill(p1.x + loopDist * Math.cos(ang), p1.y + loopDist * Math.sin(ang), pillW, pillH);
+        const anchor = clampPill(p1.x + loopDist * Math.cos(ang), p1.y + loopDist * Math.sin(ang), pillW, pillH);
+        const cands = [];
+        for (const dr of [0, 10, 20]) {
+          for (const da of [0, 0.35, -0.35, 0.7, -0.7]) {
+            cands.push({ x: p1.x + (loopDist + dr) * Math.cos(ang + da), y: p1.y + (loopDist + dr) * Math.sin(ang + da) });
+          }
+        }
+        const cp = pickBestPill(cands, anchor.x, anchor.y, pillW, pillH);
 
         edgesSvg += `<path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="${strokeW}" marker-end="${marker}" />`;
-        placedPills.push({ x1: cp.x - pillW / 2, x2: cp.x + pillW / 2, y1: cp.y - pillH / 2, y2: cp.y + pillH / 2 });
-        edgeLabelsSvg += `<rect x="${(cp.x - pillW / 2).toFixed(1)}" y="${(cp.y - pillH / 2).toFixed(1)}" width="${pillW.toFixed(1)}" height="${pillH}" rx="6" fill="var(--svg-node-bg)" stroke="${isFired ? 'var(--svg-cyan)' : 'var(--svg-node-border)'}" stroke-width="1" />`;
-        edgeLabelsSvg += `<text x="${cp.x.toFixed(1)}" y="${(cp.y + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" font-family="var(--font-mono)" fill="${isFired ? 'var(--svg-cyan)' : 'var(--svg-amber)'}">${esc(label)}</text>`;
+        pillRecords.push({ x: cp.x, y: cp.y, w: pillW, h: pillH, label: dispLabel, fullLabel, isFired });
       } else {
         const hasReverse = edgeMap.has(`${to}\0${from}`);
         const dx = p2.x - p1.x, dy = p2.y - p1.y;
@@ -403,37 +468,89 @@
 
         const isDiagonal = bend === 0 && Math.abs(dx) > 90 && Math.abs(dy) > 55;
         const isVertical = Math.abs(dx) < 28 && Math.abs(dy) >= 28;
-        const tCandidates = isDiagonal ? [0.30, 0.70, 0.50, 0.24, 0.76] : [0.50, 0.36, 0.64, 0.28, 0.72];
-        // Normal offsets push curved bidirectional edge labels slightly outside the bow, and vertical straight edges neatly to the side
+        const tCandidates = isDiagonal
+          ? [0.30, 0.70, 0.50, 0.22, 0.78, 0.40, 0.60]
+          : [0.50, 0.36, 0.64, 0.26, 0.74, 0.20, 0.80];
         const normOffsets = hasReverse
-          ? [10, 18, 0, 26]
-          : (isVertical ? [16, -16, 26, -26, 0] : [0, -14, 14, -24, 24]);
+          ? [12, 22, 32, 0, -10, 42, -20]
+          : (isVertical ? [18, -18, 30, -30, 42, -42, 0] : [0, -14, 14, -26, 26, -38, 38]);
 
-        let best = null;
-        outerSearch:
+        const cands = [];
         for (const noff of normOffsets) {
           for (const tc of tCandidates) {
             const pt = bezAt(tc);
             let cx = pt.x + nx * noff;
             let cy = pt.y + ny * noff;
             if (!hasReverse && !isVertical && noff === 0 && Math.abs(dy) < 22) {
-              cy -= 13; // hover cleanly above horizontal straight arrow
+              cy -= 13;
             }
-            const c = clampPill(cx, cy, pillW, pillH);
-            if (!pillCollides(c.x, c.y, pillW, pillH)) {
-              best = c;
-              break outerSearch;
+            cands.push({ x: cx, y: cy });
+          }
+        }
+        const midPt = bezAt(0.5);
+        const best = pickBestPill(cands, midPt.x + nx * (hasReverse ? 14 : 0), midPt.y + ny * (hasReverse ? 14 : 0), pillW, pillH);
+        pillRecords.push({ x: best.x, y: best.y, w: pillW, h: pillH, label: dispLabel, fullLabel, isFired });
+      }
+    }
+
+    // Force-relaxation pass: separate any remaining touching/overlapping pills while staying off nodes & start arrows
+    for (let iter = 0; iter < 36; iter++) {
+      let moved = false;
+      for (let i = 0; i < pillRecords.length; i++) {
+        const a = pillRecords[i];
+        // Push away from other pills
+        for (let j = i + 1; j < pillRecords.length; j++) {
+          const b = pillRecords[j];
+          const needX = (a.w + b.w) / 2 + pillGap;
+          const needY = (a.h + b.h) / 2 + pillGap;
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const ox = needX - Math.abs(dx);
+          const oy = needY - Math.abs(dy);
+          if (ox > 0 && oy > 0) {
+            moved = true;
+            if (oy <= ox) {
+              const s = dy === 0 ? (i % 2 === 0 ? 1 : -1) : Math.sign(dy);
+              a.y -= s * oy * 0.52; b.y += s * oy * 0.52;
+            } else {
+              const s = dx === 0 ? 1 : Math.sign(dx);
+              a.x -= s * ox * 0.52; b.x += s * ox * 0.52;
             }
           }
         }
-        if (!best) {
-          const pt = bezAt(0.5);
-          best = clampPill(pt.x + nx * (hasReverse ? 18 : 16), pt.y + ny * (hasReverse ? 18 : 16), pillW, pillH);
+        // Push away from fixed start-arrow boxes
+        for (const ob of fixedObstacles) {
+          const obCx = (ob.x1 + ob.x2) / 2, obCy = (ob.y1 + ob.y2) / 2;
+          const obW = ob.x2 - ob.x1, obH = ob.y2 - ob.y1;
+          const ox = (a.w + obW) / 2 + pillGap - Math.abs(a.x - obCx);
+          const oy = (a.h + obH) / 2 + pillGap - Math.abs(a.y - obCy);
+          if (ox > 0 && oy > 0) {
+            moved = true;
+            if (oy <= ox) a.y += (a.y >= obCy ? 1 : -1) * oy;
+            else a.x += (a.x >= obCx ? 1 : -1) * ox;
+          }
         }
-        placedPills.push({ x1: best.x - pillW / 2, x2: best.x + pillW / 2, y1: best.y - pillH / 2, y2: best.y + pillH / 2 });
-        edgeLabelsSvg += `<rect x="${(best.x - pillW / 2).toFixed(1)}" y="${(best.y - pillH / 2).toFixed(1)}" width="${pillW.toFixed(1)}" height="${pillH}" rx="6" fill="var(--svg-node-bg)" stroke="${isFired ? 'var(--svg-cyan)' : 'var(--svg-node-border)'}" stroke-width="1" />`;
-        edgeLabelsSvg += `<text x="${best.x.toFixed(1)}" y="${(best.y + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" font-family="var(--font-mono)" fill="${isFired ? 'var(--svg-cyan)' : 'var(--svg-amber)'}">${esc(label)}</text>`;
+        // Push away from node circles
+        for (const st of fa.states) {
+          const np = pos[st];
+          const box = pillRect(a.x, a.y, a.w, a.h, 0);
+          if (circleHitsRect(np, nodeR + nodePad, box)) {
+            moved = true;
+            const ddx = a.x - np.x, ddy = a.y - np.y;
+            const dd = Math.hypot(ddx, ddy) || 1;
+            a.x += (ddx / dd) * 4;
+            a.y += (ddy / dd) * 4;
+          }
+        }
+        const cl = clampPill(a.x, a.y, a.w, a.h);
+        a.x = cl.x; a.y = cl.y;
       }
+      if (!moved) break;
+    }
+
+    let edgeLabelsSvg = '';
+    for (const pr of pillRecords) {
+      const titleTag = pr.fullLabel !== pr.label ? `<title>${esc(pr.fullLabel)}</title>` : '';
+      edgeLabelsSvg += `<g>${titleTag}<rect x="${(pr.x - pr.w / 2).toFixed(1)}" y="${(pr.y - pr.h / 2).toFixed(1)}" width="${pr.w.toFixed(1)}" height="${pr.h}" rx="6" fill="var(--svg-node-bg)" stroke="${pr.isFired ? 'var(--svg-cyan)' : 'var(--svg-node-border)'}" stroke-width="1" /><text x="${pr.x.toFixed(1)}" y="${(pr.y + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" font-family="var(--font-mono)" fill="${pr.isFired ? 'var(--svg-cyan)' : 'var(--svg-amber)'}">${esc(pr.label)}</text></g>`;
     }
 
     // Start arrows & Nodes
@@ -531,30 +648,101 @@
     }
 
     const r = 15;
-    const placedDagLabels = [];
+    const dagW = 13, dagH = 12, dagGap = 4;
+    const dagNodes = [];
+    for (let t = 0; t <= T; t++) {
+      for (const s of ilpRes.layers[t]) dagNodes.push(pos[`${t}|${s}`]);
+    }
+    const dagLabels = [];
+    const dagHitsNode = (cx, cy) => {
+      const x1 = cx - dagW / 2, x2 = cx + dagW / 2, y1 = cy - dagH / 2, y2 = cy + dagH / 2;
+      return dagNodes.some(np => {
+        if (!np) return false;
+        const nx = Math.max(x1, Math.min(np.x, x2)), ny = Math.max(y1, Math.min(np.y, y2));
+        return Math.hypot(nx - np.x, ny - np.y) < r + 2;
+      });
+    };
+    const dagHitsLabel = (cx, cy, ignoreIdx = -1) => dagLabels.some((b, i) => {
+      if (i === ignoreIdx) return false;
+      return Math.abs(cx - b.x) < dagW + dagGap && Math.abs(cy - b.y) < dagH + dagGap;
+    });
+    const clampDag = (cx, cy) => ({
+      x: Math.max(dagW / 2 + 4, Math.min(width - dagW / 2 - 4, cx)),
+      y: Math.max(22 + dagH / 2, Math.min(height - dagH / 2 - 4, cy))
+    });
+
     for (const arc of ilpRes.arcs) {
       const p1 = pos[`${arc.t}|${arc.from}`];
       const p2 = pos[`${arc.t + 1}|${arc.to}`];
       if (!p1 || !p2) continue;
       const dx = p2.x - p1.x, dy = p2.y - p1.y, dist = Math.hypot(dx, dy) || 1;
-      const sx = p1.x + (dx / dist) * r, sy = p1.y + (dy / dist) * r;
-      const ex = p2.x - (dx / dist) * (r + 2), ey = p2.y - (dy / dist) * (r + 2);
+      const ux = dx / dist, uy = dy / dist, nx = -uy, ny = ux;
+      const sx = p1.x + ux * r, sy = p1.y + uy * r;
+      const ex = p2.x - ux * (r + 2), ey = p2.y - uy * (r + 2);
       svg += `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="var(--svg-cyan)" stroke-width="1.6" stroke-opacity="0.82" marker-end="url(#dag-arr-${uid})" />`;
       const isFlat = Math.abs(dy) < 6;
-      const tCands = [0.32, 0.68, 0.48, 0.22, 0.78];
-      let chosen = { x: sx + (ex - sx) * 0.4, y: sy + (ey - sy) * 0.4 - 6 };
-      for (const tc of tCands) {
-        const cx = sx + (ex - sx) * tc;
-        const cy = sy + (ey - sy) * tc + (isFlat ? -8 : 0);
-        const box = { x1: cx - 7, x2: cx + 7, y1: cy - 7, y2: cy + 5 };
-        if (!placedDagLabels.some(b => box.x1 < b.x2 + 2 && box.x2 > b.x1 - 2 && box.y1 < b.y2 + 2 && box.y2 > b.y1 - 2)) {
-          chosen = { x: cx, y: cy };
-          placedDagLabels.push(box);
-          break;
+      const tCands = [0.50, 0.34, 0.66, 0.24, 0.76];
+      const nOffs = isFlat ? [-9, 9, -18, 18] : [0, -10, 10, -18, 18];
+      let chosen = null;
+      outerDag:
+      for (const noff of nOffs) {
+        for (const tc of tCands) {
+          const c = clampDag(sx + (ex - sx) * tc + nx * noff, sy + (ey - sy) * tc + ny * noff);
+          if (!dagHitsLabel(c.x, c.y) && !dagHitsNode(c.x, c.y)) { chosen = c; break outerDag; }
         }
       }
-      svg += `<rect x="${(chosen.x - 6.5).toFixed(1)}" y="${(chosen.y - 7.5).toFixed(1)}" width="13" height="12" rx="3" fill="var(--svg-node-bg)" stroke="var(--svg-node-border)" stroke-width="0.6" opacity="0.94" />`;
-      svg += `<text x="${chosen.x.toFixed(1)}" y="${(chosen.y + 2).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" font-family="var(--font-mono)" fill="var(--svg-amber)">${esc(arc.symbol)}</text>`;
+      if (!chosen) {
+        const ax = (sx + ex) / 2, ay = (sy + ey) / 2 + (isFlat ? -9 : 0);
+        outerSp:
+        for (const rad of [8, 16, 24, 32]) {
+          for (let ai = 0; ai < 12; ai++) {
+            const a = (ai / 12) * Math.PI * 2;
+            const c = clampDag(ax + Math.cos(a) * rad, ay + Math.sin(a) * rad);
+            if (!dagHitsLabel(c.x, c.y) && !dagHitsNode(c.x, c.y)) { chosen = c; break outerSp; }
+          }
+        }
+        if (!chosen) chosen = clampDag(ax, ay);
+      }
+      dagLabels.push({ x: chosen.x, y: chosen.y, symbol: arc.symbol });
+    }
+    // Mini relaxation for DAG labels
+    for (let iter = 0; iter < 24; iter++) {
+      let moved = false;
+      for (let i = 0; i < dagLabels.length; i++) {
+        const a = dagLabels[i];
+        for (let j = i + 1; j < dagLabels.length; j++) {
+          const b = dagLabels[j];
+          const ox = dagW + dagGap - Math.abs(b.x - a.x);
+          const oy = dagH + dagGap - Math.abs(b.y - a.y);
+          if (ox > 0 && oy > 0) {
+            moved = true;
+            if (oy <= ox) {
+              const s = b.y >= a.y ? 1 : -1;
+              a.y -= s * oy * 0.52; b.y += s * oy * 0.52;
+            } else {
+              const s = b.x >= a.x ? 1 : -1;
+              a.x -= s * ox * 0.52; b.x += s * ox * 0.52;
+            }
+          }
+        }
+        for (const np of dagNodes) {
+          if (!np) continue;
+          const x1 = a.x - dagW / 2, x2 = a.x + dagW / 2, y1 = a.y - dagH / 2, y2 = a.y + dagH / 2;
+          const nx = Math.max(x1, Math.min(np.x, x2)), ny = Math.max(y1, Math.min(np.y, y2));
+          if (Math.hypot(nx - np.x, ny - np.y) < r + 1.5) {
+            moved = true;
+            const ddx = a.x - np.x, ddy = a.y - np.y, dd = Math.hypot(ddx, ddy) || 1;
+            a.x += (ddx / dd) * 3; a.y += (ddy / dd) * 3;
+          }
+        }
+        const cl = clampDag(a.x, a.y);
+        a.x = cl.x; a.y = cl.y;
+      }
+      if (!moved) break;
+    }
+    for (const lb of dagLabels) {
+      svg += `<rect x="${(lb.x - dagW / 2).toFixed(1)}" y="${(lb.y - dagH / 2).toFixed(1)}" width="${dagW}" height="${dagH}" rx="3" fill="var(--svg-node-bg)" stroke="var(--svg-node-border)" stroke-width="0.6" opacity="0.96" />`;
+      svg += `<text x="${lb.x.toFixed(1)}" y="${(lb.y + 3.4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" font-family="var(--font-mono)" fill="var(--svg-amber)">${esc(lb.symbol)}</text>`;
     }
 
     const activeNodeKeys = new Set();
