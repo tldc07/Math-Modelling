@@ -63,6 +63,8 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
 - Hệ ODE 2D Phase Plane & Jacobian: [SIM_ACTION]{"mode":"ode-2d","title":"Lotka-Volterra Exercise 4.1","fExpr":"x*(2-y)","gExpr":"y*(-1+x)","xMin":0,"xMax":4,"yMin":0,"yMax":5,"seeds":[[2,1],[1.5,2.5]]}[/SIM_ACTION]
 
 4. Nếu ngữ cảnh đính kèm có mục [SỔ TAY LÝ THUYẾT ĐANG MỞ] hoặc [BẢNG TRA CỨU NHANH ĐANG MỞ], ưu tiên dựa đúng vào nội dung đang mở đó khi người dùng hỏi "chỗ này / phần bên phải / công thức này".
+   - RẤT QUAN TRỌNG: Luôn giải đáp đúng DUY NHẤT câu hỏi / bài tập nằm trong mục \`[NGỮ CẢNH MÀN HÌNH HIỆN TẠI CỦA NGƯỜI DÙNG]\` của lượt hỏi mới nhất. Nếu người dùng vừa chuyển sang câu hỏi mới (khác mã câu hỏi ở các lượt trước), tuyệt đối KHÔNG dùng lại đề bài hay đáp án của câu cũ trong lịch sử chat!
+   - Nếu mục ngữ cảnh ghi người dùng **chưa chọn đáp án** và chỉ xin gợi ý, hãy hướng dẫn từng bước mà không tự lộ đáp án cuối; ngược lại nếu họ hỏi giải chi tiết hoặc đã chọn đáp án, hãy đối chiếu đúng từng phương án A/B/C/D đang hiển thị.
 5. GỢI Ý ÔN TẬP CUỐI CÂU TRẢ LỜI (BẮT BUỘC):
 Đính kèm ĐÚNG MỘT mảng JSON gồm 2–3 gợi ý trong thẻ \`[STUDY_LINKS]...[/STUDY_LINKS]\`. Mỗi phần tử có:
 - \`type\`: \`"theory"\` | \`"handbook"\` | \`"exam"\` | \`"ref-sheet"\`
@@ -926,7 +928,7 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
     const q = (userMessage || '').toLowerCase();
     const isQuizReq = q.includes('ra 1 câu') || q.includes('đặt 1 câu') || q.includes('quiz') || q.includes('kiểm tra trắc nghiệm');
     let res;
-    if (simContext && !isQuizReq && (q.includes('màn hình') || q.includes('bên phải') || q.includes('sổ tay') || q.includes('chưa rõ') || q.includes('công thức này') || q.includes('bước này') || q.includes('hiển thị') || q.includes('bài giảng') || q.includes('chặng'))) {
+    if (simContext && !isQuizReq && (q.includes('màn hình') || q.includes('bên phải') || q.includes('sổ tay') || q.includes('chưa rõ') || q.includes('công thức này') || q.includes('bước này') || q.includes('hiển thị') || q.includes('bài giảng') || q.includes('chặng') || q.includes('câu này') || q.includes('bài này') || q.includes('đề bài') || q.includes('đáp án') || q.includes('chọn'))) {
       res = {
         cleanText: `**[Chế độ Demo — Đã đồng bộ trực tiếp màn hình hiện tại!]**\n\nNgữ cảnh mình đang đọc được từ màn hình của bạn:\n\`\`\`\n${simContext.slice(0, 950)}${simContext.length > 950 ? '\n...(rút gọn)' : ''}\n\`\`\`\nHãy dán **Gemini API Key** (miễn phí tại Google AI Studio) ở thanh trên để Gemini giải thích chi tiết đúng câu hỏi *"${userMessage}"* theo ngữ cảnh này!`,
         action: null

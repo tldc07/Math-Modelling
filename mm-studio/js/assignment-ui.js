@@ -1200,6 +1200,7 @@
         b.addEventListener('click', () => {
           const qid = b.dataset.qId;
           const oi = Number(b.dataset.optIdx);
+          state.lastQuizId = qid;
           state.quizAnswers[qid] = oi;
           saveQuizAnswers(state.quizAnswers);
           renderAll();
@@ -1330,8 +1331,10 @@
 
       host.querySelectorAll('[data-mock-qid]').forEach(btn => {
         btn.addEventListener('click', () => {
+          state.lastQuizId = btn.dataset.mockQid;
           state.mockAnswers[btn.dataset.mockQid] = Number(btn.dataset.mockOi);
           renderMockExamView(host);
+          notifyBridge();
         });
       });
       const submitBtn = $('asg-mock-submit');
@@ -1371,8 +1374,33 @@
       global.AppBridge.providers['assignment'] = () => {
         const curTab = SUBTABS.find(t => t.id === state.subtab);
         const stats = getQuizStats();
+        let activeQBlock = '';
+        let ctxId = `assignment:${state.subtab}`;
+        let badgeTxt = `BTL IAP • ${curTab ? curTab.label : state.subtab}`;
+        if (state.subtab === 'quiz' && QD && Array.isArray(QD.QUESTIONS)) {
+          const pool = state.mockActive ? (state.mockItems || []) : QD.QUESTIONS;
+          const qObj = pool.find(x => x.id === state.lastQuizId) || pool.find(x => (state.mockActive ? state.mockAnswers[x.id] : state.quizAnswers[x.id]) === undefined) || pool[0];
+          if (qObj) {
+            const letters = ['A', 'B', 'C', 'D'];
+            const ch = state.mockActive ? state.mockAnswers[qObj.id] : state.quizAnswers[qObj.id];
+            const showAns = state.mockActive ? !!state.mockSubmitted : (ch !== undefined);
+            ctxId = `assignment:quiz:${qObj.id}`;
+            badgeTxt = `BTL Quiz • ${qObj.id}`;
+            activeQBlock = [
+              `\n[CÂU HỎI QUIZ BTL ĐANG TƯƠNG TÁC — ${qObj.id}]`,
+              `Đề bài: ${qObj.question}`,
+              `Các phương án:\n${qObj.options.map((o, i) => `${letters[i]}. ${o}`).join('\n')}`,
+              ch === undefined
+                ? `Trạng thái: Người dùng chưa chọn đáp án (chỉ gợi ý nếu được hỏi, đừng vội lộ đáp án!).`
+                : (showAns
+                  ? `Người dùng đã chọn ${letters[ch]} (${ch === qObj.correct ? 'ĐÚNG' : 'SAI — đáp án đúng là ' + letters[qObj.correct]}). Giải thích chuẩn: ${qObj.explanation || ''}`
+                  : `Người dùng đã chọn ${letters[ch]} (đang trong bài thi thử chưa nộp — đừng lộ đáp án!).`)
+            ].join('\n');
+          }
+        }
         return {
-          badge: `BTL IAP • ${curTab ? curTab.label : state.subtab}`,
+          contextId: ctxId,
+          badge: badgeTxt,
           summary: [
             `Người dùng đang ở Tab BTL Assignment (Repo ${AD.META.repoName}, seed ${AD.META.seed}, trọng số mềm (1.81, 1.45, 1.03)).`,
             `Phân mục đang mở: ${curTab ? curTab.label : state.subtab}.`,
@@ -1382,7 +1410,7 @@
             `M3: 3 DFA thời gian 1536→404→20; 4 luật 9216→2163→96; 161 ngày hỗn hợp mở rộng 8 token; Temporal ILP INFEASIBLE do nút thắt CB002 ngày 22–23/05 (cầu 8 > cung 7).`,
             `M4: Direction B a=0.5, r=0.1, b=0.713687, F*=2.542872, H=5.085743; tối ưu ngưỡng giảm lượt vượt 14→9 và tổng vượt 6.26→4.73 giữ nguyên đỉnh 10 và phạt 297.97.`,
             `M5: Streamlit app 4 tuần (18 May bị DFA Rejected, 3 tuần kia Accepted), kiểm thử Terminal-Night fallback về M2, kiểm tra SHA-256 trước khi nạp toàn khóa.`,
-            `Tiến độ Quiz BTL của người dùng: ${stats.correct}/${stats.total} câu đúng.`
+            `Tiến độ Quiz BTL của người dùng: ${stats.correct}/${stats.total} câu đúng.${activeQBlock}`
           ].join('\n')
         };
       };

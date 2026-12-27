@@ -287,6 +287,7 @@
         btn.addEventListener('click', () => {
           checkAnswers[beat.id] = Number(btn.dataset.ltCheck);
           renderNarrative(lesson, beat);
+          notifyLectureCtx();
         });
       });
     }
@@ -1267,6 +1268,7 @@
 
       $('lt-drill-input')?.addEventListener('input', (e) => {
         MD.saveDraft(d.id, e.target.value);
+        notifyLectureCtx();
       });
       $('lt-drill-input')?.addEventListener('keydown', (e) => {
         if (e.isComposing || e.key !== 'Enter') return;
@@ -1281,6 +1283,7 @@
         btn.addEventListener('click', () => {
           MD.saveDraft(d.id, btn.dataset.drillChoice);
           renderDrillsMode(lesson);
+          notifyLectureCtx();
         });
       });
       $('lt-drill-title-toggle')?.addEventListener('click', () => {
@@ -1321,6 +1324,7 @@
         });
         workInp?.addEventListener('input', (e) => {
           drillAiWork[d.id] = e.target.value;
+          notifyLectureCtx();
         });
         fetchBtn?.addEventListener('click', async () => {
           const apiKey = GT.getSavedKey();
@@ -1458,7 +1462,11 @@
               model: chosenModel,
               history: [],
               userMessage: gradePrompt,
-              simContext: `[CHẤM BÀI THỰC HÀNH — ${d.id} (${d.kind})]`,
+              simContext: `[CHẤM BÀI THỰC HÀNH — ${d.id} (${d.kind})]\nĐề bài: ${d.prompt}` +
+                (d.formatHint ? `\nĐịnh dạng mong đợi: ${d.formatHint}` : '') +
+                (d.kind === 'select' && Array.isArray(d.choices)
+                  ? `\nCác phương án:\n${d.choices.map((c, idx) => `${String.fromCharCode(65 + idx)}. ${c}`).join('\n')}`
+                  : ''),
               onStatus: (msg) => {
                 if (drillAiResults[d.id]) {
                   drillAiResults[d.id].body = msg;
@@ -1845,11 +1853,34 @@
           const drills = global.MMMathDrills.getByLesson(l.id);
           const d = drills[curDrillIdx];
           if (d) {
-            const draft = global.MMMathDrills.getDraft(d.id);
+            const rawDraft = String(global.MMMathDrills.getDraft(d.id) ?? '').trim();
             const res = drillResults[d.id];
+            const aiRes = drillAiResults[d.id];
+            const work = (drillAiWork[d.id] || '').trim();
+            let hideDrillTitles = true;
+            try {
+              const gHide = localStorage.getItem('hcmut_mm_hide_q_titles_v1') !== '0';
+              const rev = JSON.parse(localStorage.getItem('hcmut_mm_revealed_title_topics_v1') || '[]');
+              hideDrillTitles = gHide && !(Array.isArray(rev) && rev.includes(l.id));
+            } catch (_) {}
+            let ansDisplay = rawDraft || '(chưa nhập)';
+            let choicesBlock = '';
+            if (d.kind === 'select' && Array.isArray(d.choices)) {
+              choicesBlock = `\nCác phương án:\n${d.choices.map((c, i) => `${String.fromCharCode(65 + i)}. ${c}`).join('\n')}`;
+              const ci = rawDraft !== '' ? Number(rawDraft) : -1;
+              if (Number.isInteger(ci) && ci >= 0 && d.choices[ci]) {
+                ansDisplay = `${String.fromCharCode(65 + ci)}. ${d.choices[ci]}`;
+              } else {
+                ansDisplay = '(chưa chọn phương án)';
+              }
+            }
+            const refHint = res ? `\nLời giải chuẩn tham chiếu:\n${d.explanation || ''}` : '';
             return {
-              badge: `🧮 Thực hành Bài ${l.number} • ${d.title.slice(0, 38)}`,
-              summary: `[PHÒNG GIẢNG DẠY — THỰC HÀNH TÍNH NHANH]\nBài giảng: ${l.title}\nBài tập: ${d.title}\nĐề bài: ${d.prompt}\nBài làm người dùng đang nhập: "${draft || '(chưa nhập)'}"\nKết quả kiểm tra gần nhất: ${res ? (res.ok ? 'ĐÃ ĐẠT (PASS)' : 'CHƯA ĐÚNG: ' + res.message) : 'Chưa bấm kiểm tra (chỉ gợi ý từng bước nếu được hỏi, đừng vội lộ đáp án!).'}`
+              contextId: `lecture:${l.id}:drill:${d.id}`,
+              badge: hideDrillTitles
+                ? `🧮 Thực hành Bài ${l.number} (${curDrillIdx + 1}/${drills.length})`
+                : `🧮 Thực hành Bài ${l.number} • ${d.title.slice(0, 38)}`,
+              summary: `[PHÒNG GIẢNG DẠY — THỰC HÀNH TÍNH NHANH]\nMã bài tập: ${d.id} (Loại: ${d.kind}, Độ khó: ${d.difficulty})\nBài giảng: ${l.title}\nTên bài tập: ${d.title}${hideDrillTitles ? ' [ĐANG ẨN TRÊN MÀN HÌNH — đừng lộ tên nếu không cần!]' : ''}\nĐề bài: ${d.prompt}${choicesBlock}${d.formatHint ? `\nĐịnh dạng nhập: ${d.formatHint}` : ''}\nBài làm người dùng đang nhập/chọn: ${ansDisplay}${work ? `\nCách làm/giải thích người dùng ghi thêm: ${work}` : ''}\nKết quả chấm tự động: ${res ? (res.ok ? 'ĐÃ ĐẠT (PASS)' : 'CHƯA ĐÚNG — ' + res.message) : 'Chưa bấm kiểm tra (chỉ gợi ý từng bước nếu được hỏi, đừng vội lộ đáp án!).'}${aiRes ? `\nNhận xét Gemini gần nhất: ${aiRes.heading} — ${(aiRes.body || '').slice(0, 300)}` : ''}${refHint}`
             };
           }
         }
@@ -1858,6 +1889,7 @@
           const tip = tips[curTipIdx];
           if (tip) {
             return {
+              contextId: `lecture:${l.id}:tip:${tip.id}`,
               badge: `💡 Mẹo Bài ${l.number} • ${tip.title.slice(0, 40)}`,
               summary: `[PHÒNG GIẢNG DẠY — MẸO TRỰC QUAN]\nBài giảng: ${l.title}\nMẹo đang xem: ${tip.title}\nTóm tắt: ${tip.summary}\nQuy tắc vàng:\n${(tip.rules || []).join('\n')}`
             };
@@ -1874,9 +1906,18 @@
           s.h !== undefined ? `h=${s.h}` : '',
           s.fExpr ? `dx/dt=${s.fExpr}, dy/dt=${s.gExpr}` : ''
         ].filter(Boolean).join(', ');
+        const checkBlock = b.check ? (() => {
+          const ckIdx = checkAnswers[b.id];
+          const optsTxt = (b.check.options || []).map((o, i) => `${String.fromCharCode(65 + i)}. ${o}`).join('\n');
+          const status = ckIdx === undefined
+            ? 'Người dùng CHƯA chọn đáp án — chỉ gợi ý nếu được hỏi, đừng vội lộ đáp án!'
+            : `Người dùng đã chọn ${String.fromCharCode(65 + ckIdx)} (${ckIdx === b.check.answer ? 'ĐÚNG' : 'SAI — đáp án đúng là ' + String.fromCharCode(65 + b.check.answer)}). Giải thích chuẩn: ${b.check.explanation || ''}`;
+          return `\nCâu Micro-Check trong chặng:\n${b.check.question}\nCác phương án:\n${optsTxt}\nTrạng thái: ${status}`;
+        })() : '';
         return {
+          contextId: `lecture:${l.id}:beat:${b.id}`,
           badge: `🎓 Bài ${l.number} (${curBeatIdx + 1}/${l.beats.length}) • ${b.title.slice(0, 42)}`,
-          summary: `[PHÒNG GIẢNG DẠY TOÀN MÀN HÌNH — TỪ GỐC ĐẾN NGỌN]\nBài giảng: ${l.title}\nChặng ${curBeatIdx + 1}/${l.beats.length} (${b.phase}): ${b.title}\nNội dung đang giảng:\n${(b.narrative || '').slice(0, 900)}${b.theorem ? `\nĐịnh lý/Chứng minh (${b.theorem.title}):\n${b.theorem.body.slice(0, 450)}` : ''}\nMô phỏng trực quan bên phải: ${s.title || s.kind || ''} (${simBrief})${b.check ? `\nCâu Micro-Check trong chặng: ${b.check.question} (${checkAnswers[b.id] === undefined ? 'Người dùng CHƯA chọn đáp án — chỉ gợi ý nếu được hỏi, đừng vội lộ đáp án!' : 'Người dùng đã trả lời.'})` : ''}`
+          summary: `[PHÒNG GIẢNG DẠY TOÀN MÀN HÌNH — TỪ GỐC ĐẾN NGỌN]\nBài giảng: ${l.title}\nChặng ${curBeatIdx + 1}/${l.beats.length} (${b.phase}): ${b.title}\nNội dung đang giảng:\n${(b.narrative || '').slice(0, 900)}${b.theorem ? `\nĐịnh lý/Chứng minh (${b.theorem.title}):\n${b.theorem.body.slice(0, 450)}` : ''}\nMô phỏng trực quan bên phải: ${s.title || s.kind || ''} (${simBrief})${s.context ? `\nBối cảnh mô phỏng: ${s.context}` : ''}${checkBlock}`
         };
       };
     }

@@ -178,6 +178,7 @@
         const base = this.providers['lecture']();
         const drawers = this.getOpenDrawersContext();
         return {
+          contextId: base.contextId || '',
           badge: drawers.badges.length ? `${drawers.badges.join(' + ')} · ${base.badge}` : base.badge,
           summary: base.summary + drawers.summary
         };
@@ -189,6 +190,7 @@
         : { badge: 'Math Modelling Visual Studio', summary: 'Người dùng đang xem ứng dụng ôn thi CO2011.' };
       const drawers = this.getOpenDrawersContext();
       return {
+        contextId: base.contextId || key,
         badge: drawers.badges.length ? `${drawers.badges.join(' + ')} · ${base.badge}` : base.badge,
         summary: base.summary + drawers.summary
       };
@@ -1863,10 +1865,27 @@
     appBridge.providers['exam'] = () => {
       const q = EB.QUESTIONS.find(x => x.id === selectedId);
       const chosen = q ? answers[q.id] : undefined;
-      if (!q) return { badge: 'Ngân hàng Đề CO2011', summary: 'Đang xem Tab 2.' };
+      if (!q) return { contextId: 'exam:none', badge: 'Ngân hàng Đề CO2011', summary: 'Đang xem Tab 2.' };
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+      const filtered = getFiltered();
+      const idx = filtered.findIndex(x => x.id === q.id);
+      const posTxt = idx >= 0 ? `Câu ${idx + 1}/${filtered.length}` : q.id;
+      const cleanSrc = String(q.source || '').replace(/^🌟\s*Nâng cao\s*·\s*/i, '');
+      const titleHidden = !isQuestionTitleVisible(q);
+      const optsBlock = Array.isArray(q.options) && q.options.length
+        ? `\nCác phương án:\n${q.options.map((o, i) => `${letters[i]}. ${o}`).join('\n')}`
+        : '';
+      const faObj = q.inlineFA ? resolveFA(q.inlineFA) : (q.vizConfig?.fa ? resolveFA(q.vizConfig.fa) : null);
+      const faBlock = faObj && faObj.states
+        ? `\nĐịnh nghĩa Automaton kèm câu hỏi (${faObj.name || 'FA'}): Q={${faObj.states.join(',')}}, Σ={${(faObj.alphabet || []).join(',')}}, q₀=${faObj.start}, F={${(faObj.accept || []).join(',')}}, δ=[${(faObj.transitions || []).map(t => `${t.from}-${t.symbol}→${t.to}`).join(', ')}]`
+        : '';
+      const ansState = chosen === undefined
+        ? `Chưa chọn đáp án (chỉ gợi ý từng bước nếu người dùng xin gợi ý, đừng vội lộ đáp án!).`
+        : `Đã chọn ${letters[chosen]} (${q.options?.[chosen] ?? ''}) — ${chosen === q.answer ? 'ĐÚNG' : 'SAI'}.\nĐáp án đúng: ${letters[q.answer]} (${q.options?.[q.answer] ?? ''}).\nLời giải tham khảo:\n${q.explanation || ''}`;
       return {
-        badge: `Đề thi • ${q.source}`,
-        summary: `Tab 2 (Đề thi & Slide):\nNguồn: ${q.source}\nCâu hỏi: ${q.title}\nNội dung: ${q.question}\nTrạng thái người dùng: ${chosen === undefined ? 'Chưa chọn đáp án (chỉ gợi ý nếu người dùng xin gợi ý, đừng vội lộ đáp án!)' : 'Đã chọn ' + ['A', 'B', 'C', 'D'][chosen]}\nMô phỏng bên phải: ${sideViz ? sideViz.getContextSummary() : ''}`
+        contextId: `exam:${q.id}`,
+        badge: `Đề thi (${posTxt}) • ${cleanSrc}`,
+        summary: `[TAB 2 — ĐỀ THI & SLIDE ĐANG HIỂN THỊ]\nMã câu hỏi: ${q.id} (${posTxt}, Chủ đề: ${q.topic || ''}, Nhóm: ${q.tier === 'advanced' ? 'Nâng cao' : 'Cơ bản'})\nNguồn: ${cleanSrc}\nTiêu đề câu hỏi: ${q.title}${titleHidden ? ' [ĐANG ẨN TRÊN MÀN HÌNH để tránh lộ hướng giải — đừng nhắc tiêu đề trừ khi sinh viên hỏi!]' : ''}\nĐề bài: ${q.question}${optsBlock}${faBlock}\nTrạng thái người dùng: ${ansState}\nMô phỏng bên phải: ${sideViz ? sideViz.getContextSummary() : '(không có)'}`
       };
     };
 
@@ -2370,6 +2389,7 @@
       appendDrawerMsg('ai', DRAWER_WELCOME);
     }
 
+    let lastDrawerCtxId = '';
     async function sendDrawerPrompt(promptText) {
       const text = (promptText || inputEl.value).trim();
       if (!text || isBusy) return;
@@ -2379,6 +2399,9 @@
       const apiKey = GT.getSavedKey();
       const model = GT.getSavedModel();
       const ctx = appBridge.getActiveContext();
+      const ctxSwitched = Boolean(lastDrawerCtxId && ctx.contextId && ctx.contextId !== lastDrawerCtxId);
+      lastDrawerCtxId = ctx.contextId || lastDrawerCtxId;
+      const liveSummary = (ctxSwitched ? '[LƯU Ý: Người dùng VỪA CHUYỂN sang câu hỏi/mục mới! Chỉ giải đúng câu đang hiển thị bên dưới, KHÔNG dùng lại câu cũ ở lượt chat trước.]\n' : '') + ctx.summary;
 
       isBusy = true;
       sendBtn.disabled = true;
@@ -2392,7 +2415,7 @@
         let reply;
         if (!apiKey) {
           await new Promise(r => setTimeout(r, 340));
-          const demo = GT.getDemoResponse(text, ctx.summary);
+          const demo = GT.getDemoResponse(text, liveSummary);
           reply = {
             cleanText: `**[Chế độ Demo — Đang theo dõi: \`${ctx.badge}\`]**\n\n${demo.cleanText}`,
             rawText: '',
@@ -2401,7 +2424,7 @@
           };
         } else {
           reply = await GT.callGemini({
-            apiKey, model, history: drawerHistory.slice(-8), userMessage: text, simContext: ctx.summary,
+            apiKey, model, history: drawerHistory.slice(-8), userMessage: text, simContext: liveSummary,
             onStatus: (msg) => { thinking.innerHTML = `<span class="text-muted">${GT.formatMarkdown(msg)}</span>`; },
             onModelSwitched: ({ from, to, reason }) => {
               populateDrawerModels();
