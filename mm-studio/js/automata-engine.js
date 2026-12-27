@@ -31,7 +31,7 @@
   function expandWordShorthand(raw) {
     if (raw === null || raw === undefined) return '';
     let s = String(raw).trim();
-    if (!s || isEpsSymbol(s) || s === '""' || s === "''") return '';
+    if (!s || isEpsSymbol(s) || s === 'e' || s === '""' || s === "''") return '';
     // Support grouped powers like (ab)^3 or single char powers a^4, b^2
     let guard = 0;
     while (/\([^()]+\)\^\d+/.test(s) && guard++ < 20) {
@@ -1447,7 +1447,7 @@
   const PUMPING_PRESETS = [
     {
       id: 'anbn',
-      name: 'L = { a^n b^n | n ≥ 0 } (Kinh điển)',
+      name: 'L = { aⁿ bⁿ | n ≥ 0 } (Kinh điển)',
       formula: 'L = \\{a^n b^n \\mid n \\ge 0\\}',
       chooseWord: (p) => 'a'.repeat(p) + 'b'.repeat(p),
       wordDesc: (p) => `w = a^${p} b^${p} (|w| = ${2 * p} ≥ p = ${p})`,
@@ -1460,7 +1460,7 @@
     },
     {
       id: 'wwr',
-      name: 'L = { w w^R | w ∈ {a,b}* } (Palindrome chẵn)',
+      name: 'L = { w wᴿ | w ∈ {a,b}* } (Palindrome chẵn)',
       formula: 'L = \\{w w^R \\mid w \\in \\{a,b\\}^*\\}',
       chooseWord: (p) => 'a'.repeat(p) + 'b' + 'b' + 'a'.repeat(p),
       wordDesc: (p) => `w = a^${p} b b a^${p} (|w| = ${2 * p + 2} ≥ p = ${p})`,
@@ -1470,7 +1470,7 @@
     },
     {
       id: 'na_eq_nb',
-      name: 'L = { w ∈ {a,b}* | n_a(w) = n_b(w) } (Slide Practice 2.3)',
+      name: 'L = { w ∈ {a,b}* | #a(w) = #b(w) } (Slide Practice 2.3)',
       formula: 'L = \\{w \\in \\{a,b\\}^* \\mid n_a(w) = n_b(w)\\}',
       chooseWord: (p) => 'a'.repeat(p) + 'b'.repeat(p),
       wordDesc: (p) => `w = a^${p} b^${p} (|w| = ${2 * p} ≥ p = ${p})`,
@@ -1484,7 +1484,7 @@
     },
     {
       id: 'an_gt_bm',
-      name: 'L = { a^n b^m | n > m ≥ 0 }',
+      name: 'L = { aⁿ bᵐ | n > m ≥ 0 }',
       formula: 'L = \\{a^n b^m \\mid n > m \\ge 0\\}',
       chooseWord: (p) => 'a'.repeat(p + 1) + 'b'.repeat(p),
       wordDesc: (p) => `w = a^{${p + 1}} b^${p} (n = ${p + 1} > m = ${p})`,
@@ -1497,7 +1497,7 @@
     },
     {
       id: 'a_square',
-      name: 'L = { a^(n^2) | n ≥ 1 } (Độ dài số chính phương)',
+      name: 'L = { aᵐ | m = n², n ≥ 1 } (Độ dài số chính phương)',
       formula: 'L = \\{a^{n^2} \\mid n \\ge 1\\}',
       chooseWord: (p) => 'a'.repeat(p * p),
       wordDesc: (p) => `w = a^{${p}^2} = a^{${p * p}} (|w| = ${p * p} ≥ p = ${p})`,

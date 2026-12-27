@@ -224,11 +224,22 @@
 }
 
 .asg-pipe-detail {
+  position: relative;
+  overflow: hidden;
   margin-top: 10px;
-  padding: 13px 16px;
+  padding: 13px 16px 13px 19px;
   background: var(--bg-input);
   border: 1px solid var(--border);
   border-radius: 10px;
+}
+.asg-pipe-detail::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--asg-accent, var(--cyan));
 }
 .asg-pipe-grid {
   display: grid;
@@ -523,7 +534,9 @@
   gap: 10px;
 }
 .asg-m5-step {
-  padding: 12px;
+  position: relative;
+  overflow: hidden;
+  padding: 14px 12px 12px;
   border-radius: 10px;
   background: var(--bg-input);
   border: 1px solid var(--border);
@@ -531,8 +544,17 @@
   flex-direction: column;
   gap: 5px;
 }
-.asg-m5-step.step-ok { border-top: 3px solid var(--emerald); }
-.asg-m5-step.step-warn { border-top: 3px solid var(--amber); }
+.asg-m5-step::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--border-strong);
+}
+.asg-m5-step.step-ok::before { background: var(--emerald); }
+.asg-m5-step.step-warn::before { background: var(--amber); }
 .asg-m5-head { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); }
 .asg-m5-step strong { font-size: 13px; color: var(--text-primary); }
 .asg-m5-step p { font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; }

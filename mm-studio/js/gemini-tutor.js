@@ -266,8 +266,8 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
         keys: ['regex', 'chính quy', 'phản ví dụ', 'counter', 'tương đương', 'kleene', 'l*', 'l^4', 'rút gọn', 'ngữ pháp', 'grammar', 'thương'],
         links: [
           { type: 'handbook', subTab: 'regex-lang', drawerTab: 'formulas', label: '📐 Đồng nhất thức Regex & Kleene', reason: 'Tra nhanh bảng rút gọn & tính chất ∅* = {ε}' },
-          { type: 'theory', subTab: 'regex-lang', label: '🔤 Kiểm tra L*, L^k & Tương đương Regex', reason: 'Tự động tìm phản ví dụ ngắn nhất bằng BFS' },
-          { type: 'exam', examTopic: 'regex-lang', label: '📝 Luyện đề Regex & Ngôn ngữ (Tab 2)', reason: 'Thực chiến 27 câu Regex, L^k & phản ví dụ' }
+          { type: 'theory', subTab: 'regex-lang', label: '🔤 Kiểm tra L*, Lᵏ & Tương đương Regex', reason: 'Tự động tìm phản ví dụ ngắn nhất bằng BFS' },
+          { type: 'exam', examTopic: 'regex-lang', label: '📝 Luyện đề Regex & Ngôn ngữ (Tab 2)', reason: 'Thực chiến 27 câu Regex, Lᵏ & phản ví dụ' }
         ]
       }
     ];
@@ -939,7 +939,7 @@ Bất cứ khi nào cần minh họa trực quan hoặc ra quiz, đính kèm Đ�
     } else if (q.includes('pumping') || q.includes('bổ đề bơm') || q.includes('regex')) {
       res = {
         cleanText: `**[Chế độ Demo] Quiz Bổ đề Bơm (Pumping Lemma — Bẫy kinh điển CO2011):**\n\nXét ngôn ngữ $L = \\{a^n b^m \\mid n > m \\ge 0\\}$ với chuỗi chọn $w = a^{p+1} b^p$. Giả sử tách $w = xyz$ thỏa $|xy| \\le p, |y| \\ge 1$ (nên $y = a^k$ với $k \\ge 1$).\n**Câu hỏi:** Nên chọn số lần bơm $i$ bằng bao nhiêu để chắc chắn thu được $xy^i z \\notin L$?\n\n- **A.** $i = 0$ (bơm xuống làm số chữ $a$ giảm còn $p + 1 - k \\le p$!)\n- **B.** $i = 2$ (vì $p+1+k > p$ nên vẫn thuộc $L$!)\n- **C.** $i = 1$\n- **D.** Bất kỳ $i \\ge 2$\n\n*(Đã mở mô phỏng Pumping Lemma sang cửa sổ bên phải để bạn tự kiểm chứng từng giá trị $i$!)*`,
-        action: { mode: 'pumping', title: 'Pumping Lemma: a^n b^m (n > m)', presetId: 'an_gt_bm', p: 4, xLen: 1, yLen: 1, pumpI: 0 }
+        action: { mode: 'pumping', title: 'Pumping Lemma: aⁿ bᵐ (n > m)', presetId: 'an_gt_bm', p: 4, xLen: 1, yLen: 1, pumpI: 0 }
       };
     } else if (q.includes('jacobian') || q.includes('lotka') || q.includes('phase plane') || q.includes('euler') || q.includes('ode') || q.includes('2d')) {
       res = {

@@ -293,6 +293,10 @@
     return faOrKey;
   }
 
+  function toSup(s) {
+    const map = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻','n':'ⁿ','k':'ᵏ' };
+    return String(s ?? '').split('').map(c => map[c] || c).join('');
+  }
   const RL_EQUIV_PRESETS = [
     { name: '📖 Rev 1712 Q12: ((c+a)*(b+c))* vs (ab+cb+ac+c)*', r1: '((c+a)*(b+c))*', r2: '(ab+cb+ac+c)*' },
     { name: '📖 Slide 4.21: (a + b*)* vs (a + b)* (Tương đương!)', r1: '(a+b*)*', r2: '(a+b)*' },
@@ -300,7 +304,7 @@
     { name: '📝 Rev 1712 Q11: (a+b)* vs chuỗi độ dài chẵn (aa+ab+ba+bb)*', r1: '(a+b)*', r2: '(aa+ab+ba+bb)*' },
     { name: '📝 Đề HK182 Q1: (0+1)*00(0+1)* vs (1*0)*00(0+1)*', r1: '(0+1)*00(0+1)*', r2: '(1*0)*00(0+1)*' },
     { name: '🚨 Bẫy ∅*: ∅a* + ∅* vs ε', r1: '∅a* + ∅*', r2: 'ε' },
-    { name: '📝 Đề HK231 Q2: a^n b^m (n+m chẵn)', r1: '(aa)*(bb)* + a(aa)*b(bb)*', r2: '(aa)*(bb)* + a(aa)*(bb)*b' }
+    { name: '📝 Đề HK231 Q2: aⁿ bᵐ (n+m chẵn)', r1: '(aa)*(bb)* + a(aa)*b(bb)*', r2: '(aa)*(bb)* + a(aa)*(bb)*b' }
   ];
 
   const RL_LANG_PRESETS = [
@@ -418,12 +422,13 @@
           const res = state.checkMode === 'power'
             ? AE.checkWordInPower(L, state.powerK || 4, state.testWord || '')
             : AE.checkWordInStar(L, state.testWord || '');
-          const label = state.checkMode === 'power' ? `L^${state.powerK || 4}` : 'L*';
+          const isIn = state.checkMode === 'power' ? res.inPower : res.inStar;
+          const label = state.checkMode === 'power' ? `L<sup>${state.powerK || 4}</sup>` : 'L*';
           body.innerHTML = `
-            <div class="callout ${res.inLanguage ? 'callout-emerald' : 'callout-rose'}" style="padding:10px">
-              <strong>${res.inLanguage ? `✅ Thuộc ${label}` : `❌ KHÔNG thuộc ${label}`}:</strong>
+            <div class="callout ${isIn ? 'callout-emerald' : 'callout-rose'}" style="padding:10px">
+              <strong>${isIn ? `✅ Thuộc ${label}` : `❌ KHÔNG thuộc ${label}`}:</strong>
               <code class="mono">${esc(AE.formatWord(res.word))}</code>
-              ${res.decomposition ? `<div class="mt-1">Cách tách: <strong class="mono">${esc(res.decomposition.map(AE.formatWord).join(' · '))}</strong> (${res.decomposition.length} từ)</div>` : `<div class="mt-1 text-sm">Không tồn tại cách ghép nào từ <code>L = {${esc(L.map(AE.formatWord).join(', '))}}</code> thỏa mãn!</div>`}
+              ${res.factors ? `<div class="mt-1">Cách tách: <strong class="mono">${esc(res.factors.length ? res.factors.map(AE.formatWord).join(' · ') : 'ε (0 mảnh)')}</strong> (${res.factors.length} từ)</div>` : `<div class="mt-1 text-sm">Không tồn tại cách ghép nào từ <code>L = {${esc(L.map(AE.formatWord).join(', '))}}</code> thỏa mãn!</div>`}
             </div>
             <div class="flex flex-wrap gap-2 mt-2 items-center">
               <input type="text" id="${prefix}-rl-w" value="${esc(state.testWord || '')}" style="flex:1 1 120px;min-width:0" class="mono" placeholder="Thử chuỗi khác...">
@@ -503,7 +508,7 @@
       } else if (state.mode === 'product-dfa') {
         const op = state.op || 'intersect';
         const res = op === 'complement'
-          ? { minimized: AE.minimizeDFA(AE.complementDFA(state.regex1 || '(a+b)*a')).minDFA, product: AE.complementDFA(state.regex1 || '(a+b)*a') }
+          ? (() => { const comp = AE.complementDFA(state.regex1 || '(a+b)*a'); return { minimized: comp.minimized, product: comp.dfa }; })()
           : (op === 'concat'
             ? { minimized: AE.minimizeDFA(AE.nfaToDFA(AE.concatAutomata(state.regex1 || 'a*b', state.regex2 || 'b*a')).dfa).minDFA }
             : AE.productDFA(state.regex1 || '(a+b)*a', state.regex2 || 'b(a+b)*', op));
@@ -737,13 +742,13 @@
 
         vis.innerHTML = `
           <div class="mm-dual-grid mb-3">
-            <div class="callout ${inStar.inLanguage ? 'callout-emerald' : 'callout-rose'}" style="margin:0">
+            <div class="callout ${inStar.inStar ? 'callout-emerald' : 'callout-rose'}" style="margin:0">
               <strong>w = <code>${esc(AE.formatWord(inStar.word))}</code> ∈ L₁* ?</strong><br>
-              ${inStar.inLanguage ? `✅ <strong>CÓ!</strong> Ghép từ ${inStar.decomposition.length} mảnh: <code class="mono">${esc(inStar.decomposition.map(AE.formatWord).join(' · '))}</code>` : '❌ <strong>KHÔNG</strong> thể tách thành các từ trong L₁!'}
+              ${inStar.inStar ? `✅ <strong>CÓ!</strong> Ghép từ ${inStar.factors.length} mảnh: <code class="mono">${esc(inStar.factors.length ? inStar.factors.map(AE.formatWord).join(' · ') : 'ε (0 mảnh)')}</code>` : '❌ <strong>KHÔNG</strong> thể tách thành các từ trong L₁!'}
             </div>
-            <div class="callout ${inPow.inLanguage ? 'callout-emerald' : 'callout-rose'}" style="margin:0">
+            <div class="callout ${inPow.inPower ? 'callout-emerald' : 'callout-rose'}" style="margin:0">
               <strong>w = <code>${esc(AE.formatWord(inPow.word))}</code> ∈ L₁<sup>${state.k}</sup> ?</strong><br>
-              ${inPow.inLanguage ? `✅ <strong>CÓ!</strong> Đúng ${state.k} từ: <code class="mono">${esc(inPow.decomposition.map(AE.formatWord).join(' · '))}</code>` : `❌ <strong>KHÔNG</strong> có cách tách nào dùng đúng ${state.k} từ trong L₁!`}
+              ${inPow.inPower ? `✅ <strong>CÓ!</strong> Đúng ${state.k} từ: <code class="mono">${esc(inPow.factors.map(AE.formatWord).join(' · '))}</code>` : `❌ <strong>KHÔNG</strong> có cách tách nào dùng đúng ${state.k} từ trong L₁!`}
             </div>
           </div>
           <table class="mm-table" style="text-align:left">
@@ -761,8 +766,8 @@
           title: `Phân tích tách chuỗi w = ${AE.formatWord(inStar.word)}`,
           subtitle: `|L₁| = ${L1.length} • k = ${state.k}`,
           steps: [
-            { title: 'Bước 1 — Kiểm tra bao đóng Kleene L₁*', badge: inStar.inLanguage ? '∈ L₁*' : '∉ L₁*', tone: inStar.inLanguage ? 'ok' : 'warn', body: inStar.inLanguage ? `Tách thành công chuỗi \`${AE.formatWord(inStar.word)}\` thành **${inStar.decomposition.length} mảnh** thuộc $L_1$: \`${inStar.decomposition.map(AE.formatWord).join(' · ')}\`.` : `Không tìm được dãy từ nào trong $L_1 = \\{${L1.map(AE.formatWord).join(', ')}\\}$ nối lại ra \`${AE.formatWord(inStar.word)}\`.` },
-            { title: `Bước 2 — Kiểm tra chính xác lũy thừa L₁^${state.k}`, badge: inPow.inLanguage ? `∈ L₁^${state.k}` : `∉ L₁^${state.k}`, tone: inPow.inLanguage ? 'ok' : 'warn', body: inPow.inLanguage ? `Tồn tại cách tách dùng **đúng ${state.k} mảnh**: \`${inPow.decomposition.map(AE.formatWord).join(' · ')}\`.` : `Chuỗi này **không thể** ghép từ đúng **${state.k}** phần tử của $L_1$ (rất giống câu bẫy \`abbcaab\` chỉ tách được 3 mảnh trong đề Rev 1712 / HK192!).` }
+            { title: 'Bước 1 — Kiểm tra bao đóng Kleene L₁*', badge: inStar.inStar ? '∈ L₁*' : '∉ L₁*', tone: inStar.inStar ? 'ok' : 'warn', body: inStar.inStar ? `Tách thành công chuỗi \`${AE.formatWord(inStar.word)}\` thành **${inStar.factors.length} mảnh** thuộc $L_1$: \`${inStar.factors.length ? inStar.factors.map(AE.formatWord).join(' · ') : 'ε (0 mảnh)'}\`.` : `Không tìm được dãy từ nào trong $L_1 = \\{${L1.map(AE.formatWord).join(', ')}\\}$ nối lại ra \`${AE.formatWord(inStar.word)}\`.` },
+            { title: `Bước 2 — Kiểm tra chính xác lũy thừa L₁${toSup(state.k)}`, badge: inPow.inPower ? `∈ L₁${toSup(state.k)}` : `∉ L₁${toSup(state.k)}`, tone: inPow.inPower ? 'ok' : 'warn', body: inPow.inPower ? `Tồn tại cách tách dùng **đúng ${state.k} mảnh**: \`${inPow.factors.map(AE.formatWord).join(' · ')}\`.` : `Chuỗi này **không thể** ghép từ đúng **${state.k}** phần tử của $L_1$ (rất giống câu bẫy \`abbcaab\` chỉ tách được 3 mảnh trong đề Rev 1712 / HK192!).` }
           ]
         });
       }
@@ -770,10 +775,10 @@
     }
 
     appBridge.providers['regex-lang'] = () => ({
-      badge: state.mode === 'equiv' ? `Regex • ${state.r1} vs ${state.r2}` : `Ngôn ngữ • w=${state.word} ∈ L^${state.k}`,
+      badge: state.mode === 'equiv' ? `Regex • ${state.r1} vs ${state.r2}` : `Ngôn ngữ • w=${state.word} ∈ L${toSup(state.k)}`,
       summary: state.mode === 'equiv'
         ? `Lab 1 (So sánh Regex): E1 = ${state.r1}, E2 = ${state.r2}.`
-        : `Lab 1 (Ngôn ngữ): L1={${state.l1}}, kiểm tra w=${state.word} trong L1* và L1^${state.k}.`
+        : `Lab 1 (Ngôn ngữ): L1={${state.l1}}, kiểm tra w=${state.word} trong L1* và L1${toSup(state.k)}.`
     });
 
     render();
@@ -999,7 +1004,7 @@
       $('nd-next-btn').disabled = state.stepIdx >= total - 1;
 
       $('nd-kpis').innerHTML = `
-        <div class="mm-kpi"><div class="mm-kpi-label">NFA gốc (|Q_N|)</div><div class="mm-kpi-val">${res.nfa.states.length} (cận 2^N = ${Math.pow(2, res.nfa.states.length)})</div></div>
+        <div class="mm-kpi"><div class="mm-kpi-label">NFA gốc (|Q<sub>N</sub>|)</div><div class="mm-kpi-val">${res.nfa.states.length} (cận 2<sup>N</sup> = ${Math.pow(2, res.nfa.states.length)})</div></div>
         <div class="mm-kpi"><div class="mm-kpi-label">DFA (Có nút chết ∅)</div><div class="mm-kpi-val" style="color:var(--emerald)">${res.stateCountWithDead} trạng thái</div></div>
         <div class="mm-kpi"><div class="mm-kpi-label">DFA (Bỏ nút chết ∅)</div><div class="mm-kpi-val" style="color:var(--amber)">${res.stateCountWithoutDead} trạng thái</div></div>
         <div class="mm-kpi"><div class="mm-kpi-label">Số trạng thái chấp nhận</div><div class="mm-kpi-val">${res.dfa.accept.length}</div></div>
@@ -1174,8 +1179,9 @@
         try {
           let prodFA = null, minFA = null, desc = '';
           if (state.pOp === 'complement') {
-            prodFA = AE.complementDFA(state.pR1);
-            minFA = AE.minimizeDFA(prodFA).minDFA;
+            const comp = AE.complementDFA(state.pR1);
+            prodFA = comp.dfa;
+            minFA = comp.minimized;
             desc = `Đưa $L_1$ về Complete DFA rồi **đảo tập chấp nhận** $F' = Q \\setminus F$.`;
           } else if (state.pOp === 'concat') {
             const catNFA = AE.concatAutomata(state.pR1, state.pR2);
@@ -1410,8 +1416,8 @@
         vis.innerHTML = `
           <div class="mm-kpi-grid">
             <div class="mm-kpi"><div class="mm-kpi-label">Số bước thời gian T</div><div class="mm-kpi-val">${ilp.horizon}</div></div>
-            <div class="mm-kpi"><div class="mm-kpi-label">Biến luồng f_{t,q,a,q'}</div><div class="mm-kpi-val">${ilp.numFlowVars}</div></div>
-            <div class="mm-kpi"><div class="mm-kpi-label">Biến quyết định x_{t,a}</div><div class="mm-kpi-val">${ilp.numDecisionVars}</div></div>
+            <div class="mm-kpi"><div class="mm-kpi-label">Biến luồng f<sub>t,q,a,q'</sub></div><div class="mm-kpi-val">${ilp.numFlowVars}</div></div>
+            <div class="mm-kpi"><div class="mm-kpi-label">Biến quyết định x<sub>t,a</sub></div><div class="mm-kpi-val">${ilp.numDecisionVars}</div></div>
             <div class="mm-kpi"><div class="mm-kpi-label">Khả thi?</div><div class="mm-kpi-val" style="color:${ilp.feasible?'var(--emerald)':'var(--rose)'}">${ilp.feasible ? '✓ Có nghiệm' : '✕ Vô nghiệm'}</div></div>
           </div>
           <div class="mm-svg-wrap mb-3">${AR.renderLayeredDAG(ilp, { height: 255 })}</div>

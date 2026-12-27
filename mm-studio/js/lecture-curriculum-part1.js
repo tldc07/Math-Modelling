@@ -20,7 +20,7 @@
       title: 'Bài 1: Ngôn ngữ Hình thức, Biểu thức Chính quy & Đại số Kleene',
       shortTitle: '1. Ngôn ngữ & Regex',
       tagline: 'Từ bảng chữ cái Σ và chuỗi rỗng ε đến các phép toán ngôn ngữ, Biểu thức Chính quy và bài toán kiểm tra tương đương',
-      conceptChain: 'Bảng chữ cái Σ → Chuỗi & Độ dài → Ngôn ngữ L, ∅ vs {ε} → L^k & Bao đóng L* → Regex & Đại số Kleene → Câu hỏi: Máy nào nhận diện L(E)?',
+      conceptChain: 'Bảng chữ cái Σ → Chuỗi & Độ dài → Ngôn ngữ L, ∅ vs {ε} → Lᵏ & Bao đóng L* → Regex & Đại số Kleene → Câu hỏi: Máy nào nhận diện L(E)?',
       prereq: 'Khởi đầu Học phần I (Automata & Ngôn ngữ Hình thức)',
       leadsTo: 'Bài 2: Thực thi DFA / NFA / ε-NFA — Chuyển mô tả tĩnh thành máy tính xử lý từng ký tự',
       beats: [
@@ -48,11 +48,12 @@ Từ đó, ta có thể kết hợp hai ngôn ngữ $L_1$ và $L_2$ bằng các 
           sim: {
             kind: 'lang-ops',
             title: 'Phòng thí nghiệm Nền tảng: Chuỗi, Tập hợp & Phép nối Ngôn ngữ',
+            context: 'Cho bảng chữ cái $\\Sigma = \\{a, b\\}$ cùng hai ngôn ngữ hữu hạn $L_1 = \\{\\varepsilon, a, ab\\}$ và $L_2 = \\{b, ba\\}$. Mô phỏng giúp bạn quan sát cách ghép chuỗi từ $L_1, L_2$ qua các phép hợp, giao, nối, đồng thời thử xem một chuỗi đầu vào $w$ bất kỳ có tạo thành được từ bao đóng $L_1^*$ hoặc lũy thừa $L_1^3$ hay không.',
             l1: 'e, a, ab',
             l2: 'b, ba',
-            word: 'aabba',
+            word: 'aab',
             k: 3,
-            sampleWords: ['e', 'a', 'ab', 'aabba', 'bba']
+            sampleWords: ['e', 'a', 'ab', 'aab', 'aabba']
           }
         },
         {
@@ -84,6 +85,7 @@ Tiếp theo, để mô tả việc ghép lặp đi lặp lại các chuỗi lấ
           sim: {
             kind: 'lang-ops',
             title: 'Tách chuỗi kiểm tra w ∈ L* và w ∈ L⁴ (Bài Rev 1712 / HK192)',
+            context: 'Cho trước ngôn ngữ $L_1 = \\{a, aab, bbc, ba\\}$ (các "viên gạch" cơ sở) và ngôn ngữ phụ $L_2 = \\{\\varepsilon, a, ba\\}$ trên bảng chữ cái $\\Sigma = \\{a, b, c\\}$, với bậc lũy thừa $k = 4$. Vấn đề đặt ra là kiểm tra một chuỗi đầu vào $w$ có thể tách thành một dãy các mảnh lấy từ $L_1$ hay không ($w \\in L_1^*$), và có tồn tại cách tách dùng **đúng $4$ mảnh** ($w \\in L_1^4$) hay không.',
             l1: 'a, aab, bbc, ba',
             l2: 'e, a, ba',
             word: 'abbcaab',
@@ -129,6 +131,7 @@ Vì vậy, biểu thức \`a + bc*\` được hiểu là $a + (b \\cdot (c^*))$,
           sim: {
             kind: 'regex-equiv',
             title: 'So sánh Regex & Tìm Phản ví dụ ngắn nhất',
+            context: 'Cho hai biểu thức chính quy $E_1$ và $E_2$ (mặc định là cặp biểu thức trong đề **Rev 1712 Q12** trên $\\Sigma = \\{a, b, c\\}$). Vấn đề cần kiểm tra là hai biểu thức này có sinh ra cùng một tập hợp chuỗi ($L(E_1) = L(E_2)$) hay không; nếu khác nhau, hệ thống sẽ dựng hai máy tối giản để chỉ ra phản ví dụ ngắn nhất.',
             regex1: '((c+a)*(b+c))*',
             regex2: '(ab+cb+ac+c)*',
             presets: [
@@ -171,6 +174,7 @@ Dưới đây là chứng minh trực quan cho hai quy tắc mạnh và thườn
           sim: {
             kind: 'regex-equiv',
             title: 'Kiểm chứng Trực tiếp Các Đồng nhất thức Đại số Kleene',
+            context: 'Cho hai biểu thức chính quy $E_1$ và $E_2$ ứng với một đồng nhất thức trong Đại số Kleene (hoặc hai biểu thức bạn tự nhập). Mô phỏng chuyển từng biểu thức thành minDFA để kiểm chứng xem chúng có mô tả cùng một ngôn ngữ $L(E_1) = L(E_2)$ với mọi chuỗi đầu vào hay không.',
             regex1: '(a+b*)*',
             regex2: '(a+b)*',
             presets: [
@@ -223,6 +227,7 @@ Vì số lượng trạng thái $|Q|$ là **hữu hạn**, một DFA chỉ có t
           sim: {
             kind: 'fa-trace',
             title: 'Mô phỏng DFA Slide 4.23 — Truy vết từng ký tự',
+            context: 'Đối tượng mô phỏng là **DFA Slide 4.23** gồm $3$ trạng thái $Q = \\{q_0, q_1, q_2\\}$ trên bảng chữ cái $\\Sigma = \\{a, b\\}$, bắt đầu tại $q_0$ và chỉ chấp nhận tại $F = \\{q_1\\}$. Trong máy này, đọc $b$ dịch tiến về phía $q_2$ (giữ nguyên ở $q_2$), đọc $a$ lùi về phía $q_0$ (giữ nguyên ở $q_0$). Mục tiêu là truy vết từng ký tự của chuỗi $w$ để xem máy dừng ở đâu và có chấp nhận $w$ hay không.',
             preset: 'slide423',
             word: 'aaaabaaaa',
             sampleWords: ['b', 'aaaabaaaa', 'abb', 'bb', 'baab', 'e']
@@ -246,6 +251,7 @@ $$L(M) = \\{w \\in \\Sigma^* \\mid \\delta^*(q_0, w) \\in F\\}$$
           sim: {
             kind: 'fa-trace',
             title: 'Trạng thái chết (Trap State q2) trong Đề HK241 Câu 5',
+            context: 'Đối tượng mô phỏng là **DFA đầy đủ (Complete DFA) trong Đề HK241 Câu 5** trên $\\Sigma = \\{0, 1\\}$, gồm $6$ trạng thái $q_0 \\dots q_5$ với $F = \\{q_5\\}$. Máy nhận diện các chuỗi nhị phân có dạng $0 w_1 00 w_2 0$ (bắt đầu bằng `0`, chứa cặp `00` và kết thúc bằng `0`). Riêng trạng thái $q_2$ là **trạng thái chết** giữ mọi chuỗi bắt đầu sai bằng `1`.',
             preset: 'hk241_q5',
             word: '1000',
             sampleWords: ['0000', '010010', '1000', '001']
@@ -265,13 +271,14 @@ Cách trực quan nhất để hiểu NFA là hình dung cơ chế **"phân thâ
             title: '🧱 Định nghĩa Hình thức của NFA',
             body: `Một **NFA** cũng là bộ 5 thành phần $N = (Q, \\Sigma, \\delta, q_0, F)$, giống DFA ở $Q, \\Sigma, q_0, F$, nhưng **hàm chuyển trạng thái** được mở rộng thành:\n$$\\delta: Q \\times \\Sigma \\to \\mathcal{P}(Q)$$\ntrong đó $\\mathcal{P}(Q)$ ký hiệu **tập lũy thừa** gồm tất cả các tập con của $Q$ (kể cả tập rỗng $\\emptyset$). Như vậy $\\delta(q, a)$ trả về một **tập hợp** các trạng thái kế tiếp.\n- **Quy tắc chấp nhận:** Chuỗi $w$ thuộc ngôn ngữ $L(N)$ khi và chỉ khi tồn tại **ít nhất một** đường đi hợp lệ từ $q_0$ theo chuỗi $w$ kết thúc tại một trạng thái trong $F$, tức là $\\delta^*(q_0, w) \\cap F \\neq \\emptyset$.`
           },
-          lookFor: `Khung bên phải là **NFA Rev 1712** với $q_0 = 0$ và $F = \\{1, 2\\}$. Hãy chú ý tại trạng thái \`3\`, ký tự \`a\` có hai mũi tên rẽ cùng lúc sang cả \`0\` và \`1\`. Bạn hãy bấm từng bước trên chuỗi \`aabba\` để theo dõi tập trạng thái đang hoạt động thay đổi ra sao và kết thúc tại \`{0, 1}\` (vì chứa \`1 ∈ F\` nên chuỗi được chấp nhận).`,
+          lookFor: `Khung bên phải là **NFA Rev 1712** với $q_0 = 0$ và $F = \\{1, 2\\}$. Hãy chú ý tại trạng thái \`3\`, ký tự \`a\` có hai mũi tên rẽ cùng lúc sang cả \`0\` và \`1\`. Bạn hãy bấm từng bước trên chuỗi \`aabbaa\` để theo dõi tập trạng thái đang hoạt động rẽ nhánh ra sao và kết thúc tại \`{0, 1}\` (vì chứa \`1 ∈ F\` nên chuỗi được chấp nhận; ngược lại chuỗi \`aabba\` dừng tại \`{3}\` nên bị từ chối).`,
           sim: {
             kind: 'fa-trace',
             title: 'NFA Phân thân Song song — Đề Rev 1712 (Practice 2.10)',
+            context: 'Đối tượng mô phỏng là **NFA không tất định trong Đề Rev 1712** gồm $4$ trạng thái $Q = \\{0, 1, 2, 3\\}$, $\\Sigma = \\{a, b\\}$, khởi đầu tại $0$ và chấp nhận tại $F = \\{1, 2\\}$. Điểm không tất định nằm ở trạng thái $3$: khi đọc `a`, máy rẽ song song sang cả `0` lẫn `1`. Ta truy vết toàn bộ tập trạng thái hoạt động qua từng ký tự của $w$.',
             preset: 'rev1712',
-            word: 'aabba',
-            sampleWords: ['b', 'aabb', 'aabba', 'bba', 'aaa']
+            word: 'aabbaa',
+            sampleWords: ['b', 'aabb', 'aabba', 'aabbaa', 'bba', 'aaa']
           }
         },
         {
@@ -288,12 +295,13 @@ Tại sao cung $\\varepsilon$ lại hữu ích đến vậy? Bởi vì nó giố
             title: '📐 Định nghĩa move(S, a), ε-closure và Quy tắc Truy vết ε-NFA',
             body: `- **Phép chuyển trực tiếp $\\text{move}(S, a)$:** Với một tập trạng thái $S \\subseteq Q$ và ký tự $a \\in \\Sigma$, $\\text{move}(S, a) = \\bigcup_{q \\in S} \\delta(q, a)$ là tập hợp tất cả các trạng thái có thể đi tới trực tiếp từ một trạng thái nào đó trong $S$ bằng đúng một cung mang nhãn $a$.\n- **Bao đóng rỗng $\\varepsilon\\text{-closure}(q)$:** Là tập hợp tất cả các trạng thái có thể đi tới từ $q$ bằng cách đi qua **0, 1 hoặc nhiều cung $\\varepsilon$ liên tiếp**. Vì được phép đi $0$ bước, nên $\\varepsilon\\text{-closure}(q)$ **luôn chứa chính $q$**. Mở rộng cho một tập $S$: $\\varepsilon\\text{-closure}(S) = \\bigcup_{q \\in S} \\varepsilon\\text{-closure}(q)$.\n- **Bước khởi đầu (Bước 0):** Trước khi đọc ký tự đầu tiên, máy lập tức lan truyền theo mọi cung $\\varepsilon$ từ $q_0$, nên tập trạng thái ban đầu là $S_0 = \\varepsilon\\text{-closure}(\\{q_0\\})$.\n- **Mỗi bước đọc ký tự $a$:** Ta thực hiện đi theo cung $a$ rồi lập tức lấy bao đóng rỗng lần nữa: $S_{i+1} = \\varepsilon\\text{-closure}\\big(\\text{move}(S_i, a)\\big)$.`
           },
-          lookFor: `Hãy quan sát **$\\varepsilon$-NFA Slide 4.44** bên phải: ngay ở **Bước 0** (khi chưa đọc ký tự nào), máy đã tự lan từ trạng thái \`0\` sang tập \`{0, 1, 3}\` thông qua hai cung $\\varepsilon$. Bạn hãy bấm từng bước trên chuỗi \`ab\` và \`a\` để thấy cung $\\varepsilon$ hoạt động ở cả đầu chuỗi lẫn cuối chuỗi (từ \`2\` nhảy $\\varepsilon$ sang trạng thái chấp nhận \`4\`).`,
+          lookFor: `Hãy quan sát **$\\varepsilon$-NFA Slide 4.44** bên phải: ngay ở **Bước 0** (khi chưa đọc ký tự nào), máy đã tự lan từ trạng thái \`0\` sang tập \`{0, 1, 3}\` thông qua hai cung $\\varepsilon$. Với chuỗi \`a\`, máy đi \`0 —ε→ 1 —a→ 2 —ε→ 4\` nên kết thúc tại \`{2, 4}\` (**Chấp nhận**). Sau đó hãy bấm sang \`ab\` để thấy cung \`2 —b→ 1\` đưa máy quay lại \`{1}\` (**Từ chối**).`,
           sim: {
             kind: 'fa-trace',
             title: 'ε-NFA Slide 4.44 — Lan truyền tự động qua ε-closure',
+            context: 'Đối tượng mô phỏng là **$\\varepsilon$-NFA Slide 4.44** gồm $5$ trạng thái $\\{0, 1, 2, 3, 4\\}$ trên $\\Sigma = \\{a, b\\}$, khởi đầu tại $0$, chấp nhận tại $F = \\{4\\}$. Máy có ba cung rỗng `0 → 1`, `0 → 3`, `2 → 4` cho phép nhảy miễn phí không cần đọc ký tự. Mô phỏng minh họa phép tính $\\varepsilon\\text{-closure}(\\text{move}(S, a))$ ở mỗi bước đọc chuỗi $w$.',
             preset: 'slide444_enfa',
-            word: 'ab',
+            word: 'a',
             sampleWords: ['b', 'a', 'ab', 'aba', 'e']
           },
           check: {
@@ -320,10 +328,10 @@ Tại sao cung $\\varepsilon$ lại hữu ích đến vậy? Bởi vì nó giố
       number: 3,
       title: 'Bài 3: Định lý Tương đương NFA ≡ DFA & Thuật toán Tập con',
       shortTitle: '3. NFA → DFA (Tập con)',
-      tagline: 'Chứng minh tính không tất định không làm tăng sức mạnh biểu diễn, hiểu cận trên 2^N và cách lấy phần bù đúng chuẩn',
-      conceptChain: 'Bài toán tương đương L(D)=L(N) → Biến mỗi tập con S ⊆ Q_N thành 1 trạng thái DFA → Công thức δ_D(S,a) = ε-cl(move(S,a)) → Cận trên |Q_D| ≤ 2^|Q_N| → Quy trình lấy phần bù NFA',
+      tagline: 'Chứng minh tính không tất định không làm tăng sức mạnh biểu diễn, hiểu cận trên 2ᴺ và cách lấy phần bù đúng chuẩn',
+      conceptChain: 'Bài toán tương đương L(D)=L(N) → Biến mỗi tập con S ⊆ Qₙ thành 1 trạng thái DFA → Công thức δ(S,a) = ε-cl(move(S,a)) → Cận trên 2ᵐ (m = |Qₙ|) → Quy trình lấy phần bù NFA',
       prereq: 'Bài 2: Tập trạng thái hoạt động của NFA & phép toán ε-closure',
-      leadsTo: 'Bài 4: Tối tiểu hóa DFA (Myhill–Nerode cl_k) & Phép toán Tích',
+      leadsTo: 'Bài 4: Tối tiểu hóa DFA (Myhill–Nerode clₖ) & Phép toán Tích',
       beats: [
         {
           id: 'l3-b1',
@@ -348,6 +356,7 @@ Trong thực hành, ta không cần liệt kê cả $2^N$ tập con ngay từ đ
           sim: {
             kind: 'subset-step',
             title: 'Chạy từng bước Subset Construction — Slide 4.45',
+            context: 'Cho **NFA Slide 4.45** gồm $4$ trạng thái $\\{0, 1, 2, 3\\}$ trên $\\Sigma = \\{a, b, c\\}$, bắt đầu tại $0$ và chấp nhận tại $F = \\{2\\}$ (có nhánh rẽ không tất định `0 —b→ {0, 3}`). Bài toán là chuyển NFA này thành một DFA tương đương bằng **Thuật toán Tập con**, trong đó mỗi trạng thái mới là một tập con $S \\subseteq \\{0, 1, 2, 3\\}$.',
             preset: 'slide445',
             includeDeadState: true
           }
@@ -371,6 +380,7 @@ Nếu từ tất cả các trạng thái thuộc $S$ đều không có cung nào
           sim: {
             kind: 'subset-step',
             title: 'Khám phá quy ước nút chết ∅ & ε-closure',
+            context: 'Cho một NFA hoặc $\\varepsilon$-NFA (chọn qua các nút đề bên dưới). Vấn đề cần khảo sát là chạy thuật toán Tập con từ $S_0 = \\varepsilon\\text{-cl}(\\{q_0\\})$ và so sánh số trạng thái DFA thu được giữa quy ước **Complete DFA** (có giữ nút chết $\\emptyset$) với **Partial DFA** (bỏ nút $\\emptyset$).',
             preset: 'rev1712',
             includeDeadState: true,
             altPresets: [
@@ -402,6 +412,7 @@ $$\\text{NFA} \\;\\xrightarrow{\\text{Subset Construction (giữ nút chết } \
           sim: {
             kind: 'subset-step',
             title: 'Slide 4.56: Vai trò sống còn của nút chết ∅ khi lấy Phần bù',
+            context: 'Cho **NFA Slide 4.56** gồm $3$ trạng thái $\\{0, 1, 2\\}$ trên $\\Sigma = \\{a, b\\}$, bắt đầu tại $0$ và chấp nhận tại $F = \\{0, 2\\}$ (thiếu cung `a` từ `0` và cung `b` từ `1`). Bài toán là xây dựng Complete DFA tương đương để thấy vì sao phải **giữ lại nút chết $\\emptyset$** trước khi đảo $F \\leftrightarrow Q \\setminus F$ để lấy ngôn ngữ phần bù $\\overline{L}$.',
             preset: 'slide456',
             includeDeadState: true
           },
@@ -429,7 +440,7 @@ $$\\text{NFA} \\;\\xrightarrow{\\text{Subset Construction (giữ nút chết } \
       number: 4,
       title: 'Bài 4: Tối tiểu hóa DFA (Định lý Myhill–Nerode) & Phép toán Đóng',
       shortTitle: '4. Tối tiểu hóa & Tích',
-      tagline: 'Khi nào hai trạng thái là dư thừa và gộp được làm một? Thuật toán phân hoạch cl_k, tính duy nhất của minDFA và Product Automaton',
+      tagline: 'Khi nào hai trạng thái là dư thừa và gộp được làm một? Thuật toán phân hoạch clₖ, tính duy nhất của minDFA và Product Automaton',
       conceptChain: 'Bài toán tối tiểu hóa → Xóa trạng thái không đến được → Quan hệ tương đương p ≡ q → Phân hoạch cl₀→cl₁→...→clₙ → Định lý Myhill–Nerode → Tính chất Đóng & Tích Q₁×Q₂',
       prereq: 'Bài 3: Complete DFA & tính tương đương NFA ≡ DFA',
       leadsTo: 'Bài 5: Chuyển ngược FA → Regex (GTG/Arden), Pumping Lemma & ILP',
@@ -460,6 +471,7 @@ Hãy tưởng tượng bạn đứng ở trạng thái $p$ còn người bạn c
           sim: {
             kind: 'min-dfa-step',
             title: 'Tối tiểu hóa từng vòng cl₀ → cl₂ (Slide 4.55: 9 → 4)',
+            context: 'Cho **Complete DFA Slide 4.55** gồm $9$ trạng thái $\\{0, 1, \\dots, 8\\}$ trên $\\Sigma = \\{a, b\\}$, khởi đầu tại $0$ và chấp nhận tại $F = \\{1, 6\\}$. Vấn đề cần giải là tìm các nhóm trạng thái tương đương (không phân biệt được bởi mọi chuỗi hậu tố) để gộp lại thành Complete minDFA nhỏ nhất có cùng ngôn ngữ.',
             preset: 'slide455'
           }
         },
@@ -483,10 +495,11 @@ Ta ký hiệu **$\\text{cl}_k(s)$** là số thứ tự của lớp (nhóm) ch�
 
 **Tại sao thuật toán chắc chắn dừng sau tối đa $|Q| - 1$ vòng?**
 Mỗi vòng lặp mà thuật toán chưa dừng phải tách ít nhất một lớp cũ thành hai lớp nhỏ hơn, làm tổng số lớp tăng thêm tối thiểu $1$. Vì tổng số lớp không bao giờ vượt quá tổng số trạng thái $|Q|$, đến một vòng nào đó sẽ không còn lớp nào bị tách thêm nữa (số lớp ở vòng $k$ bằng đúng số lớp ở vòng $k-1$). Khi ấy thuật toán dừng lại và trả về phân hoạch tối tiểu chính xác.`,
-          lookFor: `Bạn hãy chuyển lần lượt qua các đề thi thật ở thanh nút bên phải (**HK231 Q19: 7→5**, **HK192 Q11: 5→4**, **Rev 1712 Q13**) và bấm qua từng vòng \`cl_k\` để đối chiếu cột chữ ký chuyển trạng thái với quy tắc kẻ bảng đi thi.`,
+          lookFor: `Bạn hãy chuyển lần lượt qua các đề thi thật ở thanh nút bên phải (**HK231 Q19: 7→5**, **HK192 Q11: 5→4**, **Rev 1712 Q13**) và bấm qua từng vòng $\\text{cl}_k$ để đối chiếu cột chữ ký chuyển trạng thái với quy tắc kẻ bảng đi thi.`,
           sim: {
             kind: 'min-dfa-step',
             title: 'Luyện Bảng phân hoạch clₖ trên các Đề thi thật HCMUT',
+            context: 'Cho một Complete DFA trích từ các đề thi thật (chọn bằng hàng nút phía dưới). Bài toán là lập bảng phân hoạch tinh dần $\\text{cl}_0, \\text{cl}_1, \\dots$ dựa trên chữ ký chuyển trạng thái cho đến khi số lớp không tăng nữa, nhằm xác định số trạng thái tối thiểu của minDFA.',
             preset: 'hk231_q19',
             altPresets: [
               { key: 'hk231_q19', label: 'HK231 Q19 (7→5)' },
@@ -520,6 +533,7 @@ Cụ thể, ta xây dựng một Complete DFA mới có tập trạng thái là 
           sim: {
             kind: 'product-op',
             title: 'Khám phá 5 Phép toán Đóng trên Product Automaton',
+            context: 'Trên bảng chữ cái $\\Sigma = \\{a, b\\}$, cho hai ngôn ngữ chính quy: $L_1$ gồm mọi chuỗi **kết thúc bằng `a`** (biểu diễn bởi `(a+b)*a`) và $L_2$ gồm mọi chuỗi **bắt đầu bằng `b`** (biểu diễn bởi `b(a+b)*`). Mô phỏng dựng máy tích $Q_1 \\times Q_2$ chạy song song hai máy rồi rút gọn về minDFA cho từng phép toán tập hợp bạn chọn.',
             regex1: '(a+b)*a',
             regex2: 'b(a+b)*',
             op: 'intersect'
@@ -581,6 +595,7 @@ Thay vì vẽ lại đồ thị sau mỗi bước khử, ta đặt mỗi trạng
           sim: {
             kind: 'gtg-step',
             title: 'Khử trạng thái GTG từng bước + Hệ phương trình Arden',
+            context: 'Đầu vào là **DFA Slide 4.23** gồm $3$ trạng thái $\\{q_0, q_1, q_2\\}$ trên $\\Sigma = \\{a, b\\}$, bắt đầu tại $q_0$ và chấp nhận tại $F = \\{q_1\\}$. Bài toán là đi theo chiều ngược lại của Định lý Kleene: thêm nguồn $q_s$ và đích $q_f$, rồi khử dần các nút trung gian để thu được một biểu thức chính quy $E$ tương đương với $L(M)$.',
             preset: 'slide423'
           }
         },
@@ -609,6 +624,7 @@ Hãy xét ngôn ngữ rất quen thuộc $L = \\{a^n b^n \\mid n \\ge 0\\}$ (t�
           sim: {
             kind: 'pumping-lab',
             title: 'Trò chơi Phản chứng Pumping Lemma — Bẫy bơm xuống i = 0',
+            context: 'Đây là **trò chơi phản chứng** để chứng minh một ngôn ngữ $L$ **không chính quy**: đối thủ chọn hằng số bơm $p$ và cách tách $w = xyz$ thỏa $|xy| \\le p, |y| \\ge 1$ trên chuỗi mẫu $w \\in L$; nhiệm vụ của bạn là chọn số lần bơm $i$ sao cho chuỗi mới $xy^i z$ bị văng ra khỏi $L$.',
             presetId: 'an_gt_bm',
             p: 4,
             xLen: 1,
@@ -648,6 +664,7 @@ Slide 4.65–4.72 chỉ ra một phương pháp rất đẹp để chuyển mọ
           sim: {
             kind: 'regular-ilp',
             title: 'Trải DFA thành Đồ thị Phân tầng & Sinh Ràng buộc ILP',
+            context: 'Bài toán lập lịch một nhân viên làm việc qua $T$ ca liên tiếp, với biến hành động mỗi ca lấy từ $\\Sigma = \\{0, 1\\}$ (`0` = nghỉ, `1` = trực) kèm quy tắc **"không được trực $3$ ca liên tiếp"** (tránh chuỗi con `111`). Mô phỏng trải DFA 3 trạng thái thành Đồ thị Phân tầng $T + 1$ lớp để mã hóa quy tắc thành các ràng buộc tuyến tính ILP.',
             preset: 'no_111_dfa',
             horizon: 4
           },

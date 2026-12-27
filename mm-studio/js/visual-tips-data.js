@@ -441,13 +441,13 @@
       lessonId: 'fa-regex',
       title: 'La bàn Bổ đề Bơm: Khi nào chọn bơm LÊN (i = 2) vs bơm XUỐNG (i = 0)?',
       badge: 'Phá bẫy Pumping',
-      summary: 'Chọn sai giá trị i (như bơm lên i = 2 cho ngôn ngữ a^n b^m với n > m) là lỗi sai kinh điển nhất! Hãy nhìn chiều bất đẳng thức để chọn i trong 3 giây.',
+      summary: 'Chọn sai giá trị i (như bơm lên i = 2 cho ngôn ngữ aⁿ bᵐ với n > m) là lỗi sai kinh điển nhất! Hãy nhìn chiều bất đẳng thức để chọn i trong 3 giây.',
       svg: () => svgWrap(600, 196, 'La bàn chọn số lần bơm i trong Pumping Lemma', `
         <rect x="12" y="14" width="280" height="122" rx="10" fill="${C.card}" stroke="${C.cyan}" stroke-width="1.8"/>
         <text x="152" y="37" text-anchor="middle" fill="${C.cyan}" font-size="12" font-weight="800">CHỌN i = 2 (Bơm LÊN — thêm y)</text>
         <text x="26" y="62" fill="${C.text}" font-size="11.2" font-family="var(--font-mono)">• aⁿ bⁿ         (chọn w = aᵖ bᵖ)</text>
         <text x="26" y="84" fill="${C.text}" font-size="11.2" font-family="var(--font-mono)">• aⁿ bᵐ, n &lt; m  (chọn w = aᵖ bᵖ⁺¹)</text>
-        <text x="26" y="106" fill="${C.text}" font-size="11.2" font-family="var(--font-mono)">• a^(n²)        (chọn w = a^(p²))</text>
+        <text x="26" y="106" fill="${C.text}" font-size="11.2" font-family="var(--font-mono)">• a<tspan font-size="8" dy="-3.5">n²</tspan><tspan dy="3.5">            (chọn w = a</tspan><tspan font-size="8" dy="-3.5">p²</tspan><tspan dy="3.5">)</tspan></text>
         <text x="26" y="126" fill="${C.emerald}" font-size="10.5" font-weight="700">Lý do: Thêm k chữ a phá vỡ n = m hoặc n &lt; m!</text>
 
         <rect x="308" y="14" width="280" height="122" rx="10" fill="${C.card}" stroke="${C.amber}" stroke-width="1.8"/>

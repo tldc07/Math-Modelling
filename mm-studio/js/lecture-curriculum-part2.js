@@ -50,6 +50,7 @@ Câu hỏi thực tế quan trọng nhất là: *Về dài hạn ($n \\to \\inft
           sim: {
             kind: 'linear-1d',
             title: 'Phòng thí nghiệm Sai phân 1D Tuyến tính: aₙ₊₁ = r·aₙ + b',
+            context: 'Bài toán **Liều thuốc Digoxin (Ex 1.2)**: gọi $a_n$ (mg) là lượng thuốc tồn dư trong máu sau ngày thứ $n$ ($a_0 = 0$). Mỗi ngày thận đào thải $30\\%$ lượng cũ (còn lại $r = 0.7$) và bệnh nhân uống thêm $b = 2.25\\text{ mg}$. Ta mô phỏng dãy $a_n$ theo thời gian để xem lượng thuốc hội tụ về ngưỡng nào hay tăng vọt.',
             r: 0.7,
             b: 2.25,
             a0: 0,
@@ -79,6 +80,7 @@ Vậy làm sao ta dự đoán được dáng điệu dài hạn của $u_n$? Ta 
           sim: {
             kind: 'cobweb-chaos',
             title: 'Đồ thị Mạng nhện (Cobweb) & Biểu đồ Phân nhánh Logistic',
+            context: 'Mô hình **quần thể Logistic rời rạc đã chuẩn hóa**: gọi $u_n = a_n / K$ là tỷ lệ kích thước quần thể so với sức chứa môi trường $K$ ($u_0 = 0.2$, tốc độ tăng trưởng $r$). Quy luật qua từng thế hệ là $u_{n+1} = u_n + r u_n(1 - u_n)$. Đồ thị bên phải giúp theo dõi quỹ đạo dài hạn quanh $u^* = 1$ bằng phương pháp hình học Cobweb.',
             expr: 'x + r*x*(1-x)',
             r: 1.5,
             a0: 0.2,
@@ -111,6 +113,7 @@ Sai lệch nhỏ $\\varepsilon_n$ hành xử **giống hệt hệ tuyến tính 
           sim: {
             kind: 'cobweb-chaos',
             title: 'Kéo tham số r để Chứng kiến Nhân đôi Chu kỳ & Hiệu ứng Cánh bướm Chaos',
+            context: 'Vẫn xét **mô hình Logistic rời rạc** $u_{n+1} = u_n + r u_n(1 - u_n)$, nhưng lần này ta cho chạy đồng thời **hai điều kiện ban đầu rất sát nhau** là $u_0 = 0.200$ và $u_0 = 0.201$ (chỉ lệch $0.001$). Khi thay đổi tham số $r$, ta quan sát sự chuyển pha từ hội tụ → chu kỳ $2, 4$ → hỗn loạn (Chaos) và xem hai quỹ đạo tách nhau ra sao.',
             expr: 'x + r*x*(1-x)',
             r: 2.8,
             a0: 0.2,
@@ -175,6 +178,7 @@ Một ma trận chuyển $A$ được gọi là **ma trận Markov theo cột** 
           sim: {
             kind: 'markov-2d',
             title: 'Độc lập Điều kiện Đầu của Chuỗi Markov 2×2 (Hà Nội ↔ Sài Gòn)',
+            context: 'Bài toán **hãng cho thuê xe $N = 1400$ chiếc** luân chuyển mỗi tháng giữa hai chi nhánh **Hà Nội ($h_n$)** và **Sài Gòn ($s_n$)**. Hằng tháng, $70\\%$ xe Hà Nội ở lại ($30\\%$ vào Sài Gòn) và $60\\%$ xe Sài Gòn ở lại ($40\\%$ ra Hà Nội). Mục tiêu là kiểm tra phân bố xe dài hạn khi thay đổi cách xếp xe ban đầu $(h_0, s_0)$.',
             a11: 0.7, a12: 0.4, a21: 0.3, a22: 0.6,
             x0: 1400, y0: 0, steps: 18,
             labelX: 'Hà Nội', labelY: 'Sài Gòn'
@@ -205,6 +209,7 @@ Từ phương trình biến thiên số ca nhiễm $\\Delta I_n = I_{n+1} - I_n 
           sim: {
             kind: 'sir-2d',
             title: 'Phòng thí nghiệm Dịch bệnh SIR — Khám phá Ngưỡng R₀ = 1',
+            context: 'Bài toán **mô hình dịch bệnh SIR trong đề HK192** trên một cộng đồng kín có $N = 500$ người: ban đầu có $S_0 = 499$ người khỏe dễ nhiễm, $I_0 = 1$ ca nhiễm đầu tiên và $R_0^{\\text{ban đầu}} = 0$ người khỏi bệnh. Điều chỉnh hệ số lây $a$ và tỷ lệ hồi phục $r$ để khảo sát khi nào dịch bùng phát và thời điểm đạt đỉnh ca nhiễm.',
             S0: 499, I0: 1, R0: 0,
             a: 0.004, r: 0.2, steps: 22
           },
@@ -263,6 +268,7 @@ Từ đó ta dựng được **Đường pha (Phase Line)** — chính là trụ
           sim: {
             kind: 'phase-line',
             title: 'Đồ thị f(x) & Đường pha (Phase Line) — Hiệu ứng Allee Ex 3.1',
+            context: 'Bài toán **Hiệu ứng Allee (Ex 3.1)**: xét một quần thể sinh vật có kích thước $x(t)$ biến thiên liên tục theo phương trình $\\dot{x} = f(x) = x(4 - x)(x - 1)$. Điểm đặc trưng là khi mật độ quá thấp (dưới ngưỡng $x = 1$), quần thể khó sinh sản và bị suy giảm. Đường pha bên phải thể hiện dấu của tốc độ $\\dot{x}$ trên từng khoảng.',
             expr: 'x*(4-x)*(x-1)',
             r: 1, K: 4, h: 0,
             xMin: -0.5, xMax: 5,
@@ -273,7 +279,7 @@ Từ đó ta dựng được **Đường pha (Phase Line)** — chính là trụ
           id: 'l8-b2',
           phase: '📐 Định lý & Chứng minh',
           phaseTone: 'amber',
-          title: 'Mô hình Đánh bắt Logistic & Hiện tượng Rẽ nhánh tại h_c = rK/4',
+          title: 'Mô hình Đánh bắt Logistic & Hiện tượng Rẽ nhánh tại $h_c = rK/4$',
           narrative: `Để mô tả một quần thể cá $P(t)$ sinh trưởng liên tục trong môi trường có tài nguyên hữu hạn, ta sử dụng **Mô hình Logistic Liên tục**:
 $$\\frac{dP}{dt} = r\\, P\\left(1 - \\frac{P}{K}\\right)$$
 trong đó **$r > 0$** là tốc độ tăng trưởng tự nhiên nội tại khi quần thể còn nhỏ, còn **$K > 0$** là sức chứa tối đa của môi trường.
@@ -292,6 +298,7 @@ Câu hỏi quản lý tài nguyên cực kỳ quan trọng là: *Mức đánh b�
           sim: {
             kind: 'phase-line',
             title: 'Thí nghiệm Rẽ nhánh Đánh bắt: Kéo h vượt ngưỡng h_c = rK/4 = 100',
+            context: 'Bài toán **quản lý đánh bắt cá**: đàn cá $x(t)$ tăng trưởng theo Logistic với tốc độ nội tại $r = 0.4$ và sức chứa hồ $K = 1000$, đồng thời bị đánh bắt đều đặn $h$ đơn vị/năm: $\\dot{x} = 0.4x(1 - x/1000) - h$. Hãy khảo sát số lượng và tính ổn định của các điểm cân bằng khi thay đổi sản lượng đánh bắt $h$.',
             expr: 'r*x*(1-x/K) - h',
             r: 0.4, K: 1000, h: 80,
             xMin: -50, xMax: 1200,
@@ -333,6 +340,7 @@ Trong thực tế khoa học và kỹ thuật, phần lớn các ODE (ví dụ p
           sim: {
             kind: 'num-ode',
             title: 'So sánh trực quan Euler vs Heun (RK2) vs RK4 vs Nghiệm chính xác',
+            context: 'Bài toán giá trị ban đầu **IVP Logistic (Ex 3.3)**: tìm $x(t)$ trên đoạn $t \\in [0, 2]$ thỏa mãn $\\dot{x} = 0.5x(1 - x/100)$ và $x(0) = 10$. Vì bài này biết trước nghiệm giải tích chính xác, ta dùng nó làm thước đo để so sánh trực tiếp sai số của Euler, Heun (RK2) và RK4 khi thay đổi bước nhảy $h$.',
             expr: '0.5*x*(1-x/100)',
             x0: 10, t0: 0, tEnd: 2, h: 1,
             exactKind: 'logistic', r: 0.5, K: 100
@@ -387,6 +395,7 @@ Trên mặt phẳng pha, ta có hai công cụ trực quan giúp đọc toàn b�
           sim: {
             kind: 'phase-plane',
             title: 'Mặt phẳng Pha Lotka–Volterra (Click bất kỳ để thả quỹ đạo!)',
+            context: 'Mô hình **Thú săn mồi – Con mồi Lotka–Volterra (Ex 4.1)**: gọi $x(t) \\ge 0$ là số lượng con mồi (VD: thỏ) và $y(t) \\ge 0$ là số lượng thú săn mồi (VD: cáo), tuân theo hệ $\\dot{x} = x(2 - y)$, $\\dot{y} = y(-1 + x)$. Mô phỏng vẽ trường hướng, hai đường nullcline ($\\dot{x}=0, \\dot{y}=0$) và quỹ đạo từ các trạng thái ban đầu trên mặt phẳng $(x, y)$.',
             fExpr: 'x*(2 - y)',
             gExpr: 'y*(-1 + x)',
             xMin: 0, xMax: 4, yMin: 0, yMax: 5,
@@ -419,6 +428,7 @@ Nhớ rằng nghiệm của hệ tuyến tính là tổ hợp của $e^{\\lambda
           sim: {
             kind: 'phase-plane',
             title: 'Soi Ma trận Jacobian J(x*, y*) & Biểu đồ Poincaré 6 Loại (τ, Δ)',
+            context: 'Cho một hệ ODE 2D tự trị $\\dot{x} = f(x, y),\\; \\dot{y} = g(x, y)$ (chọn trong $3$ hệ mẫu phía dưới). Vấn đề cần khảo sát là tuyến tính hóa hệ tại từng điểm cân bằng $(x^*, y^*)$ bằng ma trận Jacobian $J$, rồi đặt cặp $(\\tau, \\Delta)$ lên parabol Poincaré để phân loại dáng điệu quỹ đạo lân cận.',
             fExpr: 'x*(2 - y)',
             gExpr: 'y*(-1 + x)',
             xMin: 0, xMax: 4, yMin: 0, yMax: 5,
@@ -455,6 +465,7 @@ Tùy theo tương quan giữa cạnh tranh nội loài và cạnh tranh chéo, h
           sim: {
             kind: 'phase-plane',
             title: 'So sánh 3 Kịch bản Sinh thái: Volterra Fishing, Cùng tồn tại & Lưỡng ổn',
+            context: 'Cho hai quần thể sinh học $x(t)$ và $y(t)$ cùng tương tác liên tục trong một môi trường (cạnh tranh tài nguyên hoặc săn mồi – con mồi có đánh bắt). Ta dùng mặt phẳng pha, nullclines và Jacobian để xác định xem dài hạn hai loài **chung sống ổn định**, **loại trừ lẫn nhau** hay **dịch chuyển mức trung bình**.',
             fExpr: 'x*(3 - x - 2*y)',
             gExpr: 'y*(3 - 2*x - y)',
             xMin: 0, xMax: 4, yMin: 0, yMax: 4,

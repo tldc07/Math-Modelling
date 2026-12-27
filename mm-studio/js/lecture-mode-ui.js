@@ -294,6 +294,54 @@
     /* ----------------------------------------------------------------------
        LIVE INTERACTIVE SIMULATION STAGE RENDERER (16 TAILORED STAGE KINDS)
        ---------------------------------------------------------------------- */
+    const FA_CONTEXT_MAP = {
+      slide423: 'Đối tượng mô phỏng là **DFA Slide 4.23** trên $\\Sigma = \\{a, b\\}$ ($q_0 \\to$ khởi đầu, $F = \\{q_1\\}$). Mũi tên `b` tiến dần `q0→q1→q2` (giữ ở `q2`), mũi tên `a` lùi dần `q2→q1→q0` (giữ ở `q0`).',
+      hk241_q5: 'Đối tượng mô phỏng là **Complete DFA Đề HK241 Câu 5** trên $\\Sigma = \\{0, 1\\}$ ($6$ trạng thái, $F = \\{q_5\\}$), nhận diện chuỗi dạng $0 w_1 00 w_2 0$. Trạng thái `q2` là **trạng thái chết** đón mọi chuỗi bắt đầu bằng `1`.',
+      rev1712: 'Đối tượng mô phỏng là **NFA Đề Rev 1712** trên $\\Sigma = \\{a, b\\}$ ($Q = \\{0, 1, 2, 3\\}, q_0 = 0, F = \\{1, 2\\}$). Từ trạng thái `3`, đọc `a` rẽ song song sang cả `0` và `1`.',
+      slide444_enfa: 'Đối tượng mô phỏng là **$\\varepsilon$-NFA Slide 4.44** trên $\\Sigma = \\{a, b\\}$ ($Q = \\{0..4\\}, q_0 = 0, F = \\{4\\}$), có ba cung rỗng `0→1`, `0→3` và `2→4` nhảy tự do không tốn ký tự.',
+      slide445: 'Đối tượng mô phỏng là **NFA Slide 4.45** trên $\\Sigma = \\{a, b, c\\}$ ($Q = \\{0..3\\}, q_0 = 0, F = \\{2\\}$), có nhánh `0 —b→ {0, 3}` và không có cung ra từ `2`.',
+      slide456: 'Đối tượng mô phỏng là **NFA Slide 4.56** trên $\\Sigma = \\{a, b\\}$ ($Q = \\{0, 1, 2\\}, q_0 = 0, F = \\{0, 2\\}$), thiếu cung `a` từ `0` và cung `b` từ `1` nên sinh thêm nút chết $\\emptyset$ khi hoàn tất thành Complete DFA.',
+      hk182_nfa: 'Đối tượng mô phỏng là **NFA Đề HK182 (Q12–Q19)** trên $\\Sigma = \\{a, b\\}$ ($Q = \\{A, B, C, D\\}, q_0 = A, F = \\{C, D\\}$), phân nhánh `A —a→ {A, B}` và thiếu cung `b` từ `A`.',
+      slide455: 'Đối tượng mô phỏng là **Complete DFA Slide 4.55** gồm $9$ trạng thái $\\{0..8\\}$ trên $\\Sigma = \\{a, b\\}$, bắt đầu tại $0$ và chấp nhận tại $F = \\{1, 6\\}$.',
+      hk231_q19: 'Đối tượng mô phỏng là **Complete DFA Đề HK231 Q19** gồm $7$ trạng thái $\\{A..G\\}$ trên $\\Sigma = \\{a, b\\}$, bắt đầu tại $A$ và chấp nhận tại $F = \\{D\\}$.',
+      hk192_q11: 'Đối tượng mô phỏng là **Complete DFA Đề HK192 Q11** gồm $5$ trạng thái $\\{p, q, r, s, t\\}$ trên $\\Sigma = \\{a, b\\}$, bắt đầu tại $p$, chấp nhận tại $F = \\{s, t\\}$ (`r` là trạng thái bẫy từ chối; `s, t` đều tự lặp chấp nhận).',
+      rev1712_q13: 'Đối tượng mô phỏng là **Complete DFA Đề Rev 1712 Q13** gồm $3$ trạng thái $\\{q_0, q_1, q_2\\}$ trên $\\Sigma = \\{a, b\\}$, bắt đầu tại $q_0$ và chấp nhận tại $F = \\{q_0, q_2\\}$.',
+      no_111_dfa: 'Đối tượng mô phỏng là **Partial DFA quy tắc lịch trực** trên $\\Sigma = \\{0, 1\\}$ (`0` = nghỉ, `1` = trực), cấm $3$ ca trực liên tiếp (`111`). Trạng thái $q_k$ ghi nhớ số ca trực liên tiếp hiện có ($k = 0, 1, 2$).'
+    };
+
+    const PUMPING_CONTEXT_MAP = {
+      anbn: 'Ngôn ngữ đang xét: $L = \\{a^n b^n \\mid n \\ge 0\\}$ (số chữ `a` đứng trước phải **bằng đúng** số chữ `b` đứng sau). Chuỗi mẫu $w = a^p b^p$. Hãy tách $w = xyz$ thỏa $|xy| \\le p, |y| \\ge 1$ rồi chọn $i$ để phá vỡ thế cân bằng.',
+      wwr: 'Ngôn ngữ đang xét: $L = \\{w w^R \\mid w \\in \\{a, b\\}^*\\}$ (chuỗi đối xứng độ dài chẵn). Chuỗi mẫu $w = a^p b b a^p$. Hãy thử chọn số lần bơm $i$ để phá tính đối xứng.',
+      na_eq_nb: 'Ngôn ngữ đang xét: $L = \\{w \\in \\{a, b\\}^* \\mid n_a(w) = n_b(w)\\}$ (tổng số `a` bằng tổng số `b` ở mọi thứ tự). Chuỗi mẫu $w = a^p b^p$. Chọn $i$ để làm lệch số lượng `a` và `b`.',
+      an_gt_bm: 'Ngôn ngữ đang xét: $L = \\{a^n b^m \\mid n > m \\ge 0\\}$ (số chữ `a` đứng trước phải **lớn hơn hẳn** số chữ `b`). Chuỗi mẫu $w = a^{p+1} b^p$. Hãy thử cả bơm lên lẫn bơm xuống để tìm $i$ phá điều kiện $n > m$.',
+      a_square: 'Ngôn ngữ đang xét: $L = \\{a^{n^2} \\mid n \\ge 1\\}$ (chuỗi chỉ gồm `a` có độ dài là **số chính phương** $1, 4, 9, \\dots$). Chuỗi mẫu $w = a^{p^2}$. Khi bơm $y$ độ dài $1 \\le |y| \\le p$, hãy kiểm tra xem độ dài mới có còn là số chính phương không.'
+    };
+
+    function faMetaPills(fa, kindLabel) {
+      if (!fa) return [];
+      const qPill = fa.states.length <= 6 ? `Q = {${fa.states.join(', ')}}` : `|Q| = ${fa.states.length}`;
+      return [
+        kindLabel || null,
+        qPill,
+        `Σ = {${fa.alphabet.join(', ')}}`,
+        `q₀ = ${fa.start}`,
+        `F = {${fa.accept.join(', ')}}`
+      ].filter(Boolean);
+    }
+
+    function renderSimContext(text, metaParts) {
+      const pills = (metaParts || []).filter(Boolean);
+      if (!text && !pills.length) return '';
+      return `
+        <div class="lt-sim-context">
+          <div class="lt-sim-context-head">
+            <span class="lt-sim-context-label">📋 Bối cảnh đề bài đang mô phỏng</span>
+            ${pills.length ? `<div class="lt-sim-context-meta">${pills.map(m => `<span class="lt-sim-context-pill">${escSub(m)}</span>`).join('')}</div>` : ''}
+          </div>
+          ${text ? `<div class="lt-sim-context-body">${GT.formatMarkdown(text)}</div>` : ''}
+        </div>`;
+    }
+
     function renderSimStage() {
       const s = stageState;
       const title = s.title || 'Mô phỏng Trực quan Từng bước';
@@ -317,6 +365,7 @@
         simPane.innerHTML = `
           <div class="lt-sim-card">
             <div class="lt-sim-head"><div class="lt-sim-title">🔬 ${esc(title)}</div><span class="badge badge-cyan">Tương tác trực tiếp</span></div>
+            ${renderSimContext(s.context || `Cho hai ngôn ngữ $L_1 = ${fmtSet(L1)}$ và $L_2 = ${fmtSet(L2)}$ cùng bậc lũy thừa $k = ${s.k || 3}$. Thử chọn một chuỗi $w$ để kiểm tra khả năng tách mảnh thuộc $L_1^*$ và $L_1^{${s.k || 3}}$.`, [`L₁ = ${fmtSet(L1)}`, `L₂ = ${fmtSet(L2)}`, `k = ${s.k || 3}`])}
             <div class="lt-sim-toolbar">
               <span class="text-sm text-muted">Bấm chọn chuỗi thử w:</span>
               ${(s.sampleWords || ['e', 'a', 'abbcaab']).map(w => `<button type="button" class="btn btn-sm ${s.word === w ? 'btn-primary' : ''}" data-lt-word="${esc(w)}">${esc(w === 'e' ? 'ε (rỗng)' : w)}</button>`).join('')}
@@ -326,13 +375,13 @@
             <div class="mm-kpi-grid">
               <div class="mm-kpi"><div class="mm-kpi-label">|∅| (Tập rỗng)</div><div class="mm-kpi-val" style="color:var(--rose)">0 chuỗi</div></div>
               <div class="mm-kpi"><div class="mm-kpi-label">|{ε}| (Chuỗi rỗng)</div><div class="mm-kpi-val" style="color:var(--emerald)">1 chuỗi</div></div>
-              <div class="mm-kpi"><div class="mm-kpi-label">w ∈ L₁* ?</div><div class="mm-kpi-val" style="color:${inStar.inLanguage ? 'var(--emerald)' : 'var(--rose)'}">${inStar.inLanguage ? '✓ CÓ' : '✕ KHÔNG'}</div></div>
-              <div class="mm-kpi"><div class="mm-kpi-label">w ∈ L₁^${s.k} ?</div><div class="mm-kpi-val" style="color:${inPow.inLanguage ? 'var(--emerald)' : 'var(--rose)'}">${inPow.inLanguage ? '✓ CÓ' : '✕ KHÔNG'}</div></div>
+              <div class="mm-kpi"><div class="mm-kpi-label">w ∈ L<sub>1</sub>* ?</div><div class="mm-kpi-val" style="color:${inStar.inStar ? 'var(--emerald)' : 'var(--rose)'}">${inStar.inStar ? '✓ CÓ' : '✕ KHÔNG'}</div></div>
+              <div class="mm-kpi"><div class="mm-kpi-label">w ∈ L<sub>1</sub><sup>${s.k}</sup> ?</div><div class="mm-kpi-val" style="color:${inPow.inPower ? 'var(--emerald)' : 'var(--rose)'}">${inPow.inPower ? '✓ CÓ' : '✕ KHÔNG'}</div></div>
             </div>
-            <div class="callout ${inPow.inLanguage ? 'callout-emerald' : (inStar.inLanguage ? 'callout-amber' : 'callout-rose')} mb-3">
+            <div class="callout ${inPow.inPower ? 'callout-emerald' : (inStar.inStar ? 'callout-amber' : 'callout-rose')} mb-3">
               <strong>Phân tích chuỗi <code>${esc(AE.formatWord(inStar.word))}</code> trên L₁ = <code>${esc(fmtSet(L1))}</code>:</strong><br>
-              • Trong <strong>L₁*</strong>: ${inStar.inLanguage ? `✅ Tách được thành <strong>${inStar.decomposition.length} mảnh</strong>: <code class="mono">${esc(inStar.decomposition.map(AE.formatWord).join(' · '))}</code>` : '❌ Không thể ghép từ các từ của L₁!'}<br>
-              • Trong <strong>L₁<sup>${s.k}</sup></strong>: ${inPow.inLanguage ? `✅ Ghép đúng <strong>${s.k} từ</strong>: <code class="mono">${esc(inPow.decomposition.map(AE.formatWord).join(' · '))}</code>` : `❌ Không tồn tại cách tách dùng đúng ${s.k} từ!`}
+              • Trong <strong>L₁*</strong>: ${inStar.inStar ? `✅ Tách được thành <strong>${inStar.factors.length} mảnh</strong>: <code class="mono">${esc(inStar.factors.length ? inStar.factors.map(AE.formatWord).join(' · ') : 'ε (0 mảnh)')}</code>` : '❌ Không thể ghép từ các từ của L₁!'}<br>
+              • Trong <strong>L₁<sup>${s.k}</sup></strong>: ${inPow.inPower ? `✅ Ghép đúng <strong>${s.k} từ</strong>: <code class="mono">${esc(inPow.factors.map(AE.formatWord).join(' · '))}</code>` : `❌ Không tồn tại cách tách dùng đúng ${s.k} từ!`}
             </div>
             <div class="md-table-wrap">
               <table class="mm-table" style="text-align:left">
@@ -379,9 +428,14 @@
           content = `<div class="callout callout-rose">Lỗi cú pháp Regex: ${esc(err.message)}</div>`;
         }
 
+        const curRxPreset = Array.isArray(s.presets) ? s.presets.find(p => p.r1 === s.regex1 && p.r2 === s.regex2) : null;
+        const rxCtx = curRxPreset
+          ? `Đang so sánh cặp biểu thức **${curRxPreset.label}**: $E_1 = ${s.regex1}$ và $E_2 = ${s.regex2}$. Bài toán là kiểm tra xem $L(E_1) = L(E_2)$ hay tồn tại một chuỗi phản ví dụ phân biệt hai ngôn ngữ.`
+          : (s.context || `Đang so sánh hai biểu thức chính quy $E_1 = ${s.regex1}$ và $E_2 = ${s.regex2}$ xem chúng có sinh ra cùng một ngôn ngữ hay không.`);
         simPane.innerHTML = `
           <div class="lt-sim-card">
             <div class="lt-sim-head"><div class="lt-sim-title">⚖ ${esc(title)}</div></div>
+            ${renderSimContext(rxCtx, [`E₁ = ${s.regex1 || '∅'}`, `E₂ = ${s.regex2 || '∅'}`])}
             ${Array.isArray(s.presets) ? `<div class="flex flex-wrap gap-2 mb-2">${s.presets.map((p, i) => `<button type="button" class="btn btn-sm ${s.regex1 === p.r1 && s.regex2 === p.r2 ? 'btn-primary' : ''}" data-lt-rxp="${i}">${esc(p.label)}</button>`).join('')}</div>` : ''}
             <div class="lt-sim-toolbar">
               <input type="text" id="lt-rx1" value="${esc(s.regex1 || '')}" style="flex:1 1 120px;min-width:0" class="mono" placeholder="E1">
@@ -424,6 +478,7 @@
               <div class="lt-sim-title">⚙ ${esc(title)}</div>
               <span class="badge badge-violet">${esc(info.kind)} · ${tr.fa.states.length} trạng thái</span>
             </div>
+            ${renderSimContext(s.context || FA_CONTEXT_MAP[s.preset] || `Đang truy vết máy **${tr.fa.name || info.kind}** trên chuỗi đầu vào $w$ từng ký tự một để kiểm tra $w \\in L(M)$.`, faMetaPills(tr.fa, info.kind))}
             <div class="lt-sim-toolbar">
               ${(s.sampleWords || []).map(w => `<button type="button" class="btn btn-sm ${s.word === w ? 'btn-primary' : ''}" data-lt-faw="${esc(w)}">${esc(w === 'e' ? 'ε' : w)}</button>`).join('')}
               <input type="text" id="lt-fa-in" value="${esc(s.word || '')}" style="flex:1 1 90px;min-width:0" class="mono">
@@ -476,12 +531,16 @@
         const cur = res.steps[s.stepIdx];
         const alpha = res.dfa.alphabet;
 
+        const subCtx = (Array.isArray(s.altPresets) && FA_CONTEXT_MAP[s.preset])
+          ? `${FA_CONTEXT_MAP[s.preset]} Bài toán là chạy từng bước **Subset Construction** (bắt đầu từ $\\varepsilon\\text{-cl}(\\{q_0\\})$) để chuyển máy này thành DFA tương đương và so sánh trường hợp giữ/bỏ nút chết $\\emptyset$.`
+          : (s.context || FA_CONTEXT_MAP[s.preset]);
         simPane.innerHTML = `
           <div class="lt-sim-card">
             <div class="lt-sim-head">
               <div class="lt-sim-title">🔀 ${esc(title)}</div>
               <label class="flex items-center gap-2 text-sm" style="cursor:pointer"><input type="checkbox" id="lt-nd-dead" ${s.includeDeadState ? 'checked' : ''}> Bao gồm nút chết ∅</label>
             </div>
+            ${renderSimContext(subCtx, faMetaPills(res.nfa, 'NFA gốc'))}
             ${Array.isArray(s.altPresets) ? `<div class="flex flex-wrap gap-2 mb-2">${s.altPresets.map(p => `<button type="button" class="btn btn-sm ${s.preset === p.key ? 'btn-primary' : ''}" data-lt-ndp="${p.key}">${esc(p.label)}</button>`).join('')}</div>` : ''}
             <div class="lt-sim-toolbar">
               <button type="button" class="btn btn-sm" id="lt-nd-prev" ${s.stepIdx <= 0 ? 'disabled' : ''}>◀ Bước trước</button>
@@ -551,12 +610,16 @@
           </tr>`;
         }).join('');
 
+        const minCtx = (Array.isArray(s.altPresets) && FA_CONTEXT_MAP[s.preset])
+          ? `${FA_CONTEXT_MAP[s.preset]} Bài toán là phân hoạch tinh dần $\\text{cl}_0, \\text{cl}_1, \\dots$ để gộp các trạng thái tương đương thành Complete minDFA duy nhất.`
+          : (s.context || FA_CONTEXT_MAP[s.preset]);
         simPane.innerHTML = `
           <div class="lt-sim-card">
             <div class="lt-sim-head">
               <div class="lt-sim-title">🧩 ${esc(title)}</div>
               <span class="badge badge-emerald">${res.reachable.length} → ${res.stateCount} trạng thái</span>
             </div>
+            ${renderSimContext(minCtx, faMetaPills(res.inputDFA, 'DFA gốc'))}
             ${Array.isArray(s.altPresets) ? `<div class="flex flex-wrap gap-2 mb-2">${s.altPresets.map(p => `<button type="button" class="btn btn-sm ${s.preset === p.key ? 'btn-primary' : ''}" data-lt-mdp="${p.key}">${esc(p.label)}</button>`).join('')}</div>` : ''}
             <div class="lt-sim-toolbar">
               <button type="button" class="btn btn-sm" id="lt-md-prev" ${s.minRound <= 0 ? 'disabled' : ''}>◀ Vòng trước</button>
@@ -596,12 +659,13 @@
         ];
         const curOpObj = ops.find(o => o.id === op) || ops[0];
         const dfa = op === 'complement'
-          ? AE.minimizeDFA(AE.complementDFA(s.regex1)).minDFA
+          ? AE.complementDFA(s.regex1).minimized
           : AE.productDFA(s.regex1, s.regex2, op).minimized;
 
         simPane.innerHTML = `
           <div class="lt-sim-card">
             <div class="lt-sim-head"><div class="lt-sim-title">✖ ${esc(title)}</div><span class="badge badge-emerald">${dfa.states.length} trạng thái · ${dfa.accept.length} Accept</span></div>
+            ${renderSimContext(s.context || `Cho hai ngôn ngữ chính quy $L_1 = L(${s.regex1})$ và $L_2 = L(${s.regex2})$. Dựng Product Automaton $Q_1 \\times Q_2$ và đổi quy tắc tập chấp nhận $F$ để nhận diện phép toán **${curOpObj.label}**.`, [`L₁: ${s.regex1}`, `L₂: ${s.regex2}`, `Phép toán: ${curOpObj.label}`])}
             <div class="lt-sim-toolbar">
               ${ops.map(o => `<button type="button" class="btn btn-sm ${op === o.id ? 'btn-primary' : ''}" data-lt-pop="${o.id}">${esc(o.label)}</button>`).join('')}
             </div>
@@ -628,6 +692,7 @@
         simPane.innerHTML = `
           <div class="lt-sim-card">
             <div class="lt-sim-head"><div class="lt-sim-title">🔄 ${escSub(title)}</div><span class="badge badge-violet">${esc(cur.title)}</span></div>
+            ${renderSimContext(s.context || FA_CONTEXT_MAP[s.preset], faMetaPills(res.fa, 'FA đầu vào'))}
             <div class="lt-sim-toolbar">
               <button type="button" class="btn btn-sm" id="lt-gtg-prev" ${s.gtgStep <= 0 ? 'disabled' : ''}>◀ Bước trước</button>
               <span class="badge badge-cyan">Bước ${s.gtgStep + 1} / ${res.steps.length}</span>
@@ -657,9 +722,11 @@
         const pumpI = s.pumpI ?? 0;
         const ev = AE.evaluatePumping(s.presetId || 'an_gt_bm', p, xLen, yLen, pumpI);
 
+        const pmpCtx = PUMPING_CONTEXT_MAP[ev.preset.id] || s.context || 'Trò chơi phản chứng Pumping Lemma: đối thủ chọn $p$ và cách tách $w = xyz$ thỏa $|xy| \\le p, |y| \\ge 1$; hãy chọn $i$ sao cho $xy^i z \\notin L$.';
         simPane.innerHTML = `
           <div class="lt-sim-card">
             <div class="lt-sim-head"><div class="lt-sim-title">🎈 ${esc(title)}</div></div>
+            ${renderSimContext(pmpCtx, [`p = ${p}`, `|x| = ${xLen}`, `|y| = ${yLen}`, `|xy| = ${xLen + yLen} ≤ p`])}
             <div class="mb-2">
               <select id="lt-pmp-sel" class="w-full">${AE.PUMPING_PRESETS.map(pr => `<option value="${pr.id}" ${pr.id === ev.preset.id ? 'selected' : ''}>${esc(pr.name)}</option>`).join('')}</select>
             </div>
@@ -702,6 +769,7 @@
         simPane.innerHTML = `
           <div class="lt-sim-card">
             <div class="lt-sim-head"><div class="lt-sim-title">📐 ${esc(title)}</div></div>
+            ${renderSimContext(s.context || FA_CONTEXT_MAP[s.preset || 'no_111_dfa'], faMetaPills(fa, `T = ${h} ca`))}
             <div class="lt-sim-toolbar">
               <span class="text-sm fw-700">Số ca trực T (Horizon):</span>
               ${[2, 3, 4, 5, 6].map(t => `<button type="button" class="btn btn-sm ${h === t ? 'btn-primary' : ''}" data-lt-ilpt="${t}">T = ${t}</button>`).join('')}
@@ -725,14 +793,17 @@
         const res = DE.solveLinear1D({ r: s.r ?? 0.7, b: s.b ?? 2.25, a0: s.a0 ?? 0, steps: s.steps ?? 15 });
         const refLines = res.equilibrium !== null ? [{ y: res.equilibrium, label: `a*=${DE.fmt(res.equilibrium, 2)}`, color: 'var(--emerald)' }] : [];
         const scenarios = [
-          { label: 'Digoxin (r=0.7)', r: 0.7, b: 2.25, a0: 0 },
-          { label: 'Dao động tắt dần (r=-0.7)', r: -0.7, b: 10, a0: 0 },
-          { label: 'Vay nhà (r=1.05, b=-5)', r: 1.05, b: -5, a0: 120 },
-          { label: 'Khấu hao (r=0.85, b=0)', r: 0.85, b: 0, a0: 500 }
+          { label: 'Digoxin (r=0.7)', r: 0.7, b: 2.25, a0: 0, ctx: 'Bài toán **Liều thuốc Digoxin (Ex 1.2)**: gọi $a_n$ (mg) là lượng thuốc trong máu sau ngày thứ $n$ ($a_0 = 0$). Mỗi ngày thận đào thải $30\\%$ (còn lại $r = 0.7$) và bệnh nhân uống thêm $b = 2.25\\text{ mg}$. Quan sát quỹ đạo dài hạn.' },
+          { label: 'Dao động tắt dần (r=-0.7)', r: -0.7, b: 10, a0: 0, ctx: 'Mô hình **sai phân tuyến tính hệ số âm**: $a_{n+1} = -0.7\\,a_n + 10$ với $a_0 = 0$. Do $-1 < r < 0$, ta quan sát cách quỹ đạo đổi dấu liên tiếp và hội tụ dao động về điểm cân bằng $a^*$.' },
+          { label: 'Vay nhà (r=1.05, b=-5)', r: 1.05, b: -5, a0: 120, ctx: 'Bài toán **vay mua nhà**: nợ gốc ban đầu $a_0 = 120$, mỗi năm phát sinh lãi $5\\%$ ($r = 1.05$) và trả góp cố định $5$ đơn vị cuối năm ($b = -5$). Kiểm tra xem khoản trả góp có đủ để dư nợ giảm về $0$ hay không.' },
+          { label: 'Khấu hao (r=0.85, b=0)', r: 0.85, b: 0, a0: 500, ctx: 'Bài toán **khấu hao tài sản**: thiết bị ban đầu trị giá $a_0 = 500$, mỗi năm giữ lại $85\\%$ giá trị năm trước ($r = 0.85$, mất $15\\%$/năm, $b = 0$). Quan sát tốc độ suy giảm về $0$.' }
         ];
+        const curSc = scenarios.find(sc => Math.abs(s.r - sc.r) < 1e-6 && s.b === sc.b);
+        const l1Ctx = curSc ? curSc.ctx : `Đang mô phỏng phương trình sai phân tuyến tính $a_{n+1} = ${DE.fmt(s.r, 2)}\\,a_n + (${DE.fmt(s.b, 2)})$ với điều kiện đầu $a_0 = ${DE.fmt(s.a0, 2)}$ qua $n = 0 \\dots ${s.steps ?? 15}$ bước để khảo sát hội tụ hay phân kỳ.`;
         simPane.innerHTML = `
           <div class="lt-sim-card">
             <div class="lt-sim-head"><div class="lt-sim-title">📊 ${escSub(title)}</div><span class="badge ${res.stabilityTone === 'ok' ? 'badge-emerald' : 'badge-rose'}">${esc(res.stability)}</span></div>
+            ${renderSimContext(l1Ctx, [`aₙ₊₁ = ${DE.fmt(s.r, 2)}·aₙ + (${DE.fmt(s.b, 2)})`, `a₀ = ${DE.fmt(s.a0, 2)}`, `${res.steps} bước`])}
             <div class="flex flex-wrap gap-2 mb-2">
               ${scenarios.map((sc, i) => `<button type="button" class="btn btn-sm ${Math.abs(s.r - sc.r) < 1e-6 && s.b === sc.b ? 'btn-primary' : ''}" data-lt-l1s="${i}">${esc(sc.label)}</button>`).join('')}
             </div>
@@ -743,7 +814,7 @@
             </div>
             <div class="mm-kpi-grid">
               <div class="mm-kpi"><div class="mm-kpi-label">Cân bằng a* = b/(1−r)</div><div class="mm-kpi-val">${res.equilibrium !== null ? DE.fmt(res.equilibrium, 3) : 'Không có'}</div></div>
-              <div class="mm-kpi"><div class="mm-kpi-label">Giá trị cuối a_${res.steps}</div><div class="mm-kpi-val">${DE.fmt(res.orbit[res.orbit.length - 1], 3)}</div></div>
+              <div class="mm-kpi"><div class="mm-kpi-label">Giá trị cuối a<sub>${res.steps}</sub></div><div class="mm-kpi-val">${DE.fmt(res.orbit[res.orbit.length - 1], 3)}</div></div>
             </div>
             <div class="mm-svg-wrap">${DR.renderOrbitSVG([{ name: 'aₙ', color: '#38bdf8', points: res.orbit.map((v, n) => ({ t: n, v })) }], { height: 235, xLabel: 'n', yLabel: 'aₙ', refLines })}</div>
           </div>
@@ -778,6 +849,7 @@
         simPane.innerHTML = `
           <div class="lt-sim-card">
             <div class="lt-sim-head"><div class="lt-sim-title">🕸 ${esc(title)}</div><span class="badge badge-amber">${esc(sim.regime)}</span></div>
+            ${renderSimContext(s.context || `Mô hình **Logistic rời rạc chuẩn hóa** $u_{n+1} = u_n + r u_n(1 - u_n)$ với $u_0 = ${s.a0 ?? 0.2}$ và tham số tăng trưởng $r = ${rVal.toFixed(2)}$. Khảo sát quỹ đạo và điểm cân bằng $u^* = 1$ bằng Cobweb và biểu đồ phân nhánh.`, [`uₙ₊₁ = uₙ + r·uₙ(1−uₙ)`, `r = ${rVal.toFixed(2)}`, `u₀ = ${s.a0 ?? 0.2}`])}
             <div class="flex flex-wrap gap-2 mb-2">
               ${regimes.map(rg => `<button type="button" class="btn btn-sm ${Math.abs(rVal - rg.r) < 0.02 ? 'btn-primary' : ''}" data-lt-cbr="${rg.r}">${esc(rg.label)}</button>`).join('')}
             </div>
@@ -811,6 +883,7 @@
         simPane.innerHTML = `
           <div class="lt-sim-card">
             <div class="lt-sim-head"><div class="lt-sim-title">🚗 ${esc(title)}</div><span class="badge badge-emerald">λ₁ = 1 · λ₂ = ${DE.fmt(s.a11 + (1 - s.a12) - 1, 2)}</span></div>
+            ${renderSimContext(s.context || `Chuỗi Markov 2 trạng thái (**${res.labelX}** ↔ **${res.labelY}**) với tổng cố định $N = ${s.x0 + s.y0}$, khởi tạo tại $(${s.x0}, ${s.y0})$. Quan sát phân bố theo từng tháng $n$.`, [`N = ${s.x0 + s.y0}`, `A = [[${s.a11}, ${s.a12}], [${DE.fmt(1 - s.a11, 2)}, ${DE.fmt(1 - s.a12, 2)}]]`, `Đầu: (${s.x0}, ${s.y0})`])}
             <div class="lt-sim-toolbar">
               <span class="text-sm fw-700">Thử đổi điều kiện đầu:</span>
               ${initChoices.map((ic, i) => `<button type="button" class="btn btn-sm ${s.x0 === ic.x0 && s.y0 === ic.y0 ? 'btn-primary' : ''}" data-lt-mk0="${i}">${esc(ic.label)}</button>`).join('')}
@@ -840,6 +913,7 @@
         simPane.innerHTML = `
           <div class="lt-sim-card">
             <div class="lt-sim-head"><div class="lt-sim-title">🦠 ${escSub(title)}</div><span class="badge ${res.outbreak ? 'badge-rose' : 'badge-emerald'}">R₀ = ${DE.fmt(res.r0Number, 2)} ${res.outbreak ? '(BÙNG PHÁT!)' : '(Tự tắt)'}</span></div>
+            ${renderSimContext(s.context || `Mô hình dịch bệnh SIR rời rạc trong cộng đồng kín $N = ${s.S0 + s.I0 + s.R0}$ người ($S_0 = ${s.S0}, I_0 = ${s.I0}, R_0 = ${s.R0}$). Theo dõi số ca nhiễm khi thay đổi $a$ và $r$.`, [`N = ${s.S0 + s.I0 + s.R0}`, `S₀=${s.S0}, I₀=${s.I0}`, `a=${s.a.toFixed(4)}`, `r=${s.r.toFixed(2)}`])}
             <div class="mm-form-grid mb-2">
               <div><label class="text-sm text-muted">Lây nhiễm a = <strong>${s.a.toFixed(4)}</strong></label><input type="range" id="lt-sir-a" min="0.0001" max="0.006" step="0.0001" value="${s.a}" class="w-full"></div>
               <div><label class="text-sm text-muted">Hồi phục r = <strong>${s.r.toFixed(2)}</strong></label><input type="range" id="lt-sir-r" min="0.05" max="0.6" step="0.05" value="${s.r}" class="w-full"></div>
@@ -847,7 +921,7 @@
             <div class="mm-kpi-grid">
               <div class="mm-kpi"><div class="mm-kpi-label">R₀ = aS₀/r</div><div class="mm-kpi-val" style="color:${res.outbreak ? 'var(--rose)' : 'var(--emerald)'}">${DE.fmt(res.r0Number, 2)}</div></div>
               <div class="mm-kpi"><div class="mm-kpi-label">Ngưỡng miễn dịch r/a</div><div class="mm-kpi-val">${DE.fmt(herdThresh, 1)} người</div></div>
-              <div class="mm-kpi"><div class="mm-kpi-label">Đỉnh dịch I_max</div><div class="mm-kpi-val" style="color:var(--rose)">${DE.fmt(res.peakI, 1)} (n=${res.peakDay})</div></div>
+              <div class="mm-kpi"><div class="mm-kpi-label">Đỉnh dịch I<sub>max</sub></div><div class="mm-kpi-val" style="color:var(--rose)">${DE.fmt(res.peakI, 1)} (n=${res.peakDay})</div></div>
             </div>
             <div class="mm-svg-wrap">${DR.renderOrbitSVG([
               { name: 'S (Khỏe)', color: '#38bdf8', points: res.series.map(p => ({ t: p.n, v: p.S })) },
@@ -864,15 +938,17 @@
       if (s.kind === 'phase-line') {
         const res = DE.analyzeODE1D({ expr: s.expr, params: { r: s.r ?? 0.4, K: s.K ?? 1000, h: s.h ?? 0 }, xMin: s.xMin ?? -0.5, xMax: s.xMax ?? 5 });
         const hc = ((s.r ?? 0.4) * (s.K ?? 1000)) / 4;
+        const ode1Label = s.showHarvestSlider ? `ẋ = ${s.r}·x(1 − x/${s.K}) − ${s.h}` : `ẋ = ${s.expr}`;
         simPane.innerHTML = `
           <div class="lt-sim-card">
-            <div class="lt-sim-head"><div class="lt-sim-title">🧭 ${esc(title)}</div><span class="badge badge-cyan">${res.equilibria.length} điểm cân bằng</span></div>
+            <div class="lt-sim-head"><div class="lt-sim-title">🧭 ${escSub(title).replace(/\bh_c\b/g, 'h<sub>c</sub>')}</div><span class="badge badge-cyan">${res.equilibria.length} điểm cân bằng</span></div>
+            ${renderSimContext(s.context || `Xét ODE 1D tự trị $\\dot{x} = f(x)$. Ta phân tích dấu của $f(x)$ trên trục số để xác định các điểm cân bằng và tính hút/đẩy.`, [ode1Label, `x ∈ [${s.xMin}, ${s.xMax}]`])}
             ${s.showHarvestSlider ? `
               <div class="flex flex-wrap gap-2 mb-2">
-                ${[{ l: 'h=0', v: 0 }, { l: 'h=80 (< h_c)', v: 80 }, { l: 'h=100 (= h_c!)', v: 100 }, { l: 'h=120 (💀 Sụp đổ)', v: 120 }].map(b => `<button type="button" class="btn btn-sm ${Math.abs((s.h || 0) - b.v) < 1 ? 'btn-primary' : ''}" data-lt-hv="${b.v}">${esc(b.l)}</button>`).join('')}
+                ${[{ l: 'h=0', v: 0 }, { l: 'h=80 (&lt; h<sub>c</sub>)', v: 80 }, { l: 'h=100 (= h<sub>c</sub>!)', v: 100 }, { l: 'h=120 (💀 Sụp đổ)', v: 120 }].map(b => `<button type="button" class="btn btn-sm ${Math.abs((s.h || 0) - b.v) < 1 ? 'btn-primary' : ''}" data-lt-hv="${b.v}">${b.l}</button>`).join('')}
               </div>
               <div class="lt-sim-toolbar">
-                <label class="text-sm" style="flex:1 1 220px">Tốc độ đánh bắt <strong>h = ${s.h}</strong> (Ngưỡng sụp đổ <strong>h_c = rK/4 = ${DE.fmt(hc, 0)}</strong>):
+                <label class="text-sm" style="flex:1 1 220px">Tốc độ đánh bắt <strong>h = ${s.h}</strong> (Ngưỡng sụp đổ <strong>h<sub>c</sub> = rK/4 = ${DE.fmt(hc, 0)}</strong>):
                   <input type="range" id="lt-hv-slider" min="0" max="140" step="2" value="${s.h}" class="w-full">
                 </label>
               </div>` : ''}
@@ -900,6 +976,7 @@
         simPane.innerHTML = `
           <div class="lt-sim-card">
             <div class="lt-sim-head"><div class="lt-sim-title">🧮 ${esc(title)}</div><span class="badge badge-cyan">h = ${s.h} (${res.nSteps} bước)</span></div>
+            ${renderSimContext(s.context || `Giải số bài toán IVP $\\dot{x} = ${s.expr}$ với $x(${s.t0}) = ${s.x0}$ trên đoạn $[${s.t0}, ${s.tEnd}]$ bằng bước nhảy $h = ${s.h}$.`, [`ẋ = ${s.expr}`, `x(${s.t0}) = ${s.x0}`, `t ∈ [${s.t0}, ${s.tEnd}]`, `h = ${s.h}`])}
             <div class="lt-sim-toolbar">
               <span class="text-sm fw-700">Thử giảm bước nhảy h:</span>
               ${[1, 0.5, 0.25].map(hv => `<button type="button" class="btn btn-sm ${Math.abs(s.h - hv) < 1e-6 ? 'btn-primary' : ''}" data-lt-numh="${hv}">h = ${hv}</button>`).join('')}
@@ -927,9 +1004,21 @@
         if (s.selectedEqIdx >= res.equilibria.length) s.selectedEqIdx = 0;
         const eq = res.equilibria[s.selectedEqIdx] || null;
 
+        const PP_CONTEXT_MAP = {
+          'x*(2 - y)|y*(-1 + x)': 'Mô hình **Thú săn mồi – Con mồi Lotka–Volterra**: $x(t)$ là con mồi tự sinh trưởng theo hệ số $2$ và bị săn tỷ lệ với $xy$; $y(t)$ là thú săn mồi giảm tự nhiên theo hệ số $1$ và tăng nhờ săn $x$. Nhấp vào đồ thị để thả thêm quỹ đạo mới.',
+          '-0.5*x - 2*y|2*x - 0.5*y': 'Hệ **ODE 2D tuyến tính dao động có cản**: $\\dot{x} = -0.5x - 2y,\\; \\dot{y} = 2x - 0.5y$ quanh điểm cân bằng duy nhất $(0, 0)$. Quan sát dấu của $\\tau, \\Delta$ và hình dáng quỹ đạo.',
+          'x|-y': 'Hệ **ODE 2D tuyến tính tách biến**: $\\dot{x} = x,\\; \\dot{y} = -y$ quanh $(0, 0)$ (một trục đẩy ra, một trục hút vào). Quan sát các nhánh quỹ đạo hyperbol quanh gốc tọa độ.',
+          'x*(3 - x - 2*y)|y*(3 - 2*x - y)': 'Mô hình **Cạnh tranh 2 loài (kịch bản Lưỡng ổn)**: cả hai loài $x(t), y(t)$ đều có cạnh tranh chéo mạnh ($b_1 = b_2 = 2$) hơn cạnh tranh nội loài ($a_1 = a_2 = 1$). Thử thả quỹ đạo ở hai phía đường chéo $y = x$ để xem loài nào chiếm ưu thế.',
+          'x*(3 - x - y)|y*(2 - 0.5*x - y)': 'Mô hình **Cạnh tranh 2 loài (kịch bản Cùng tồn tại)**: cạnh tranh nội loài mạnh hơn cạnh tranh chéo ($a_1 a_2 = 1 > b_1 b_2 = 0.5$). Thả quỹ đạo ở nhiều góc để kiểm tra số phận dài hạn của cả hai loài.',
+          'x*(2 - y - 0.4)|y*(-1 + x - 0.4)': 'Mô hình **Lotka–Volterra có đánh bắt đều (Nguyên lý Volterra)**: cả hai loài cùng bị khai thác với cường độ $\\varepsilon = 0.4$ (`-0.4x` và `-0.4y`). Đối chiếu vị trí điểm cân bằng nội với hệ gốc không đánh bắt $(1, 2)$.'
+        };
+        const ppCtx = (Array.isArray(s.presets) && PP_CONTEXT_MAP[`${s.fExpr}|${s.gExpr}`])
+          ? PP_CONTEXT_MAP[`${s.fExpr}|${s.gExpr}`]
+          : (s.context || PP_CONTEXT_MAP[`${s.fExpr}|${s.gExpr}`] || `Hệ ODE 2D tự trị $\\dot{x} = f(x, y),\\; \\dot{y} = g(x, y)$ trên miền $[${s.xMin}, ${s.xMax}] \\times [${s.yMin}, ${s.yMax}]$.`);
         simPane.innerHTML = `
           <div class="lt-sim-card">
             <div class="lt-sim-head"><div class="lt-sim-title">🌀 ${esc(title)}</div><span class="badge badge-emerald">Click SVG thả quỹ đạo!</span></div>
+            ${renderSimContext(ppCtx, [`ẋ = ${s.fExpr}`, `ẏ = ${s.gExpr}`])}
             ${Array.isArray(s.presets) ? `<div class="flex flex-wrap gap-2 mb-2">${s.presets.map((p, i) => `<button type="button" class="btn btn-sm ${s.fExpr === p.fExpr && s.gExpr === p.gExpr ? 'btn-primary' : ''}" data-lt-o2p="${i}">${esc(p.label)}</button>`).join('')}</div>` : ''}
             <div class="flex flex-wrap gap-2 mb-2">
               ${res.equilibria.map((e, i) => `<button type="button" class="btn btn-sm ${i === s.selectedEqIdx ? 'btn-primary' : ''}" data-lt-o2e="${i}">E${i + 1}(${DE.fmt(e.x, 2)}, ${DE.fmt(e.y, 2)}) · ${esc(e.viType)}</button>`).join('')}

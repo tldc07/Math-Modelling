@@ -234,6 +234,10 @@
 
       const boxW = 148, boxH = 74, gap = 28, startX = 16, y = 26;
       const svgW = startX * 2 + stages.length * boxW + (stages.length - 1) * gap;
+      const clipsSvg = stages.map((st, idx) => {
+        const x = startX + idx * (boxW + gap);
+        return `<clipPath id="asg-pipe-clip-${idx}"><rect x="${x}" y="${y}" width="${boxW}" height="${boxH}" rx="12"/></clipPath>`;
+      }).join('');
       const nodesSvg = stages.map((st, idx) => {
         const x = startX + idx * (boxW + gap);
         const active = st.id === cur.id;
@@ -243,12 +247,14 @@
         return `
           <g class="asg-pipe-node ${active ? 'active' : ''}" data-pipe-stage="${st.id}" style="cursor:pointer">
             <rect x="${x}" y="${y}" width="${boxW}" height="${boxH}" rx="12"
-              fill="${active ? 'var(--bg-elevated)' : 'var(--bg-input)'}"
-              stroke="${active ? st.color : 'var(--border-strong)'}"
-              stroke-width="${active ? 2.8 : 1.4}" />
-            <rect x="${x}" y="${y}" width="${boxW}" height="6" rx="3" fill="${st.color}" opacity="${active ? 1 : 0.72}" />
-            <text x="${x + boxW / 2}" y="${y + 31}" text-anchor="middle" fill="var(--text-primary)" font-size="12.5" font-weight="700">${esc(st.short)}</text>
-            <text x="${x + boxW / 2}" y="${y + 52}" text-anchor="middle" fill="${st.color}" font-size="10.5" font-weight="600">${esc(st.badge)}</text>
+              fill="${active ? 'var(--bg-elevated)' : 'var(--bg-input)'}" stroke="none" />
+            <rect x="${x}" y="${y}" width="${boxW}" height="6"
+              fill="${st.color}" opacity="${active ? 1 : 0.78}" clip-path="url(#asg-pipe-clip-${idx})" />
+            <rect x="${x}" y="${y}" width="${boxW}" height="${boxH}" rx="12"
+              fill="none" stroke="${active ? st.color : 'var(--border-strong)'}"
+              stroke-width="${active ? 2.4 : 1.4}" />
+            <text x="${x + boxW / 2}" y="${y + 32}" text-anchor="middle" fill="var(--text-primary)" font-size="12.5" font-weight="700">${esc(st.short)}</text>
+            <text x="${x + boxW / 2}" y="${y + 53}" text-anchor="middle" fill="${st.color}" font-size="10.5" font-weight="600">${esc(st.badge)}</text>
           </g>
           ${arrow}
         `;
@@ -266,11 +272,12 @@
                 <marker id="asg-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--text-muted)"/>
                 </marker>
+                ${clipsSvg}
               </defs>
               ${nodesSvg}
             </svg>
           </div>
-          <div class="asg-pipe-detail" style="border-left:4px solid ${cur.color}">
+          <div class="asg-pipe-detail" style="--asg-accent:${cur.color}">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <strong style="font-size:15px;color:${cur.color}">${esc(cur.short)} — ${esc(cur.badge)}</strong>
               ${cur.targetSubtab !== 'overview' ? `<button type="button" class="btn btn-primary btn-sm" id="asg-pipe-goto">Đi tới phân tích sâu ${esc(cur.short)} ▶</button>` : ''}
@@ -950,7 +957,7 @@
             <line x1="${padL}" y1="${Hsvg - padB}" x2="${W - padR}" y2="${Hsvg - padB}" stroke="var(--text-muted)"/>
             <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${Hsvg - padB}" stroke="var(--text-muted)"/>
             ${bars.join('')}
-            <text x="${W - padR}" y="${Hsvg - 4}" text-anchor="end" fill="var(--text-muted)" font-size="10.5">Độ lệch trên cân bằng ΔF_n = b·a^(n-1) sau xung +1 ca vào ngày đã làm việc ở Tuần 1</text>
+            <text x="${W - padR}" y="${Hsvg - 4}" text-anchor="end" fill="var(--text-muted)" font-size="10.5">Độ lệch trên cân bằng ΔF<tspan font-size="7.5" dy="2.5">n</tspan><tspan dy="-2.5"> = b·a</tspan><tspan font-size="7.5" dy="-3.5">n−1</tspan><tspan dy="3.5"> sau xung +1 ca vào ngày đã làm việc ở Tuần 1</tspan></text>
           </svg>
         `;
       } else {

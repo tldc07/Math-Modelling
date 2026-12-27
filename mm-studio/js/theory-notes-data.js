@@ -35,7 +35,7 @@
 - **Ngôn ngữ thương phải:** $L_1 / L_2 = \\{x \\in \\Sigma^* \\mid \\exists y \\in L_2: xy \\in L_1\\}$.
 
 ### 1.3. Biểu thức Chính quy (Regular Expression) & Định lý Kleene
-- **Thứ tự ưu tiên toán tử:** Ngoặc \`(...)\` $\\to$ Sao \`*\` / Cộng \`^+\` $\\to$ Nối (\`.\`) $\\to$ Hợp (\`+\` hoặc \`|\`).
+- **Thứ tự ưu tiên toán tử:** Ngoặc \`(...)\` $\\to$ Sao \`*\` / Cộng $r^+$ $\\to$ Nối (\`.\`) $\\to$ Hợp (\`+\` hoặc \`|\`).
 - **Định lý Kleene:** Một ngôn ngữ $L$ là chính quy $\\iff$ tồn tại biểu thức chính quy $r$ sao cho $L = L(r)$ $\\iff$ tồn tại DFA/NFA nhận diện $L$.
 - **Tính chất bao hàm quan trọng (Đề HK241 & HK231):**
   - $L_1(L_2 \\cap L_3) \\subseteq L_1 L_2 \\cap L_1 L_3$ (chiều ngược lại **KHÔNG** luôn đúng!).
@@ -57,7 +57,7 @@
    - Khác rỗng $\\implies$ tìm bằng BFS chuỗi ngắn nhất $w$ thuộc một ngôn ngữ nhưng không thuộc ngôn ngữ kia (**phản ví dụ**).`,
       exerciseTypes: [
         {
-          id: 'rl-t1', name: 'Dạng 1: Kiểm tra chuỗi có thuộc L* hoặc L^k hay không',
+          id: 'rl-t1', name: 'Dạng 1: Kiểm tra chuỗi có thuộc L* hoặc Lᵏ hay không',
           frequency: 'Rất hay ra thi (100% các đề)',
           method: '1. Với $w \\in L^*$: tách $w$ từ trái sang phải (hoặc phải sang trái theo ký tự hiếm như `c`) bằng các từ trong $L$. Lưu ý kiểm tra các nhánh quay lui nếu từ này là tiền tố của từ kia.\n2. Với $w \\in L^k$: đếm **chính xác $k$ mảnh** ghép thành $w$ (không ít hơn, không nhiều hơn $k$!).',
           example: 'Cho $L = \\{a, aab, bbc, ba\\}$. Chuỗi nào sau đây không thuộc $L^4$: `aababbc`, `baaaaab`, `abaaabba`, `abbcaab`?',

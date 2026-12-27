@@ -235,7 +235,7 @@
       question: 'Biểu thức chính quy $E_1 = b + ab^* + aa^*b + aa^*ab^*$ rút gọn tương đương với biểu thức nào sau đây?',
       options: ['$a^*b + a^+b^*$', '$a^*(b + ab^*)$', '$(a + b)^*$', '$a^*b^*$'],
       answer: 1,
-      explanation: 'Nhóm các hạng tử có nhân tử chung:\n1. $b + aa^*b = (\\varepsilon + aa^*)b = a^*b$\n2. $ab^* + aa^*ab^* = (\\varepsilon + aa^*)ab^* = a^*ab^*$\n3. Cộng lại: $E_1 = a^*b + a^*ab^* = a^*(b + ab^*)$.\nLưu ý: `a^*(b + ab^*)` KHÔNG chứa chuỗi rỗng $\\varepsilon$ (trong khi `a^*b^*` chứa $\\varepsilon$). Dùng cửa sổ bên phải để kiểm tra tương đương!',
+      explanation: 'Nhóm các hạng tử có nhân tử chung:\n1. $b + aa^*b = (\\varepsilon + aa^*)b = a^*b$\n2. $ab^* + aa^*ab^* = (\\varepsilon + aa^*)ab^* = a^*ab^*$\n3. Cộng lại: $E_1 = a^*b + a^*ab^* = a^*(b + ab^*)$.\nLưu ý: $a^*(b + ab^*)$ KHÔNG chứa chuỗi rỗng $\\varepsilon$ (trong khi $a^*b^*$ chứa $\\varepsilon$). Dùng cửa sổ bên phải để kiểm tra tương đương!',
       vizConfig: { mode: 'regex-lang', regex1: 'b + ab* + aa*b + aa*ab*', regex2: 'a*(b + ab*)', checkMode: 'equiv' }
     },
     {
@@ -377,7 +377,7 @@
     },
     {
       id: 'mxt-2', examSet: 'rev-mxt', topic: 'regex-lang', source: 'Revision Automata (Mã 1712 / 2212) — Q2',
-      title: 'Tìm chuỗi KHÔNG thuộc L^4 với L = {a, aab, bbc, ba}',
+      title: 'Tìm chuỗi KHÔNG thuộc L⁴ với L = {a, aab, bbc, ba}',
       question: 'Cho $\\Sigma = \\{a, b, c\\}$ và $L = \\{a, aab, bbc, ba\\}$. Chuỗi nào sau đây **KHÔNG** thuộc $L^4$?',
       options: ['`aababbc`', '`baaaaab`', '`abaaabba`', '`abbcaab`'],
       answer: 3,
@@ -766,7 +766,7 @@
       options: ['$k + 1$', '$2k + 1$', '$n + 1$', '$L$ không chính quy.'],
       answer: 2,
       explanation: 'Bẫy cực tinh tế: Nếu $k \\ge 0$ (có chứa $\\varepsilon$) thì chỉ cần vòng tròn $n$ trạng thái ($q_0$ vừa đầu vừa kết thúc).\nNhưng vì $k > 0$ ($\\varepsilon \\notin L$), trạng thái đầu $q_0$ **không** được phép là trạng thái chấp nhận! Sau khi đọc $n$ chữ `a`, ta vào trạng thái chấp nhận $q_n$ rồi quay vòng về $q_1 \\to q_2 \\to \\dots \\to q_n$. Vậy cần đúng **$n + 1$ trạng thái**!',
-      vizConfig: { mode: 'min-dfa', fa: { name: 'a^(3k), k>=1 (n=3 => 4 states)', states: ['q0', 'q1', 'q2', 'q3'], alphabet: ['a'], start: 'q0', accept: ['q3'], transitions: [{ from: 'q0', symbol: 'a', to: 'q1' }, { from: 'q1', symbol: 'a', to: 'q2' }, { from: 'q2', symbol: 'a', to: 'q3' }, { from: 'q3', symbol: 'a', to: 'q1' }] } }
+      vizConfig: { mode: 'min-dfa', fa: { name: 'aⁿᵏ, k ≥ 1 (n=3 ⇒ 4 states)', states: ['q0', 'q1', 'q2', 'q3'], alphabet: ['a'], start: 'q0', accept: ['q3'], transitions: [{ from: 'q0', symbol: 'a', to: 'q1' }, { from: 'q1', symbol: 'a', to: 'q2' }, { from: 'q2', symbol: 'a', to: 'q3' }, { from: 'q3', symbol: 'a', to: 'q1' }] } }
     },
 
     /* ======================================================================

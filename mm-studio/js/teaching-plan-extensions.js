@@ -658,7 +658,12 @@ Vì không còn nhiệm vụ "chấp nhận/từ chối", cả **Máy Moore** l�
             body: `Hai mô hình Moore và Mealy có **sức mạnh biểu diễn hoàn toàn tương đương** (bỏ qua ký tự đầu tiên $\\lambda(q_0)$ ứng với chuỗi rỗng $\\varepsilon$ của Moore):\n- **Chuyển Moore $\\to$ Mealy:** Giữ nguyên tập trạng thái $Q$; với mỗi cung $q \\xrightarrow{a} p$, gán nhãn đầu ra trên cung bằng đúng đầu ra của trạng thái đích $\\lambda_{\\text{Mealy}}(q, a) = \\lambda_{\\text{Moore}}(p)$. Số trạng thái giữ nguyên $|Q|$.\n- **Chuyển Mealy $\\to$ Moore:** Nếu một trạng thái $p$ có các cung đi vào mang $k$ giá trị đầu ra khác nhau ($k \\le |\\Delta|$), ta tách $p$ thành $k$ bản sao $(p, y_1), \\dots, (p, y_k)$, mỗi bản sao giữ nguyên cung ra của $p$ nhưng gắn đầu ra cố định $y_i$. Số trạng thái tối đa là $|Q| \\cdot |\\Delta|$.`
           },
           lookFor: `Hãy nhập một chuỗi nhị phân bất kỳ (VD \`10110\`) vào **Bộ mô phỏng Moore vs Mealy phát hiện chuỗi con \`10\`** ở bên phải để so sánh trực tiếp độ dài chuỗi ra ($|w|+1$ vs $|w|$) và thời điểm phát tín hiệu \`1\` của hai máy!`,
-          sim: { kind: 'adv-stage', stageId: 'moore-mealy', title: '🌟 Mô phỏng Sống: Máy Moore vs Máy Mealy (Phát hiện "10")', word: '10110' }
+          sim: {
+            kind: 'adv-stage', stageId: 'moore-mealy',
+            title: '🌟 Mô phỏng Sống: Máy Moore vs Máy Mealy (Phát hiện "10")',
+            context: 'Bài toán thiết kế mạch **phát hiện mẫu bit `10`** trên luồng nhị phân $\\Sigma = \\{0, 1\\}$ với đầu ra $\\Delta = \\{0, 1\\}$ (`1` khi vừa thấy xong `10`, ngược lại `0`). So sánh song song **Máy Moore ($3$ trạng thái `q0, q1, q2`, phát theo nút)** và **Máy Mealy ($2$ trạng thái `s0, s1`, phát theo cung)**.',
+            word: '10110'
+          }
         },
         {
           id: 'adv1-b2',
@@ -680,7 +685,12 @@ Vì không còn nhiệm vụ "chấp nhận/từ chối", cả **Máy Moore** l�
             answer: 0,
             explanation: 'Máy Mealy phát 1 ký tự trên mỗi bước chuyển nên chuỗi ra dài đúng bằng $|w| = 8$. Khi tách trạng thái để chuyển sang Moore, mỗi trong 5 trạng thái tách tối đa theo $|\\Delta| = 2$ ký tự đầu ra đi vào → tối đa $5 \\times 2 = 10$ trạng thái.'
           },
-          sim: { kind: 'adv-stage', stageId: 'moore-mealy', title: '🌟 Mô phỏng Sống: Máy Moore vs Máy Mealy (Phát hiện "10")', word: '101010' }
+          sim: {
+            kind: 'adv-stage', stageId: 'moore-mealy',
+            title: '🌟 Mô phỏng Sống: Máy Moore vs Máy Mealy (Phát hiện "10")',
+            context: 'Vẫn là **bộ phát hiện mẫu `10`** chạy trên chuỗi lặp chồng `101010` (hoặc chuỗi bạn tự nhập). Hãy đối chiếu từng bước để thấy sự khác nhau về **số lượng trạng thái**, **độ dài chuỗi đầu ra** ($|w|+1$ so với $|w|$) và **thời điểm bật bit `1`** giữa hai máy.',
+            word: '101010'
+          }
         }
       ]
     },
@@ -715,7 +725,12 @@ Trong **Linz §3.3**, ta định nghĩa **Văn phạm Chính quy (Regular Gramma
             body: `| Tầng | Tên lớp Ngôn ngữ | Dạng luật Văn phạm | Cỗ máy đoán nhận | Ví dụ đặc trưng |\n| --- | --- | --- | --- | --- |\n| **Type 3** | Chính quy (Regular) | $A \\to aB \\mid a$ (thuần phải/trái) | **DFA / NFA / ε-NFA** | $(a+b)^* abb$, số 0 chẵn |\n| **Type 2** | Phi ngữ cảnh (Context-Free — CFL) | $A \\to \\alpha$ ($A \\in V$) | **Pushdown Automaton (PDA = ε-NFA + Stack)** | $\\{a^n b^n\\}$, palindrome $ww^R$ |\n| **Type 1** | Nhạy ngữ cảnh (Context-Sensitive — CSL) | $\\alpha A \\beta \\to \\alpha \\gamma \\beta$ ($|\\gamma| \\ge 1$) | **Linear Bounded Automaton (LBA)** | $\\{a^n b^n c^n\\}$, $\\{ww\\}$ |\n| **Type 0** | Đệ quy đếm được (RE) | $\\alpha \\to \\beta$ (tự do) | **Máy Turing (Turing Machine)** | Bài toán dừng (Halting) |`
           },
           lookFor: `Hãy bấm lần lượt vào **4 vòng tròn đồng tâm của Hệ phân cấp Chomsky** bên phải để soi chi tiết dạng luật, cỗ máy, ví dụ ranh giới và cách biến đổi DFA → Văn phạm tuyến tính phải!`,
-          sim: { kind: 'adv-stage', stageId: 'chomsky', title: '🌟 Khám phá Hệ phân cấp Chomsky (Type 3 ⊂ 2 ⊂ 1 ⊂ 0)', selectedLevel: 3 }
+          sim: {
+            kind: 'adv-stage', stageId: 'chomsky',
+            title: '🌟 Khám phá Hệ phân cấp Chomsky (Type 3 ⊂ 2 ⊂ 1 ⊂ 0)',
+            context: 'Sơ đồ $4$ vòng lồng nhau biểu diễn **quan hệ bao hàm nghiêm ngặt của $4$ lớp ngôn ngữ Chomsky** từ hẹp nhất (Type 3 — Regular trong chương trình chính khóa) tới rộng nhất (Type 0 — Máy Turing). Nhấp vào từng tầng để xem dạng luật sinh, mô hình máy tương ứng và ngôn ngữ ranh giới.',
+            selectedLevel: 3
+          }
         },
         {
           id: 'adv2-b2',
@@ -738,7 +753,12 @@ Trong **Linz §3.3**, ta định nghĩa **Văn phạm Chính quy (Regular Gramma
             answer: 0,
             explanation: 'Từ biến khởi đầu $S$, không có bất kỳ luật nào dẫn tới biến $D$, nên $D \\to b$ là luật vô ích cần loại bỏ. Ngôn ngữ $\\{a^n b^n c^n\\}$ cần so khớp 3 bộ đếm đồng thời (vượt quá sức chứa 1 ngăn xếp của PDA) nên thuộc tầng Type 1 (CSL / LBA).'
           },
-          sim: { kind: 'adv-stage', stageId: 'chomsky', title: '🌟 Khám phá Hệ phân cấp Chomsky (Type 3 ⊂ 2 ⊂ 1 ⊂ 0)', selectedLevel: 2 }
+          sim: {
+            kind: 'adv-stage', stageId: 'chomsky',
+            title: '🌟 Khám phá Hệ phân cấp Chomsky (Type 3 ⊂ 2 ⊂ 1 ⊂ 0)',
+            context: 'Đang tập trung vào tầng **Type 2 (Context-Free Grammar / PDA)** — nơi xuất hiện khái niệm ký hiệu hữu ích, dạng chuẩn CNF/GNF và giới hạn 1 ngăn xếp. Nhấp so sánh với Type 3 (Regular) và Type 1 (`{aⁿbⁿcⁿ}`).',
+            selectedLevel: 2
+          }
         }
       ]
     },
@@ -769,7 +789,12 @@ Trong **Linz §3.3**, ta định nghĩa **Văn phạm Chính quy (Regular Gramma
             body: `Cho DFA $M_1, M_2$ ($|Q| = n$), mọi bài toán sau đều có **thuật toán dừng trong thời gian đa thức**:\n1. **Thành viên ($w \\in L(M_1)$):** Chạy DFA trên $w$ mất $O(|w|)$.\n2. **Tính rỗng ($L(M_1) = \\emptyset$):** Chạy BFS từ $q_0$; rỗng $\\iff$ không có trạng thái chấp nhận nào khả đạt.\n3. **Tính hữu hạn ($|L(M_1)| < \\infty$):** Vô hạn $\\iff$ tồn tại chu trình trên một đường đi từ $q_0$ tới $F$ $\\iff$ tồn tại $w \\in L(M_1)$ với $n \\le |w| < 2n$.\n4. **Tính tương đương ($L(M_1) = L(M_2)$):** Kiểm tra hiệu đối xứng $(L_1 \\setminus L_2) \\cup (L_2 \\setminus L_1) = \\emptyset$ bằng Product Automaton rồi chạy BFS tính rỗng!`
           },
           lookFor: `Quan sát **Ma trận Tính Đóng & Tính Quyết định được (Regular vs CFL)** ở bên phải — bấm lọc giữa hai chế độ để thấy chính xác ranh giới nơi mọi thứ còn quyết định được ở DFA nhưng "sụp đổ" thành Undecidable ở CFG!`,
-          sim: { kind: 'adv-stage', stageId: 'decidability', title: '🌟 Ma trận Tính Đóng & Quyết định được: Regular vs CFG', tab: 'decide' }
+          sim: {
+            kind: 'adv-stage', stageId: 'decidability',
+            title: '🌟 Ma trận Tính Đóng & Quyết định được: Regular vs CFG',
+            context: 'Bảng đối chiếu $7$ bài toán kiểm chứng thuật toán (chế độ **Tính Quyết định được**) và các phép toán tập hợp (chế độ **Tính Đóng**) giữa hai lớp **Ngôn ngữ Chính quy (DFA)** và **Phi ngữ cảnh (CFG/PDA)**, giúp xác định ranh giới bài toán nào giải được bằng thuật toán.',
+            tab: 'decide'
+          }
         },
         {
           id: 'adv3-b2',
@@ -791,7 +816,12 @@ Trong **Linz §3.3**, ta định nghĩa **Văn phạm Chính quy (Regular Gramma
             answer: 1,
             explanation: 'Với $n = 6$, định lý Linz §4.2 khẳng định $L(M)$ vô hạn $\\iff$ tồn tại chuỗi chấp nhận $w$ có độ dài thỏa $n \\le |w| < 2n$, tức $6 \\le |w| \\le 11$.'
           },
-          sim: { kind: 'adv-stage', stageId: 'decidability', title: '🌟 Ma trận Tính Đóng & Quyết định được: Regular vs CFG', tab: 'closure' }
+          sim: {
+            kind: 'adv-stage', stageId: 'decidability',
+            title: '🌟 Ma trận Tính Đóng & Quyết định được: Regular vs CFG',
+            context: 'Đang mở chế độ **Tính Đóng (Closure)** để đối chiếu các phép toán cơ bản và nâng cao (đảo ngược $L^R$, đồng cấu $h(L)$, nghịch ảnh $h^{-1}(L)$, thương phải $L_1/L_2$) giữa lớp Chính quy và Phi ngữ cảnh. Chuyển tab để so lại tính quyết định được.',
+            tab: 'closure'
+          }
         }
       ]
     },
@@ -823,7 +853,12 @@ Tìm nghiệm thử dạng lũy thừa $x_n = r^n$ ($r \\ne 0$), ta thu được
             body: `1. **Ổn định sai phân cấp 2:** Điểm cân bằng $x^* = 0$ ổn định tiệm cận toàn cục $\\iff$ **mọi nghiệm đặc trưng đều nằm chặt bên trong đường tròn đơn vị** ($|r_1| < 1$ và $|r_2| < 1$). Điều kiện đại số tương đương (Schur–Cohn): $|a| < 1 + b < 2$.\n2. **Chuỗi Markov bất khả quy & phi tuần hoàn (Hướng C của BTL):** Ma trận ngẫu nhiên $P$ luôn có $\\lambda_1 = 1$ (ứng với phân phối dừng $\\boldsymbol{\\pi}$) và mọi trị riêng khác thỏa $|\\lambda_k| < 1$. Độ lệch sau $n$ bước suy giảm theo **$O(|\\lambda_2|^n)$**, trong đó $|\\lambda_2|$ là mô-đun trị riêng lớn thứ hai — khoảng cách phổ $1 - |\\lambda_2|$ càng lớn thì chuỗi hội tụ về trạng thái dừng càng nhanh!`
           },
           lookFor: `Hãy thử kéo thanh trượt hệ số \`a, b\` (hoặc bấm các preset **Nghiệm kép ổn định**, **Dao động phức tắt dần**, **Fibonacci phân kỳ**) ở **Phòng thí nghiệm Sai phân Cấp 2** bên phải để thấy nghiệm đặc trưng và quỹ đạo đổi hình tức thì!`,
-          sim: { kind: 'adv-stage', stageId: 'diff2', title: '🌟 Bộ giải Trực quan Sai phân Cấp 2: xₙ₊₂ + a·xₙ₊₁ + b·xₙ = 0', a: -1.0, b: 0.5 }
+          sim: {
+            kind: 'adv-stage', stageId: 'diff2',
+            title: '🌟 Bộ giải Trực quan Sai phân Cấp 2: xₙ₊₂ + a·xₙ₊₁ + b·xₙ = 0',
+            context: 'Cho phương trình sai phân tuyến tính thuần nhất cấp 2 $x_{n+2} + a x_{n+1} + b x_n = 0$ với điều kiện đầu cố định $x_0 = 1,\\; x_1 = 0.5$ trong $n = 0 \\dots 24$ bước. Điều chỉnh $a, b$ để xem nghiệm đặc trưng $r^2 + ar + b = 0$ quyết định dạng quỹ đạo thực/kép/phức và tính ổn định.',
+            a: -1.0, b: 0.5
+          }
         },
         {
           id: 'adv4-b2',
@@ -844,7 +879,12 @@ Trị riêng của **ma trận đồng hành** này chính là hai nghiệm $r_1
             answer: 0,
             explanation: 'Phương trình đặc trưng $(r - 1)^2 = 0$ có nghiệm kép $r = 1$, cho nghiệm tổng quát $x_n = (C_1 + C_2 n)1^n = C_1 + C_2 n$. Khi $C_2 \\ne 0$, $|x_n| \\to \\infty$ nên không ổn định!'
           },
-          sim: { kind: 'adv-stage', stageId: 'diff2', title: '🌟 Bộ giải Trực quan Sai phân Cấp 2: xₙ₊₂ + a·xₙ₊₁ + b·xₙ = 0', a: -1.2, b: 0.36 }
+          sim: {
+            kind: 'adv-stage', stageId: 'diff2',
+            title: '🌟 Bộ giải Trực quan Sai phân Cấp 2: xₙ₊₂ + a·xₙ₊₁ + b·xₙ = 0',
+            context: 'Đang nạp cấu hình $a = -1.2,\\; b = 0.36$ ($x_0 = 1, x_1 = 0.5$) tương ứng trường hợp **nghiệm kép** $r = 0.6$ nằm trong đường tròn đơn vị. Thử đối chiếu với nút `Fibonacci` hoặc `Dao động chu kỳ 4` để thấy trường hợp biên $|r| \\ge 1$.',
+            a: -1.2, b: 0.36
+          }
         }
       ]
     },
@@ -877,8 +917,13 @@ Từ nghiệm đóng này, ta giải chính xác thời gian đạt bất kỳ q
             title: '📐 Định lý Poincaré–Bendixson & Phân loại Phân nhánh (Bifurcations)',
             body: `1. **Ngưỡng chiều cho Hỗn loạn (Chaos) trong ODE tự trị liên tục:**\n   - **1D:** Chỉ có hội tụ/phân kỳ đơn điệu (không dao động, không Chaos).\n   - **2D:** Có dao động và **Chu trình giới hạn (Limit Cycle)**, nhưng theo **Poincaré–Bendixson** vẫn **KHÔNG thể có Chaos** (vì quỹ đạo liên tục trên mặt phẳng không thể cắt nhau!).\n   - **≥ 3D:** Mới có thể xuất hiện **Chaos** (như hệ khí quyển Lorenz 3D).\n2. **Ba kiểu phân nhánh kinh điển:** *Saddle-Node* (sinh/hủy cặp 2 điểm cân bằng như đánh bắt qua $h_c = rK/4$), *Transcritical* (2 điểm cân bằng đổi tính ổn định cho nhau như dịch bệnh qua $R_0 = 1$), và *Hopf Bifurcation* (điểm xoáy đổi dấu $\\tau$ sinh ra Chu trình giới hạn trong 2D).`
           },
-          lookFor: `Hãy điều chỉnh sức chứa $K$, tốc độ $r$ và dân số đầu $P_0$ ở **Bộ giải Logistic Giải tích** bên phải (có sẵn bài **Sample MCQ Q35** và **Calculus §8.6 $dP/dt = 6P - 4P^2$**) để quan sát đường cong chữ S, điểm uốn $K/2$ và thời gian đạt mục tiêu!`,
-          sim: { kind: 'adv-stage', stageId: 'logistic-analytic', title: '🌟 Bộ giải Logistic Giải tích P(t) = K / (1 + Ae⁻ʳᵗ) & Điểm uốn K/2', K: 1000, r: 0.5, P0: 100, targetP: 700 }
+          lookFor: `Hãy bấm chuyển đổi giữa hai bài mẫu có sẵn ở **Bộ giải Logistic Giải tích** bên phải (**Sample MCQ Q35** với $K=1000, r=0.5, P_0=100$ và **Calculus §8.6 $dP/dt = 6P - 4P^2$**) để quan sát đường cong chữ S, điểm uốn $K/2$ và thời gian đạt mục tiêu!`,
+          sim: {
+            kind: 'adv-stage', stageId: 'logistic-analytic',
+            title: '🌟 Bộ giải Logistic Giải tích P(t) = K / (1 + Ae⁻ʳᵗ) & Điểm uốn K/2',
+            context: 'Bài toán **dân số Logistic giải tích (Sample MCQ Q35)**: mô hình $\\dot{P} = rP(1 - P/K)$ với sức chứa $K = 1000$, tốc độ $r = 0.5$, xuất phát $P_0 = 100$ và mục tiêu cần đạt $P = 700$. Mô phỏng vẽ đường cong chữ S, đánh dấu điểm uốn $K/2$ và tính thời điểm đạt mục tiêu.',
+            K: 1000, r: 0.5, P0: 100, targetP: 700
+          }
         },
         {
           id: 'adv5-b2',
@@ -902,7 +947,12 @@ Hai số hạng chéo $\\mp 2xy$ triệt tiêu hoàn hảo, để lại $\\dot{V
             answer: 2,
             explanation: 'Định lý Poincaré–Bendixson chứng minh quỹ đạo 2D liên tục bị chặn chỉ có thể tiến về điểm cân bằng, chu trình giới hạn hoặc đồ thị nối điểm yên ngựa — **tuyệt đối không thể hỗn loạn** (Chaos liên tục đòi hỏi ít nhất 3 chiều).'
           },
-          sim: { kind: 'adv-stage', stageId: 'logistic-analytic', title: '🌟 Bộ giải Logistic Giải tích P(t) = K / (1 + Ae⁻ʳᵗ) & Điểm uốn K/2', K: 1.5, r: 6.0, P0: 0.2, targetP: 1.0 }
+          sim: {
+            kind: 'adv-stage', stageId: 'logistic-analytic',
+            title: '🌟 Bộ giải Logistic Giải tích P(t) = K / (1 + Ae⁻ʳᵗ) & Điểm uốn K/2',
+            context: 'Bài toán **Calculus §8.6** với phương trình $\\dot{P} = 6P - 4P^2 = 6P(1 - P/1.5)$ (sức chứa $K = 1.5$, tốc độ $r = 6$), xuất phát từ $P_0 = 0.2$ và mục tiêu $P = 1.0$. So sánh vị trí điểm uốn $K/2 = 0.75$ và thời gian đạt ngưỡng trên đồ thị.',
+            K: 1.5, r: 6.0, P0: 0.2, targetP: 1.0
+          }
         }
       ]
     },
@@ -935,8 +985,13 @@ Chỉ nên sản xuất/đưa biến $x_j$ vào cơ sở (cực đại hóa) n�
             title: '📐 Ma trận Toàn đơn mô-đun (TU), Integrality Gap & Mặt cắt Hợp lệ (Valid Cut)',
             body: `- **Total Unimodularity (TU):** Nếu mọi định thức con vuông của $A$ thuộc $\\{-1, 0, +1\\}$ và $b$ nguyên, thì **mọi đỉnh LP đều tự động nguyên** (bài toán Assignment cổ điển là TU nên không cần Branch-and-Bound; ngược lại IAP có trùng ca & min-max nên mất TU!).\n- **Integrality Gap:** Khoảng chênh lệch (hoặc tỷ số) giữa giá trị tối ưu nguyên $Z_{\\text{ILP}}$ và nới lỏng liên tục $Z_{\\text{LP}}$.\n- **Mặt cắt hợp lệ (Valid Cut — như Gomory Cut & Bất đẳng thức siết M2):** Luôn giữ chặt bao hàm hình học **$P_{\\text{I}} \\subseteq P_{\\text{cut}} \\subseteq P_{\\text{LP}}$** — siết nhỏ nới lỏng LP mà không bao giờ cắt mất nghiệm nguyên nào!`
           },
-          lookFor: `Sử dụng **Bảng Tính Nhanh Reduced Cost & Kiểm tra Fathoming Branch-and-Bound** ở bên phải để thực hành trực tiếp các tình huống kinh điển trích từ Sample MCQ Q7, Q13, Q15, Q23!`,
-          sim: { kind: 'adv-stage', stageId: 'lp-ilp', title: '🌟 Trình Tính Reduced Cost & Quy tắc Cắt tỉa Branch-and-Bound', cNew: 12, y1: 2, y2: 3, a1: 3, a2: 2 }
+          lookFor: `Sử dụng **Trình Tính Nhanh Reduced Cost (Sample MCQ Q13)** ở bên phải để kéo thanh trượt $c_{\\text{new}}, a_1, a_2$ và kiểm tra ngay khi nào biến sản phẩm mới đáng được đưa vào cơ sở Simplex tối ưu!`,
+          sim: {
+            kind: 'adv-stage', stageId: 'lp-ilp',
+            title: '🌟 Trình Tính Nhanh Reduced Cost (Sample MCQ Q13)',
+            context: 'Bài toán **định giá sản phẩm mới trong Quy hoạch Tuyến tính (Sample MCQ Q13)**: một nhà máy tối đa hóa lợi nhuận với $2$ tài nguyên đang có giá bóng tối ưu $(y_1, y_2) = (2, 3)$. Sản phẩm mới mang lại lợi nhuận $c_{\\text{new}}$ và tiêu tốn $(a_1, a_2)$ đơn vị tài nguyên. Kiểm tra dấu của chi phí rút gọn $\\bar{c}$.',
+            cNew: 12, y1: 2, y2: 3, a1: 3, a2: 2
+          }
         },
         {
           id: 'adv6-b2',
@@ -959,7 +1014,12 @@ Chỉ nên sản xuất/đưa biến $x_j$ vào cơ sở (cực đại hóa) n�
             answer: 1,
             explanation: 'Cận trên nguyên của cả cây con Nút 5 là $\\lfloor 102.7 \\rfloor = 102$, nhỏ hơn hẳn incumbent $103$ đã tìm được, nên chắc chắn không có nghiệm nào tốt hơn bên trong Nút 5 — cắt tỉa ngay (Sample MCQ Q23)!'
           },
-          sim: { kind: 'adv-stage', stageId: 'lp-ilp', title: '🌟 Trình Tính Reduced Cost & Quy tắc Cắt tỉa Branch-and-Bound', cNew: 14, y1: 2, y2: 3, a1: 3, a2: 2 }
+          sim: {
+            kind: 'adv-stage', stageId: 'lp-ilp',
+            title: '🌟 Trình Tính Nhanh Reduced Cost (Sample MCQ Q13)',
+            context: 'Vẫn là **bài toán thêm biến mới vào bảng Simplex tối ưu** với giá bóng $(y_1, y_2) = (2, 3)$, lần này thử với lợi nhuận sản phẩm mới cao hơn $c_{\\text{new}} = 14$ và mức tiêu thụ $(a_1, a_2) = (3, 2)$. Kéo thanh trượt để quan sát lúc nào biến mới đáng được đưa vào cơ sở.',
+            cNew: 14, y1: 2, y2: 3, a1: 3, a2: 2
+          }
         }
       ]
     }
@@ -1309,6 +1369,22 @@ Chỉ nên sản xuất/đưa biến $x_j$ vào cơ sở (cực đại hóa) n�
   /* ========================================================================
      7. INTERACTIVE STAGE RENDERER FOR ALL 6 ADVANCED LECTURES (adv-stage)
      ======================================================================== */
+  function renderAdvContext(text, metaParts) {
+    const pills = (metaParts || []).filter(Boolean);
+    if (!text && !pills.length) return '';
+    const fmt = (global.GeminiTutor && typeof global.GeminiTutor.formatMarkdown === 'function')
+      ? global.GeminiTutor.formatMarkdown
+      : esc;
+    return `
+      <div class="lt-sim-context">
+        <div class="lt-sim-context-head">
+          <span class="lt-sim-context-label">📋 Bối cảnh bài toán đang mô phỏng</span>
+          ${pills.length ? `<div class="lt-sim-context-meta">${pills.map(m => `<span class="lt-sim-context-pill">${esc(m)}</span>`).join('')}</div>` : ''}
+        </div>
+        ${text ? `<div class="lt-sim-context-body">${fmt(text)}</div>` : ''}
+      </div>`;
+  }
+
   function renderAdvStage(simPane, s) {
     const title = s.title || '🌟 Sân khấu Mô phỏng Nâng cao';
 
@@ -1342,6 +1418,7 @@ Chỉ nên sản xuất/đưa biến $x_j$ vào cơ sở (cực đại hóa) n�
       simPane.innerHTML = `
         <div class="lt-sim-card">
           <div class="lt-sim-head"><strong>${esc(title)}</strong><span class="badge badge-violet">🌟 Nâng cao</span></div>
+          ${renderAdvContext(s.context || 'So sánh song song Máy Moore (3 trạng thái, phát theo nút) và Máy Mealy (2 trạng thái, phát theo cung) cho bài toán phát hiện mẫu bit `10`.', ['Σ = {0, 1}', 'Δ = {0, 1}', 'Mẫu: "10"'])}
           <div class="flex flex-wrap gap-2 mb-2">
             <input type="text" id="adv-mm-word" class="mono" style="flex:1 1 140px" value="${esc(word)}" placeholder="Nhập chuỗi 0/1...">
             <button type="button" class="btn btn-primary btn-sm" id="adv-mm-run">▶ Chạy cả 2 máy</button>
@@ -1384,13 +1461,14 @@ Chỉ nên sản xuất/đưa biến $x_j$ vào cơ sở (cực đại hóa) n�
       const lvls = {
         3: { name: 'Type 3 — Ngôn ngữ Chính quy (Regular)', color: '#34d399', grammar: 'A → aB hoặc A → a (thuần phải hoặc thuần trái)', machine: 'DFA / NFA / ε-NFA (bộ nhớ hữu hạn cố định)', ex: '(a+b)*abb, bội số 3, luật thời gian M3', note: 'Mọi bài toán quyết định cơ bản đều Decidable!' },
         2: { name: 'Type 2 — Ngôn ngữ Phi ngữ cảnh (Context-Free)', color: '#a78bfa', grammar: 'A → α (A ∈ V, α ∈ (V ∪ Σ)*)', machine: 'Pushdown Automaton (PDA = ε-NFA + 1 Stack)', ex: '{aⁿbⁿ}, palindrome {wwᴿ}, cú pháp ngôn ngữ lập trình', note: 'Tương đương L₁ = L₂ và nhập nhằng là UNDECIDABLE; có dạng chuẩn CNF/GNF.' },
-        1: { name: 'Type 1 — Ngôn ngữ Nhạy ngữ cảnh (Context-Sensitive)', color: '#fbbf24', grammar: 'αAβ → αγβ (|γ| ≥ 1, không co ngắn chuỗi)', machine: 'Linear Bounded Automaton (LBA — băng nhớ tỷ lệ |w|)', ex: '{aⁿbⁿcⁿ}, {ww}, {a^(2ⁿ)}', note: 'Đủ sức đếm 3 bộ đếm trở lên mà 1 ngăn xếp PDA không làm được.' },
+        1: { name: 'Type 1 — Ngôn ngữ Nhạy ngữ cảnh (Context-Sensitive)', color: '#fbbf24', grammar: 'αAβ → αγβ (|γ| ≥ 1, không co ngắn chuỗi)', machine: 'Linear Bounded Automaton (LBA — băng nhớ tỷ lệ |w|)', ex: '{aⁿbⁿcⁿ}, {ww}, {aᵐ : m = 2ⁿ}', note: 'Đủ sức đếm 3 bộ đếm trở lên mà 1 ngăn xếp PDA không làm được.' },
         0: { name: 'Type 0 — Đệ quy Đếm được (Recursively Enumerable)', color: '#fb7185', grammar: 'α → β (tự do, α chứa ít nhất 1 biến)', machine: 'Máy Turing (Turing Machine — băng vô hạn)', ex: 'Bài toán dừng (Halting Problem), mọi hàm tính được', note: 'Máy Turing có thể chạy vô hạn không dừng trên chuỗi bị từ chối.' }
       };
       const cur = lvls[s.selectedLevel ?? 3];
       simPane.innerHTML = `
         <div class="lt-sim-card">
           <div class="lt-sim-head"><strong>${esc(title)}</strong><span class="badge badge-violet">Click từng vòng</span></div>
+          ${renderAdvContext(s.context || 'Biểu đồ phân tầng Chomsky thể hiện bao hàm nghiêm ngặt giữa 4 lớp ngôn ngữ và cỗ máy đoán nhận tương ứng.', [`Đang chọn: Type ${s.selectedLevel ?? 3}`])}
           <svg viewBox="0 0 540 230" style="width:100%;height:auto;display:block;background:var(--bg-input);border-radius:10px;border:1px solid var(--border)">
             <rect data-ch-lvl="0" x="14" y="10" width="512" height="210" rx="16" fill="${s.selectedLevel === 0 ? 'rgba(251,113,133,0.22)' : 'rgba(251,113,133,0.07)'}" stroke="#fb7185" stroke-width="${s.selectedLevel === 0 ? 3 : 1.5}" style="cursor:pointer"/>
             <text x="270" y="30" text-anchor="middle" fill="#fb7185" font-size="11.5" font-weight="800" style="pointer-events:none">Type 0 · Recursively Enumerable (Turing Machine)</text>
@@ -1443,6 +1521,7 @@ Chỉ nên sản xuất/đưa biến $x_j$ vào cơ sở (cực đại hóa) n�
       simPane.innerHTML = `
         <div class="lt-sim-card">
           <div class="lt-sim-head"><strong>${esc(title)}</strong></div>
+          ${renderAdvContext(s.context || 'So sánh tính đóng và tính quyết định được giữa lớp Ngôn ngữ Chính quy (DFA) và Phi ngữ cảnh (CFG/PDA).', [tab === 'decide' ? 'Chế độ: Quyết định được' : 'Chế độ: Tính Đóng'])}
           <div class="flex gap-2 mb-2">
             <button type="button" class="btn btn-sm ${tab === 'decide' ? 'btn-primary' : ''}" data-dc-tab="decide">⚖ Tính Quyết định được</button>
             <button type="button" class="btn btn-sm ${tab === 'closure' ? 'btn-primary' : ''}" data-dc-tab="closure">🔒 Tính Đóng (Closure)</button>
@@ -1492,6 +1571,7 @@ Chỉ nên sản xuất/đưa biến $x_j$ vào cơ sở (cực đại hóa) n�
       simPane.innerHTML = `
         <div class="lt-sim-card">
           <div class="lt-sim-head"><strong>${esc(title)}</strong><span class="badge ${stable ? 'badge-emerald' : 'badge-rose'}">${stable ? 'Ổn định (|r|<1)' : 'Không ổn định'}</span></div>
+          ${renderAdvContext(s.context || `Phương trình sai phân cấp 2 thuần nhất $x_{n+2} + a x_{n+1} + b x_n = 0$ với điều kiện đầu $x_0 = 1, x_1 = 0.5$.`, [`a = ${a.toFixed(2)}`, `b = ${b.toFixed(2)}`, 'x₀=1, x₁=0.5'])}
           <div class="flex flex-wrap gap-1 mb-2">
             <button type="button" class="btn btn-sm" data-d2="-1.0,0.5">Phức tắt dần</button>
             <button type="button" class="btn btn-sm" data-d2="-1.2,0.36">Kép ổn định (r=0.6)</button>
@@ -1537,9 +1617,15 @@ Chỉ nên sản xuất/đưa biến $x_j$ vào cơ sở (cực đại hóa) n�
         const p = K / (1 + A * Math.exp(-r * t));
         pts.push(`${sx(t).toFixed(1)},${sy(p).toFixed(1)}`);
       }
+      const lgCtx = Math.abs(K - 1000) < 1e-6 && Math.abs(r - 0.5) < 1e-6
+        ? 'Bài toán **dân số Logistic giải tích (Sample MCQ Q35)**: $\\dot{P} = 0.5P(1 - P/1000)$, xuất phát $P_0 = 100$, tìm thời điểm đạt mục tiêu $P = 700$ và đối chiếu điểm uốn $K/2 = 500$.'
+        : (Math.abs(K - 1.5) < 1e-6 && Math.abs(r - 6) < 1e-6
+          ? 'Bài toán **Calculus §8.6**: $\\dot{P} = 6P - 4P^2 = 6P(1 - P/1.5)$, xuất phát $P_0 = 0.2$, tìm thời điểm đạt $P = 1.0$ và quan sát điểm uốn $K/2 = 0.75$.'
+          : (s.context || `Phương trình Logistic giải tích $\\dot{P} = rP(1 - P/K)$ với $K=${K}, r=${r}, P_0=${P0}$.`));
       simPane.innerHTML = `
         <div class="lt-sim-card">
           <div class="lt-sim-head"><strong>${esc(title)}</strong><span class="badge badge-emerald">max dP/dt = ${(r * K / 4).toFixed(2)}</span></div>
+          ${renderAdvContext(lgCtx, [`K = ${K}`, `r = ${r}`, `P₀ = ${P0}`, `Mục tiêu = ${targetP}`])}
           <div class="flex flex-wrap gap-1 mb-2">
             <button type="button" class="btn btn-sm" data-lg="1000,0.5,100,700">Sample MCQ Q35 (K=1000)</button>
             <button type="button" class="btn btn-sm" data-lg="1.5,6.0,0.2,1.0">Calc §8.6 (6P − 4P²)</button>
@@ -1576,6 +1662,7 @@ Chỉ nên sản xuất/đưa biến $x_j$ vào cơ sở (cực đại hóa) n�
       simPane.innerHTML = `
         <div class="lt-sim-card">
           <div class="lt-sim-head"><strong>${esc(title)}</strong><span class="badge badge-cyan">Sample MCQ Q13</span></div>
+          ${renderAdvContext(s.context || 'Kiểm tra có nên đưa sản phẩm mới (lợi nhuận $c_{\\text{new}}$, tiêu thụ $a_1, a_2$ đơn vị tài nguyên) vào bảng Simplex tối ưu có giá bóng $(y_1, y_2)$ hay không.', [`y = (${y1}, ${y2})`, `c_new = ${cNew}`, `A_new = (${a1}, ${a2})`])}
           <div class="flex flex-wrap gap-3 mb-2 text-sm">
             <label style="flex:1">Lợi nhuận mới c_new = <strong>${cNew}</strong><input type="range" id="adv-lp-c" min="4" max="24" value="${cNew}" style="width:100%"></label>
             <label style="flex:1">Tiêu thụ tài nguyên 1 (y₁=${y1}): <strong>${a1}</strong><input type="range" id="adv-lp-a1" min="0" max="6" value="${a1}" style="width:100%"></label>
