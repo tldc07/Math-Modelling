@@ -1165,6 +1165,7 @@
             <input type="text" id="lt-drill-ai-work" class="w-full" style="flex:1 1 220px;min-width:0;font-size:12.5px" value="${esc(drillAiWork[d.id] || '')}" placeholder="Cách làm / giải thích / bước biến đổi (tùy chọn — để Gemini chấm từng bước)...">
             <button type="button" class="btn btn-sm btn-primary" id="lt-drill-ai-grade-btn" ${aiBusy ? 'disabled' : ''}>${aiBusy ? '⏳ Đang chấm...' : '✨ Chấm bằng Gemini'}</button>
           </div>
+          <div class="text-sm text-muted mt-1" style="font-size:11.5px">Mẹo: nhấn <code>Enter</code> tại ô cách làm (hoặc <code>Ctrl/⌘+Enter</code> / <code>Shift+Enter</code> tại ô đáp án) để chấm bằng Gemini ngay.</div>
           ${aiRes ? `
             <div class="callout ${aiRes.tone === 'emerald' ? 'callout-emerald' : (aiRes.tone === 'amber' ? 'callout-amber' : (aiRes.tone === 'rose' ? 'callout-rose' : ''))} mt-2" style="padding:9px 12px">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1262,11 +1263,19 @@
         notifyLectureCtx();
       };
 
+      let runAiGrade = null;
+
       $('lt-drill-input')?.addEventListener('input', (e) => {
         MD.saveDraft(d.id, e.target.value);
       });
       $('lt-drill-input')?.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); runCheck(); }
+        if (e.isComposing || e.key !== 'Enter') return;
+        e.preventDefault();
+        if (e.ctrlKey || e.metaKey || e.shiftKey) {
+          if (runAiGrade) runAiGrade();
+        } else {
+          runCheck();
+        }
       });
       narrativePane.querySelectorAll('[data-drill-choice]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1356,7 +1365,8 @@
             renderDrillsMode(lesson);
           }
         });
-        aiBtn?.addEventListener('click', async () => {
+        runAiGrade = async () => {
+          if (drillAiBusy[d.id]) return;
           const rawDraft = d.kind === 'select' ? String(MD.getDraft(d.id) ?? '').trim() : ($('lt-drill-input')?.value ?? '').trim();
           const work = (drillAiWork[d.id] || $('lt-drill-ai-work')?.value || '').trim();
           MD.saveDraft(d.id, rawDraft);
@@ -1491,6 +1501,17 @@
               notifyLectureCtx();
             }
           }
+        };
+        aiBtn?.addEventListener('click', runAiGrade);
+        workInp?.addEventListener('keydown', (e) => {
+          if (e.isComposing || e.key !== 'Enter' || e.shiftKey) return;
+          e.preventDefault();
+          runAiGrade();
+        });
+        modelSel?.addEventListener('keydown', (e) => {
+          if (e.isComposing || e.key !== 'Enter') return;
+          e.preventDefault();
+          runAiGrade();
         });
       }
       $('lt-drill-hint-btn')?.addEventListener('click', () => { drillHintsOpen[d.id] = !drillHintsOpen[d.id]; renderDrillsMode(lesson); });
