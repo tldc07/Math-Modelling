@@ -1054,26 +1054,26 @@
       } catch (_) {}
       const hideDrillTitles = globalTitlesHidden && !revealedTopics.has(lesson.id);
 
-      const isNumericDrill = d.kind === 'number' || d.kind === 'pair';
+      const canAiGrade = Boolean(GT);
       const aiRes = drillAiResults[d.id] || null;
       const aiBusy = !!drillAiBusy[d.id];
-      const aiModels = (isNumericDrill && GT && GT.getModelOptions) ? GT.getModelOptions() : [];
-      const aiCurModel = (isNumericDrill && GT && GT.getSavedModel) ? GT.getSavedModel() : 'gemini-3.5-flash-lite';
+      const aiModels = (canAiGrade && GT.getModelOptions) ? GT.getModelOptions() : [];
+      const aiCurModel = (canAiGrade && GT.getSavedModel) ? GT.getSavedModel() : 'gemini-3.5-flash-lite';
       const aiModelOpts = aiModels.length ? [...aiModels] : [{ id: aiCurModel }];
-      if (isNumericDrill && !aiModelOpts.some(m => m.id === aiCurModel)) {
+      if (canAiGrade && !aiModelOpts.some(m => m.id === aiCurModel)) {
         aiModelOpts.unshift({ id: aiCurModel });
       }
-      const aiGradePanelHtml = isNumericDrill ? `
+      const aiGradePanelHtml = canAiGrade ? `
         <div class="lt-ai-grade-bar mt-3">
           <div class="lt-ai-grade-head">
             <span class="fw-700 text-sm" style="color:var(--cyan)">✨ Chấm bằng Gemini</span>
-            <select id="lt-drill-ai-model" class="lt-ai-model-select" title="Chọn model Gemini dùng để chấm bài điền số">
+            <select id="lt-drill-ai-model" class="lt-ai-model-select" title="Chọn model Gemini dùng để chấm bài thực hành">
               ${aiModelOpts.map(m => `<option value="${esc(m.id)}" ${m.id === aiCurModel ? 'selected' : ''}>${esc(m.id)}${m.id === (GT?.DEFAULT_MODEL || 'gemini-3.5-flash-lite') ? ' (Khuyên dùng)' : ''}</option>`).join('')}
             </select>
             <button type="button" class="btn btn-sm" id="lt-drill-ai-fetch" title="Tải toàn bộ danh sách model khả dụng từ Gemini API Key">🔄 Tải đủ</button>
           </div>
           <div class="flex flex-wrap items-center gap-2 mt-2">
-            <input type="text" id="lt-drill-ai-work" class="w-full" style="flex:1 1 220px;min-width:0;font-size:12.5px" value="${esc(drillAiWork[d.id] || '')}" placeholder="Biểu thức / bước giải (tùy chọn — để Gemini chấm từng bước)...">
+            <input type="text" id="lt-drill-ai-work" class="w-full" style="flex:1 1 220px;min-width:0;font-size:12.5px" value="${esc(drillAiWork[d.id] || '')}" placeholder="Cách làm / giải thích / bước biến đổi (tùy chọn — để Gemini chấm từng bước)...">
             <button type="button" class="btn btn-sm btn-primary" id="lt-drill-ai-grade-btn" ${aiBusy ? 'disabled' : ''}>${aiBusy ? '⏳ Đang chấm...' : '✨ Chấm bằng Gemini'}</button>
           </div>
           ${aiRes ? `
@@ -1211,7 +1211,7 @@
         if (curDrillIdx < drills.length - 1) { curDrillIdx++; renderDrillsMode(lesson); notifyLectureCtx(); }
       });
       $('lt-drill-check-btn')?.addEventListener('click', runCheck);
-      if (isNumericDrill && GT) {
+      if (canAiGrade) {
         const modelSel = $('lt-drill-ai-model');
         const fetchBtn = $('lt-drill-ai-fetch');
         const workInp = $('lt-drill-ai-work');
@@ -1268,17 +1268,25 @@
           }
         });
         aiBtn?.addEventListener('click', async () => {
-          const val = ($('lt-drill-input')?.value ?? '').trim();
+          const rawDraft = d.kind === 'select' ? String(MD.getDraft(d.id) ?? '').trim() : ($('lt-drill-input')?.value ?? '').trim();
           const work = (drillAiWork[d.id] || $('lt-drill-ai-work')?.value || '').trim();
-          MD.saveDraft(d.id, val);
+          MD.saveDraft(d.id, rawDraft);
           drillAiWork[d.id] = work;
-          if (!val && !work) {
+          const choiceIdx = d.kind === 'select' && rawDraft !== '' ? Number(rawDraft) : -1;
+          const studentAnsDisplay = d.kind === 'select'
+            ? (Number.isInteger(choiceIdx) && choiceIdx >= 0 && Array.isArray(d.choices) && d.choices[choiceIdx]
+              ? `Phương án ${String.fromCharCode(65 + choiceIdx)}: ${d.choices[choiceIdx]}`
+              : '')
+            : rawDraft;
+          if (!studentAnsDisplay && !work) {
             drillAiResults[d.id] = {
               tone: 'amber',
-              heading: '⚠️ Hãy nhập đáp án hoặc biểu thức trước khi chấm',
+              heading: '⚠️ Hãy nhập đáp án hoặc cách làm trước khi chấm',
               model: modelSel?.value || GT.getSavedModel(),
               notice: '',
-              body: 'Nhập kết quả số (hoặc biểu thức tương đương như `20*ln(2)/ln(3)`, `15/2`) rồi bấm **✨ Chấm bằng Gemini**.'
+              body: d.kind === 'select'
+                ? 'Hãy chọn một phương án (hoặc nhập lập luận của bạn) rồi bấm **✨ Chấm bằng Gemini**.'
+                : 'Hãy nhập câu trả lời của bạn (hoặc ghi bước giải) rồi bấm **✨ Chấm bằng Gemini**.'
             };
             renderDrillsMode(lesson);
             return;
@@ -1308,20 +1316,42 @@
           };
           renderDrillsMode(lesson);
 
-          const expectedStr = d.kind === 'pair'
-            ? `Cặp số chuẩn: (${(d.expectedPair || []).join(', ')}), sai số cho phép ±${d.tol ?? 0.05}`
-            : `Giá trị số chuẩn: ${d.expectedNumber}, sai số cho phép ±${d.tol ?? 0.01}`;
+          let expectedStr = '';
+          let kindLabel = 'câu trả lời';
+          let equivRule = '- Chấp nhận mọi cách viết tương đương về mặt toán học.';
+          if (d.kind === 'pair') {
+            expectedStr = `Cặp số chuẩn: (${(d.expectedPair || []).join(', ')}), sai số cho phép ±${d.tol ?? 0.05}`;
+            kindLabel = 'bài điền cặp số';
+            equivRule = '- Chấp nhận mọi biểu thức tương đương về mặt toán học (phân số, căn thức, logarit, hoặc làm tròn hợp lý trong sai số).';
+          } else if (d.kind === 'number') {
+            expectedStr = `Giá trị số chuẩn: ${d.expectedNumber}, sai số cho phép ±${d.tol ?? 0.01}`;
+            kindLabel = 'bài điền số';
+            equivRule = '- Chấp nhận mọi biểu thức tương đương về mặt toán học (phân số, căn thức, logarit, hoặc làm tròn hợp lý trong sai số).';
+          } else if (d.kind === 'regex') {
+            expectedStr = `Biểu thức chính quy chuẩn: \`${d.expectedRegex}\``;
+            kindLabel = 'bài viết Biểu thức Chính quy (Regex)';
+            equivRule = '- Chấp nhận mọi biểu thức chính quy tương đương về ngôn ngữ (cùng nhận diện đúng tập chuỗi trên bảng chữ cái); nếu sai, nêu rõ 1 chuỗi phản ví dụ ngắn nhất!';
+          } else if (d.kind === 'set') {
+            expectedStr = `Tập hợp trạng thái chuẩn: {${(d.expectedSet || []).join(', ')}}`;
+            kindLabel = 'bài xác định tập hợp trạng thái';
+            equivRule = '- Không phân biệt thứ tự liệt kê hay cách ghi dấu ngoặc/dấu phẩy; nếu sai, nêu rõ phần tử thiếu hoặc thừa.';
+          } else if (d.kind === 'select') {
+            const correctText = Array.isArray(d.choices) && d.choices[d.expectedChoice] ? d.choices[d.expectedChoice] : d.sampleSolution;
+            expectedStr = `Phương án đúng (${String.fromCharCode(65 + (d.expectedChoice ?? 0))}): ${correctText}`;
+            kindLabel = 'bài trắc nghiệm';
+            equivRule = '- Chấm đúng theo phương án chọn và lập luận sinh viên ghi kèm (nếu có).';
+          }
           const gradePrompt =
-            `Bạn là giám khảo môn Mô hình hóa Toán học (CO2011 HCMUT). Hãy chấm câu trả lời điền số của sinh viên.\n\n` +
+            `Bạn là giám khảo môn Mô hình hóa Toán học (CO2011 HCMUT). Hãy chấm ${kindLabel} của sinh viên.\n\n` +
             `**Đề bài:**\n${d.prompt}\n\n` +
             `**Đáp án tham chiếu:** ${d.sampleSolution} (${expectedStr})\n` +
             `**Lời giải tham chiếu:** ${d.explanation}\n\n` +
-            `**Đáp án sinh viên nhập:** \`${val || '(để trống)'}\`\n` +
-            `**Cách làm / biểu thức sinh viên ghi kèm:** ${work ? work : '(không ghi)'}\n\n` +
+            `**Đáp án sinh viên nhập / chọn:** ${studentAnsDisplay ? `\`${studentAnsDisplay}\`` : '(để trống)'}\n` +
+            `**Cách làm / giải thích sinh viên ghi kèm:** ${work ? work : '(không ghi)'}\n\n` +
             `Yêu cầu phản hồi bằng tiếng Việt, ngắn gọn và rõ ràng:\n` +
             `- Dòng đầu tiên BẮT BUỘC ghi đúng một trong hai: **KẾT LUẬN: ĐẠT** hoặc **KẾT LUẬN: CHƯA ĐẠT**.\n` +
-            `- Chấp nhận mọi biểu thức tương đương về mặt toán học (phân số, căn thức, logarit, hoặc làm tròn hợp lý trong sai số).\n` +
-            `- Nếu chưa đạt, chỉ ra đúng chỗ sai (công thức, dấu, đơn vị hoặc làm tròn) và gợi ý ngắn cách sửa.`;
+            `${equivRule}\n` +
+            `- Nếu chưa đạt, chỉ ra đúng chỗ sai và gợi ý ngắn cách sửa.`;
 
           try {
             const reply = await GT.callGemini({
@@ -1329,7 +1359,7 @@
               model: chosenModel,
               history: [],
               userMessage: gradePrompt,
-              simContext: `[CHẤM BÀI TÍNH NHANH — ${d.id}]`,
+              simContext: `[CHẤM BÀI THỰC HÀNH — ${d.id} (${d.kind})]`,
               onStatus: (msg) => {
                 if (drillAiResults[d.id]) {
                   drillAiResults[d.id].body = msg;
@@ -1343,7 +1373,10 @@
             });
             const text = String(reply.cleanText || '').trim();
             const isPass = /KẾT\s*LUẬN\s*:\s*ĐẠT\b/i.test(text) && !/KẾT\s*LUẬN\s*:\s*CHƯA\s*ĐẠT\b/i.test(text);
-            if (isPass) MD.markSolved(d.id);
+            if (isPass) {
+              MD.markSolved(d.id);
+              if (global.AppBridge && global.AppBridge.notifyProgressChanged) global.AppBridge.notifyProgressChanged();
+            }
             drillAiResults[d.id] = {
               tone: isPass ? 'emerald' : 'rose',
               heading: isPass ? '✅ Gemini chấm: ĐẠT' : '❌ Gemini chấm: CHƯA ĐẠT',
